@@ -1,0 +1,378 @@
+
+.order-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  color: var(--text-primary, #1f2937);
+}
+
+.order-form-header,
+.order-items-heading,
+.order-item-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.order-form-header h2 {
+  margin: 12px 0 5px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.order-form-header p,
+.order-items-heading p {
+  margin: 0;
+  color: var(--text-secondary, #6b7280);
+  font-size: 13px;
+}
+
+.order-back-button,
+.order-add-item-button,
+.order-cancel-button,
+.order-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.order-back-button {
+  padding: 7px 0;
+  color: var(--text-secondary, #64748b);
+  background: transparent;
+  font-size: 13px;
+}
+
+.order-back-button:hover {
+  color: var(--primary, #2563eb);
+}
+
+.order-form-header-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  color: var(--primary, #2563eb);
+  background: var(--primary-light, #eff6ff);
+}
+
+.order-form-section,
+.order-item-card {
+  padding: 22px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+
+.order-form-section h3,
+.order-items-heading h3 {
+  margin: 0 0 17px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.order-items-heading h3 {
+  margin-bottom: 5px;
+}
+
+.order-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.order-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  margin-bottom: 15px;
+}
+
+.order-field span {
+  color: var(--text-secondary, #475569);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.order-field input,
+.order-field select,
+.order-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--input-border, #d1d5db);
+  border-radius: 7px;
+  outline: none;
+  background: var(--input-background, #fff);
+  color: var(--text-primary, #1f2937);
+  font: inherit;
+  font-size: 13px;
+}
+
+.order-field input:focus,
+.order-field select:focus,
+.order-field textarea:focus {
+  border-color: var(--primary, #2563eb);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--primary, #2563eb) 12%, transparent);
+}
+
+.order-field textarea {
+  resize: vertical;
+}
+
+.order-field-wide {
+  grid-column: 1 / -1;
+}
+
+.order-add-item-button {
+  padding: 10px 14px;
+  color: #fff;
+  background: var(--primary, #2563eb);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.order-add-item-button:hover,
+.order-save-button:hover {
+  background: var(--primary-hover, #1d4ed8);
+}
+
+.order-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.order-item-card-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.order-item-card-header h4 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.order-item-card h5 {
+  margin: 8px 0 3px;
+  color: var(--text-primary, #334155);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.order-remove-item {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 7px;
+  color: #dc2626;
+  background: #fef2f2;
+  cursor: pointer;
+}
+
+.order-remove-item:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.order-prescription-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.order-prescription-row {
+  display: grid;
+  grid-template-columns: 65px repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px;
+}
+
+.order-prescription-row > strong {
+  font-size: 12px;
+}
+
+.order-prescription-labels {
+  color: var(--text-secondary, #64748b);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.order-prescription-row .order-field {
+  margin: 0;
+}
+
+.order-prescription-row .order-field span {
+  display: none;
+}
+
+.order-item-total {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--surface-muted, #f8fafc);
+}
+
+.order-item-total span {
+  color: var(--text-secondary, #64748b);
+  font-size: 11px;
+}
+
+.order-item-total strong {
+  font-size: 15px;
+}
+
+.order-pd-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 66%;
+}
+
+.order-total-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 440px;
+  margin-left: auto;
+  padding: 17px;
+  border-radius: 10px;
+  background: var(--surface-muted, #f8fafc);
+}
+
+.order-total-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.order-total-summary span {
+  color: var(--text-secondary, #64748b);
+}
+
+.order-total-summary strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.order-total-summary .order-grand-total {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color, #dbe2ea);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.order-total-summary .order-grand-total strong {
+  color: var(--primary, #2563eb);
+}
+
+.order-form-error {
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #b91c1c;
+  background: #fef2f2;
+  font-size: 13px;
+}
+
+.order-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 5px;
+}
+
+.order-cancel-button,
+.order-save-button {
+  min-height: 40px;
+  padding: 10px 17px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.order-cancel-button {
+  border: 1px solid var(--border-color, #d1d5db);
+  color: var(--text-primary, #334155);
+  background: var(--surface, #fff);
+}
+
+.order-save-button {
+  color: #fff;
+  background: var(--primary, #2563eb);
+}
+
+.order-cancel-button:disabled,
+.order-save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.order-spinner {
+  animation: order-spin 1s linear infinite;
+}
+
+@keyframes order-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .order-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .order-pd-grid {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .order-form-section,
+  .order-item-card {
+    padding: 15px;
+  }
+
+  .order-form-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .order-prescription-row {
+    grid-template-columns: 42px repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .order-prescription-row .order-field input {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+
+  .order-form-header h2 {
+    font-size: 20px;
+  }
+
+  .order-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .order-form-actions button {
+    width: 100%;
+  }
+}

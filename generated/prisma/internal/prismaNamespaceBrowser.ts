@@ -53,7 +53,16 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Customer: 'Customer',
   EyeExamination: 'EyeExamination',
-  Prescription: 'Prescription'
+  Prescription: 'Prescription',
+  SpectacleOrder: 'SpectacleOrder',
+  OrderItem: 'OrderItem',
+  Frame: 'Frame',
+  FrameVariant: 'FrameVariant',
+  FrameStockMovement: 'FrameStockMovement',
+  Bill: 'Bill',
+  BillOrder: 'BillOrder',
+  Payment: 'Payment',
+  ShopProfile: 'ShopProfile'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -148,6 +157,177 @@ export const PrescriptionScalarFieldEnum = {
 } as const
 
 export type PrescriptionScalarFieldEnum = (typeof PrescriptionScalarFieldEnum)[keyof typeof PrescriptionScalarFieldEnum]
+
+
+export const SpectacleOrderScalarFieldEnum = {
+  id: 'id',
+  orderNumber: 'orderNumber',
+  customerId: 'customerId',
+  orderDate: 'orderDate',
+  expectedDeliveryDate: 'expectedDeliveryDate',
+  status: 'status',
+  subtotal: 'subtotal',
+  discount: 'discount',
+  taxAmount: 'taxAmount',
+  totalAmount: 'totalAmount',
+  advanceAmount: 'advanceAmount',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SpectacleOrderScalarFieldEnum = (typeof SpectacleOrderScalarFieldEnum)[keyof typeof SpectacleOrderScalarFieldEnum]
+
+
+export const OrderItemScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  prescriptionId: 'prescriptionId',
+  frameBrand: 'frameBrand',
+  frameModel: 'frameModel',
+  frameColor: 'frameColor',
+  frameSize: 'frameSize',
+  frameVariantId: 'frameVariantId',
+  lensBrand: 'lensBrand',
+  lensType: 'lensType',
+  lensIndex: 'lensIndex',
+  lensCoating: 'lensCoating',
+  quantity: 'quantity',
+  frameUnitPrice: 'frameUnitPrice',
+  lensUnitPrice: 'lensUnitPrice',
+  frameTotal: 'frameTotal',
+  lensTotal: 'lensTotal',
+  discount: 'discount',
+  totalPrice: 'totalPrice',
+  unitPrice: 'unitPrice',
+  sphRight: 'sphRight',
+  cylRight: 'cylRight',
+  axisRight: 'axisRight',
+  addRight: 'addRight',
+  sphLeft: 'sphLeft',
+  cylLeft: 'cylLeft',
+  axisLeft: 'axisLeft',
+  addLeft: 'addLeft',
+  pdDistance: 'pdDistance',
+  pdNear: 'pdNear',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
+
+
+export const FrameScalarFieldEnum = {
+  id: 'id',
+  brand: 'brand',
+  model: 'model',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FrameScalarFieldEnum = (typeof FrameScalarFieldEnum)[keyof typeof FrameScalarFieldEnum]
+
+
+export const FrameVariantScalarFieldEnum = {
+  id: 'id',
+  frameId: 'frameId',
+  color: 'color',
+  size: 'size',
+  purchasePrice: 'purchasePrice',
+  sellingPrice: 'sellingPrice',
+  physicalQuantity: 'physicalQuantity',
+  reservedQuantity: 'reservedQuantity',
+  reorderLevel: 'reorderLevel',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FrameVariantScalarFieldEnum = (typeof FrameVariantScalarFieldEnum)[keyof typeof FrameVariantScalarFieldEnum]
+
+
+export const FrameStockMovementScalarFieldEnum = {
+  id: 'id',
+  frameVariantId: 'frameVariantId',
+  movementType: 'movementType',
+  quantity: 'quantity',
+  note: 'note',
+  referenceId: 'referenceId',
+  createdAt: 'createdAt'
+} as const
+
+export type FrameStockMovementScalarFieldEnum = (typeof FrameStockMovementScalarFieldEnum)[keyof typeof FrameStockMovementScalarFieldEnum]
+
+
+export const BillScalarFieldEnum = {
+  id: 'id',
+  billNumber: 'billNumber',
+  customerId: 'customerId',
+  billDate: 'billDate',
+  dueDate: 'dueDate',
+  subtotal: 'subtotal',
+  orderDiscount: 'orderDiscount',
+  additionalDiscount: 'additionalDiscount',
+  gstRate: 'gstRate',
+  gstAmount: 'gstAmount',
+  totalAmount: 'totalAmount',
+  status: 'status',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillScalarFieldEnum = (typeof BillScalarFieldEnum)[keyof typeof BillScalarFieldEnum]
+
+
+export const BillOrderScalarFieldEnum = {
+  id: 'id',
+  billId: 'billId',
+  orderId: 'orderId',
+  orderNumberSnapshot: 'orderNumberSnapshot',
+  orderSubtotal: 'orderSubtotal',
+  orderDiscount: 'orderDiscount',
+  orderTaxAmount: 'orderTaxAmount',
+  orderTotalAmount: 'orderTotalAmount',
+  createdAt: 'createdAt'
+} as const
+
+export type BillOrderScalarFieldEnum = (typeof BillOrderScalarFieldEnum)[keyof typeof BillOrderScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  billId: 'billId',
+  orderId: 'orderId',
+  amount: 'amount',
+  paymentMethod: 'paymentMethod',
+  paymentDate: 'paymentDate',
+  transactionReference: 'transactionReference',
+  notes: 'notes',
+  createdAt: 'createdAt'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const ShopProfileScalarFieldEnum = {
+  id: 'id',
+  shopName: 'shopName',
+  address: 'address',
+  mobile1: 'mobile1',
+  mobile2: 'mobile2',
+  whatsapp1: 'whatsapp1',
+  whatsapp2: 'whatsapp2',
+  email: 'email',
+  gstin: 'gstin',
+  logoPath: 'logoPath',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShopProfileScalarFieldEnum = (typeof ShopProfileScalarFieldEnum)[keyof typeof ShopProfileScalarFieldEnum]
 
 
 export const SortOrder = {

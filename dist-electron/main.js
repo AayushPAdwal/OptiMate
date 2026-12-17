@@ -1,9 +1,11 @@
 import { createRequire } from "node:module";
-import { BrowserWindow, app, ipcMain } from "electron";
+import { BrowserWindow, app, dialog, ipcMain, shell } from "electron";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import * as path from "node:path";
-import { join as join$1, resolve } from "node:path";
+import { extname, join as join$1, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { randomUUID } from "node:crypto";
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp$1 = Object.defineProperty;
@@ -10727,7 +10729,7 @@ var config = {
 	"clientVersion": "7.10.1",
 	"engineVersion": "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8",
 	"activeProvider": "sqlite",
-	"inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"sqlite\"\n}\n\nmodel Customer {\n  id        String   @id\n  name      String\n  phone     String\n  email     String?\n  dob       String?\n  gender    String?\n  address   String?\n  notes     String?\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  // A customer can have multiple eye examinations.\n  eyeExaminations EyeExamination[]\n  prescriptions   Prescription[]\n\n  @@index([name])\n  @@index([phone])\n}\n\nmodel EyeExamination {\n  id         String @id\n  customerId String\n\n  // Examination details\n  examinationDate DateTime @default(now())\n  examinedBy      String?\n  chiefComplaints String?\n\n  // Visual acuity - Right Eye (OD)\n  unaidedVisionRight   String?\n  correctedVisionRight String?\n  pinholeVisionRight   String?\n  finalVisionRight     String?\n\n  // Visual acuity - Left Eye (OS)\n  unaidedVisionLeft   String?\n  correctedVisionLeft String?\n  pinholeVisionLeft   String?\n  finalVisionLeft     String?\n\n  // Refraction - Right Eye (OD)\n  sphRight  Float?\n  cylRight  Float?\n  axisRight Int?\n  addRight  Float?\n\n  // Refraction - Left Eye (OS)\n  sphLeft  Float?\n  cylLeft  Float?\n  axisLeft Int?\n  addLeft  Float?\n\n  // Additional measurements\n  pdDistance      Float?\n  pdNear          Float?\n  iopRight        Float?\n  iopLeft         Float?\n  nearVisionRight String?\n  nearVisionLeft  String?\n\n  // Clinical notes\n  examinationFindings String?\n  recommendations     String?\n  followUpDate        DateTime?\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  // Customer relationship\n  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)\n\n  prescriptions Prescription[]\n\n  @@index([customerId])\n  @@index([examinationDate])\n}\n\nmodel Prescription {\n  id         String @id\n  customerId String\n\n  // IN_HOUSE or EXTERNAL\n  source String\n\n  // Optional eye examination link\n  examinationId String?\n\n  // Doctor / Examiner details\n  doctorName String?\n  clinicName String?\n\n  // Prescription dates\n  prescriptionDate DateTime  @default(now())\n  expiryDate       DateTime?\n\n  // Right Eye (OD)\n  sphRight  Float?\n  cylRight  Float?\n  axisRight Int?\n  addRight  Float?\n\n  // Left Eye (OS)\n  sphLeft  Float?\n  cylLeft  Float?\n  axisLeft Int?\n  addLeft  Float?\n\n  // Pupillary Distance\n  pdDistance Float?\n  pdNear     Float?\n\n  // Notes\n  notes String?\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  // Relationships\n  customer    Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)\n  examination EyeExamination? @relation(fields: [examinationId], references: [id], onDelete: SetNull)\n\n  @@index([customerId])\n  @@index([examinationId])\n  @@index([prescriptionDate])\n}\n",
+	"inlineSchema": "generator client {\n  provider = \"prisma-client\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"sqlite\"\n}\n\nmodel Customer {\n  id        String   @id\n  name      String\n  phone     String\n  email     String?\n  dob       String?\n  gender    String?\n  address   String?\n  notes     String?\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  eyeExaminations EyeExamination[]\n  prescriptions   Prescription[]\n  orders          SpectacleOrder[]\n  bills           Bill[]\n\n  @@index([name])\n  @@index([phone])\n}\n\nmodel EyeExamination {\n  id         String @id\n  customerId String\n\n  examinationDate DateTime @default(now())\n  examinedBy      String?\n  chiefComplaints String?\n\n  // Visual acuity - Right Eye (OD)\n  unaidedVisionRight   String?\n  correctedVisionRight String?\n  pinholeVisionRight   String?\n  finalVisionRight     String?\n\n  // Visual acuity - Left Eye (OS)\n  unaidedVisionLeft   String?\n  correctedVisionLeft String?\n  pinholeVisionLeft   String?\n  finalVisionLeft     String?\n\n  // Refraction - Right Eye (OD)\n  sphRight  Float?\n  cylRight  Float?\n  axisRight Int?\n  addRight  Float?\n\n  // Refraction - Left Eye (OS)\n  sphLeft  Float?\n  cylLeft  Float?\n  axisLeft Int?\n  addLeft  Float?\n\n  // Additional measurements\n  pdDistance      Float?\n  pdNear          Float?\n  iopRight        Float?\n  iopLeft         Float?\n  nearVisionRight String?\n  nearVisionLeft  String?\n\n  // Clinical notes\n  examinationFindings String?\n  recommendations     String?\n  followUpDate        DateTime?\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  customer      Customer       @relation(fields: [customerId], references: [id], onDelete: Restrict)\n  prescriptions Prescription[]\n\n  @@index([customerId])\n  @@index([examinationDate])\n}\n\nmodel Prescription {\n  id         String @id\n  customerId String\n\n  // IN_HOUSE or EXTERNAL\n  source String\n\n  examinationId String?\n\n  doctorName String?\n  clinicName String?\n\n  prescriptionDate DateTime  @default(now())\n  expiryDate       DateTime?\n\n  // Right Eye (OD)\n  sphRight  Float?\n  cylRight  Float?\n  axisRight Int?\n  addRight  Float?\n\n  // Left Eye (OS)\n  sphLeft  Float?\n  cylLeft  Float?\n  axisLeft Int?\n  addLeft  Float?\n\n  pdDistance Float?\n  pdNear     Float?\n\n  notes String?\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  customer    Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)\n  examination EyeExamination? @relation(fields: [examinationId], references: [id], onDelete: SetNull)\n  orderItems  OrderItem[]\n\n  @@index([customerId])\n  @@index([examinationId])\n  @@index([prescriptionDate])\n}\n\nmodel SpectacleOrder {\n  id          String @id\n  orderNumber String @unique\n  customerId  String\n\n  orderDate            DateTime  @default(now())\n  expectedDeliveryDate DateTime?\n\n  status String @default(\"Pending\")\n\n  subtotal      Float @default(0)\n  discount      Float @default(0)\n  taxAmount     Float @default(0)\n  totalAmount   Float @default(0)\n  advanceAmount Float @default(0)\n\n  notes String?\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  customer Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)\n  items    OrderItem[]\n  billLink BillOrder?\n\n  payments Payment[] // ADD THIS\n\n  @@index([customerId])\n  @@index([orderDate])\n  @@index([status])\n}\n\nmodel OrderItem {\n  id             String  @id\n  orderId        String\n  prescriptionId String?\n\n  // Frame details (existing fields retained)\n  frameBrand String?\n  frameModel String?\n  frameColor String?\n  frameSize  String?\n\n  // Inventory relationship\n  frameVariantId String?\n\n  // Lens details\n  lensBrand   String?\n  lensType    String?\n  lensIndex   String?\n  lensCoating String?\n\n  quantity Int @default(1)\n\n  // Separate price snapshots for this order\n  frameUnitPrice Float @default(0)\n  lensUnitPrice  Float @default(0)\n\n  // Calculated totals\n  frameTotal Float @default(0)\n  lensTotal  Float @default(0)\n\n  // Item-level discount and final amount\n  discount   Float @default(0)\n  totalPrice Float @default(0)\n\n  // Legacy field retained for existing records\n  unitPrice Float @default(0)\n\n  // Right Eye (OD)\n  sphRight  Float?\n  cylRight  Float?\n  axisRight Int?\n  addRight  Float?\n\n  // Left Eye (OS)\n  sphLeft  Float?\n  cylLeft  Float?\n  axisLeft Int?\n  addLeft  Float?\n\n  pdDistance Float?\n  pdNear     Float?\n\n  notes String?\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  order        SpectacleOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)\n  prescription Prescription?  @relation(fields: [prescriptionId], references: [id], onDelete: SetNull)\n  frameVariant FrameVariant?  @relation(fields: [frameVariantId], references: [id], onDelete: SetNull)\n\n  @@index([orderId])\n  @@index([prescriptionId])\n  @@index([frameVariantId])\n}\n\nmodel Frame {\n  id        String   @id\n  brand     String\n  model     String\n  isActive  Boolean  @default(true)\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  variants FrameVariant[]\n\n  @@unique([brand, model])\n  @@index([brand])\n  @@index([model])\n}\n\nmodel FrameVariant {\n  id      String @id\n  frameId String\n\n  color String\n  size  String\n\n  purchasePrice Float @default(0)\n  sellingPrice  Float @default(0)\n\n  physicalQuantity Int @default(0)\n  reservedQuantity Int @default(0)\n  reorderLevel     Int @default(2)\n\n  isActive  Boolean  @default(true)\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  frame Frame @relation(fields: [frameId], references: [id], onDelete: Restrict)\n\n  movements  FrameStockMovement[]\n  orderItems OrderItem[]\n\n  @@unique([frameId, color, size])\n  @@index([frameId])\n  @@index([color])\n  @@index([size])\n}\n\nmodel FrameStockMovement {\n  id             String @id\n  frameVariantId String\n\n  movementType String\n  quantity     Int\n  note         String?\n  referenceId  String?\n\n  createdAt DateTime @default(now())\n\n  frameVariant FrameVariant @relation(fields: [frameVariantId], references: [id], onDelete: Restrict)\n\n  @@index([frameVariantId])\n  @@index([movementType])\n  @@index([createdAt])\n}\n\nmodel Bill {\n  id         String @id\n  billNumber String @unique\n  customerId String\n\n  billDate DateTime  @default(now())\n  dueDate  DateTime?\n\n  // Financial summary\n  subtotal           Float @default(0)\n  orderDiscount      Float @default(0)\n  additionalDiscount Float @default(0)\n  gstRate            Float @default(0)\n  gstAmount          Float @default(0)\n  totalAmount        Float @default(0)\n\n  // Draft, Issued, Cancelled\n  status String @default(\"Draft\")\n\n  notes String?\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  customer Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)\n  orders   BillOrder[]\n  payments Payment[]\n\n  @@index([customerId])\n  @@index([billDate])\n  @@index([status])\n}\n\nmodel BillOrder {\n  id      String @id\n  billId  String\n  orderId String @unique\n\n  // Financial snapshots at the time of billing\n  orderNumberSnapshot String\n  orderSubtotal       Float  @default(0)\n  orderDiscount       Float  @default(0)\n  orderTaxAmount      Float  @default(0)\n  orderTotalAmount    Float  @default(0)\n\n  createdAt DateTime @default(now())\n\n  bill  Bill           @relation(fields: [billId], references: [id], onDelete: Cascade)\n  order SpectacleOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)\n\n  @@index([billId])\n}\n\nmodel Payment {\n  id String @id\n\n  // A payment can initially belong to an order.\n  // When the order is billed, it can also be linked to a bill.\n  billId  String?\n  orderId String?\n\n  amount Float\n\n  // Cash, UPI, Card, Bank Transfer, Other, Not specified\n  paymentMethod String\n\n  paymentDate DateTime @default(now())\n\n  transactionReference String?\n  notes                String?\n\n  createdAt DateTime @default(now())\n\n  bill  Bill?           @relation(fields: [billId], references: [id], onDelete: Restrict)\n  order SpectacleOrder? @relation(fields: [orderId], references: [id], onDelete: Restrict)\n\n  @@index([billId])\n  @@index([orderId])\n  @@index([paymentDate])\n}\n\nmodel ShopProfile {\n  id        String  @id\n  shopName  String\n  address   String?\n  mobile1   String?\n  mobile2   String?\n  whatsapp1 String?\n  whatsapp2 String?\n  email     String?\n  gstin     String?\n  logoPath  String?\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n",
 	"runtimeDataModel": {
 		"models": {},
 		"enums": {},
@@ -10738,10 +10740,10 @@ var config = {
 		"graph": ""
 	}
 };
-config.runtimeDataModel = JSON.parse("{\"models\":{\"Customer\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"phone\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"dob\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"gender\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"address\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"notes\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"eyeExaminations\",\"kind\":\"object\",\"type\":\"EyeExamination\",\"relationName\":\"CustomerToEyeExamination\"},{\"name\":\"prescriptions\",\"kind\":\"object\",\"type\":\"Prescription\",\"relationName\":\"CustomerToPrescription\"}],\"dbName\":null,\"schema\":null},\"EyeExamination\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"customerId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"examinationDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"examinedBy\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"chiefComplaints\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"unaidedVisionRight\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"correctedVisionRight\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"pinholeVisionRight\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"finalVisionRight\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"unaidedVisionLeft\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"correctedVisionLeft\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"pinholeVisionLeft\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"finalVisionLeft\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"sphRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"cylRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"axisRight\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"addRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"sphLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"cylLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"axisLeft\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"addLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"pdDistance\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"pdNear\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"iopRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"iopLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"nearVisionRight\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"nearVisionLeft\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"examinationFindings\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"recommendations\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"followUpDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"customer\",\"kind\":\"object\",\"type\":\"Customer\",\"relationName\":\"CustomerToEyeExamination\"},{\"name\":\"prescriptions\",\"kind\":\"object\",\"type\":\"Prescription\",\"relationName\":\"EyeExaminationToPrescription\"}],\"dbName\":null,\"schema\":null},\"Prescription\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"customerId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"source\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"examinationId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"doctorName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"clinicName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"prescriptionDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"expiryDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"sphRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"cylRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"axisRight\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"addRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"sphLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"cylLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"axisLeft\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"addLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"pdDistance\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"pdNear\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"notes\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"customer\",\"kind\":\"object\",\"type\":\"Customer\",\"relationName\":\"CustomerToPrescription\"},{\"name\":\"examination\",\"kind\":\"object\",\"type\":\"EyeExamination\",\"relationName\":\"EyeExaminationToPrescription\"}],\"dbName\":null,\"schema\":null}},\"enums\":{},\"types\":{}}");
+config.runtimeDataModel = JSON.parse("{\"models\":{\"Customer\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"phone\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"dob\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"gender\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"address\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"notes\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"eyeExaminations\",\"kind\":\"object\",\"type\":\"EyeExamination\",\"relationName\":\"CustomerToEyeExamination\"},{\"name\":\"prescriptions\",\"kind\":\"object\",\"type\":\"Prescription\",\"relationName\":\"CustomerToPrescription\"},{\"name\":\"orders\",\"kind\":\"object\",\"type\":\"SpectacleOrder\",\"relationName\":\"CustomerToSpectacleOrder\"},{\"name\":\"bills\",\"kind\":\"object\",\"type\":\"Bill\",\"relationName\":\"BillToCustomer\"}],\"dbName\":null,\"schema\":null},\"EyeExamination\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"customerId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"examinationDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"examinedBy\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"chiefComplaints\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"unaidedVisionRight\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"correctedVisionRight\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"pinholeVisionRight\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"finalVisionRight\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"unaidedVisionLeft\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"correctedVisionLeft\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"pinholeVisionLeft\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"finalVisionLeft\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"sphRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"cylRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"axisRight\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"addRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"sphLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"cylLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"axisLeft\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"addLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"pdDistance\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"pdNear\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"iopRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"iopLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"nearVisionRight\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"nearVisionLeft\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"examinationFindings\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"recommendations\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"followUpDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"customer\",\"kind\":\"object\",\"type\":\"Customer\",\"relationName\":\"CustomerToEyeExamination\"},{\"name\":\"prescriptions\",\"kind\":\"object\",\"type\":\"Prescription\",\"relationName\":\"EyeExaminationToPrescription\"}],\"dbName\":null,\"schema\":null},\"Prescription\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"customerId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"source\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"examinationId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"doctorName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"clinicName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"prescriptionDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"expiryDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"sphRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"cylRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"axisRight\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"addRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"sphLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"cylLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"axisLeft\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"addLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"pdDistance\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"pdNear\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"notes\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"customer\",\"kind\":\"object\",\"type\":\"Customer\",\"relationName\":\"CustomerToPrescription\"},{\"name\":\"examination\",\"kind\":\"object\",\"type\":\"EyeExamination\",\"relationName\":\"EyeExaminationToPrescription\"},{\"name\":\"orderItems\",\"kind\":\"object\",\"type\":\"OrderItem\",\"relationName\":\"OrderItemToPrescription\"}],\"dbName\":null,\"schema\":null},\"SpectacleOrder\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"orderNumber\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"customerId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"orderDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"expectedDeliveryDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"status\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"subtotal\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"discount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"taxAmount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"totalAmount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"advanceAmount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"notes\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"customer\",\"kind\":\"object\",\"type\":\"Customer\",\"relationName\":\"CustomerToSpectacleOrder\"},{\"name\":\"items\",\"kind\":\"object\",\"type\":\"OrderItem\",\"relationName\":\"OrderItemToSpectacleOrder\"},{\"name\":\"billLink\",\"kind\":\"object\",\"type\":\"BillOrder\",\"relationName\":\"BillOrderToSpectacleOrder\"},{\"name\":\"payments\",\"kind\":\"object\",\"type\":\"Payment\",\"relationName\":\"PaymentToSpectacleOrder\"}],\"dbName\":null,\"schema\":null},\"OrderItem\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"orderId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"prescriptionId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"frameBrand\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"frameModel\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"frameColor\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"frameSize\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"frameVariantId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"lensBrand\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"lensType\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"lensIndex\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"lensCoating\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"quantity\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"frameUnitPrice\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"lensUnitPrice\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"frameTotal\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"lensTotal\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"discount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"totalPrice\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"unitPrice\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"sphRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"cylRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"axisRight\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"addRight\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"sphLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"cylLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"axisLeft\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"addLeft\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"pdDistance\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"pdNear\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"notes\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"order\",\"kind\":\"object\",\"type\":\"SpectacleOrder\",\"relationName\":\"OrderItemToSpectacleOrder\"},{\"name\":\"prescription\",\"kind\":\"object\",\"type\":\"Prescription\",\"relationName\":\"OrderItemToPrescription\"},{\"name\":\"frameVariant\",\"kind\":\"object\",\"type\":\"FrameVariant\",\"relationName\":\"FrameVariantToOrderItem\"}],\"dbName\":null,\"schema\":null},\"Frame\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"brand\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"model\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"isActive\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"variants\",\"kind\":\"object\",\"type\":\"FrameVariant\",\"relationName\":\"FrameToFrameVariant\"}],\"dbName\":null,\"schema\":null},\"FrameVariant\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"frameId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"color\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"size\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"purchasePrice\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"sellingPrice\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"physicalQuantity\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"reservedQuantity\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"reorderLevel\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"isActive\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"frame\",\"kind\":\"object\",\"type\":\"Frame\",\"relationName\":\"FrameToFrameVariant\"},{\"name\":\"movements\",\"kind\":\"object\",\"type\":\"FrameStockMovement\",\"relationName\":\"FrameStockMovementToFrameVariant\"},{\"name\":\"orderItems\",\"kind\":\"object\",\"type\":\"OrderItem\",\"relationName\":\"FrameVariantToOrderItem\"}],\"dbName\":null,\"schema\":null},\"FrameStockMovement\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"frameVariantId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"movementType\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"quantity\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"note\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"referenceId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"frameVariant\",\"kind\":\"object\",\"type\":\"FrameVariant\",\"relationName\":\"FrameStockMovementToFrameVariant\"}],\"dbName\":null,\"schema\":null},\"Bill\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"billNumber\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"customerId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"billDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"dueDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"subtotal\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"orderDiscount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"additionalDiscount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"gstRate\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"gstAmount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"totalAmount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"status\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"notes\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"customer\",\"kind\":\"object\",\"type\":\"Customer\",\"relationName\":\"BillToCustomer\"},{\"name\":\"orders\",\"kind\":\"object\",\"type\":\"BillOrder\",\"relationName\":\"BillToBillOrder\"},{\"name\":\"payments\",\"kind\":\"object\",\"type\":\"Payment\",\"relationName\":\"BillToPayment\"}],\"dbName\":null,\"schema\":null},\"BillOrder\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"billId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"orderId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"orderNumberSnapshot\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"orderSubtotal\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"orderDiscount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"orderTaxAmount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"orderTotalAmount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"bill\",\"kind\":\"object\",\"type\":\"Bill\",\"relationName\":\"BillToBillOrder\"},{\"name\":\"order\",\"kind\":\"object\",\"type\":\"SpectacleOrder\",\"relationName\":\"BillOrderToSpectacleOrder\"}],\"dbName\":null,\"schema\":null},\"Payment\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"billId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"orderId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"amount\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"paymentMethod\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"paymentDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"transactionReference\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"notes\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"bill\",\"kind\":\"object\",\"type\":\"Bill\",\"relationName\":\"BillToPayment\"},{\"name\":\"order\",\"kind\":\"object\",\"type\":\"SpectacleOrder\",\"relationName\":\"PaymentToSpectacleOrder\"}],\"dbName\":null,\"schema\":null},\"ShopProfile\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"shopName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"address\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"mobile1\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"mobile2\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"whatsapp1\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"whatsapp2\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"gstin\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"logoPath\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null,\"schema\":null}},\"enums\":{},\"types\":{}}");
 config.parameterizationSchema = {
-	strings: JSON.parse("[\"where\",\"orderBy\",\"cursor\",\"customer\",\"examination\",\"prescriptions\",\"_count\",\"eyeExaminations\",\"Customer.findUnique\",\"Customer.findUniqueOrThrow\",\"Customer.findFirst\",\"Customer.findFirstOrThrow\",\"Customer.findMany\",\"data\",\"Customer.createOne\",\"Customer.createMany\",\"Customer.createManyAndReturn\",\"Customer.updateOne\",\"Customer.updateMany\",\"Customer.updateManyAndReturn\",\"create\",\"update\",\"Customer.upsertOne\",\"Customer.deleteOne\",\"Customer.deleteMany\",\"having\",\"_min\",\"_max\",\"Customer.groupBy\",\"Customer.aggregate\",\"EyeExamination.findUnique\",\"EyeExamination.findUniqueOrThrow\",\"EyeExamination.findFirst\",\"EyeExamination.findFirstOrThrow\",\"EyeExamination.findMany\",\"EyeExamination.createOne\",\"EyeExamination.createMany\",\"EyeExamination.createManyAndReturn\",\"EyeExamination.updateOne\",\"EyeExamination.updateMany\",\"EyeExamination.updateManyAndReturn\",\"EyeExamination.upsertOne\",\"EyeExamination.deleteOne\",\"EyeExamination.deleteMany\",\"_avg\",\"_sum\",\"EyeExamination.groupBy\",\"EyeExamination.aggregate\",\"Prescription.findUnique\",\"Prescription.findUniqueOrThrow\",\"Prescription.findFirst\",\"Prescription.findFirstOrThrow\",\"Prescription.findMany\",\"Prescription.createOne\",\"Prescription.createMany\",\"Prescription.createManyAndReturn\",\"Prescription.updateOne\",\"Prescription.updateMany\",\"Prescription.updateManyAndReturn\",\"Prescription.upsertOne\",\"Prescription.deleteOne\",\"Prescription.deleteMany\",\"Prescription.groupBy\",\"Prescription.aggregate\",\"AND\",\"OR\",\"NOT\",\"id\",\"customerId\",\"source\",\"examinationId\",\"doctorName\",\"clinicName\",\"prescriptionDate\",\"expiryDate\",\"sphRight\",\"cylRight\",\"axisRight\",\"addRight\",\"sphLeft\",\"cylLeft\",\"axisLeft\",\"addLeft\",\"pdDistance\",\"pdNear\",\"notes\",\"createdAt\",\"updatedAt\",\"equals\",\"in\",\"notIn\",\"lt\",\"lte\",\"gt\",\"gte\",\"not\",\"contains\",\"startsWith\",\"endsWith\",\"examinationDate\",\"examinedBy\",\"chiefComplaints\",\"unaidedVisionRight\",\"correctedVisionRight\",\"pinholeVisionRight\",\"finalVisionRight\",\"unaidedVisionLeft\",\"correctedVisionLeft\",\"pinholeVisionLeft\",\"finalVisionLeft\",\"iopRight\",\"iopLeft\",\"nearVisionRight\",\"nearVisionLeft\",\"examinationFindings\",\"recommendations\",\"followUpDate\",\"name\",\"phone\",\"email\",\"dob\",\"gender\",\"address\",\"every\",\"some\",\"none\",\"is\",\"isNot\",\"connectOrCreate\",\"upsert\",\"createMany\",\"set\",\"disconnect\",\"delete\",\"connect\",\"updateMany\",\"deleteMany\",\"increment\",\"decrement\",\"multiply\",\"divide\"]"),
-	graph: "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-ACFVAQB_ACFWQACAAQAhV0AAgAEAIXUBAH4AIXYBAH4AIXcBAH8AIXgBAH8AIXkBAH8AIXoBAH8AIQIAAAABACANAAAbACAKQwEAfgAhVQEAfwAhVkAAgAEAIVdAAIABACF1AQB-ACF2AQB-ACF3AQB_ACF4AQB_ACF5AQB_ACF6AQB_ACECAAAAEQAgDQAAHQAgAgAAABEAIA0AAB0AIAMAAAABACAUAAAWACAVAAAbACABAAAAAQAgAQAAABEAIAgGAACdAQAgGgAAnwEAIBsAAJ4BACBVAAB4ACB3AAB4ACB4AAB4ACB5AAB4ACB6AAB4ACANQAAAagAwQQAAJAAQQgAAagAwQwEAVgAhVQEAVwAhVkAAWAAhV0AAWAAhdQEAVgAhdgEAVgAhdwEAVwAheAEAVwAheQEAVwAhegEAVwAhAwAAABEAIAEAACMAMBkAACQAIAMAAAARACABAAASADACAAABACABAAAABQAgAQAAAAUAIAMAAAADACABAAAEADACAAAFACADAAAAAwAgAQAABAAwAgAABQAgAwAAAAMAIAEAAAQAMAIAAAUAICIDAACbAQAgBQAAnAEAIEMBAAAAAUQBAAAAAUsIAAAAAUwIAAAAAU0CAAAAAU4IAAAAAU8IAAAAAVAIAAAAAVECAAAAAVIIAAAAAVMIAAAAAVQIAAAAAVZAAAAAAVdAAAAAAWNAAAAAAWQBAAAAAWUBAAAAAWYBAAAAAWcBAAAAAWgBAAAAAWkBAAAAAWoBAAAAAWsBAAAAAWwBAAAAAW0BAAAAAW4IAAAAAW8IAAAAAXABAAAAAXEBAAAAAXIBAAAAAXMBAAAAAXRAAAAAAQENAAAsACAgQwEAAAABRAEAAAABSwgAAAABTAgAAAABTQIAAAABTggAAAABTwgAAAABUAgAAAABUQIAAAABUggAAAABUwgAAAABVAgAAAABVkAAAAABV0AAAAABY0AAAAABZAEAAAABZQEAAAABZgEAAAABZwEAAAABaAEAAAABaQEAAAABagEAAAABawEAAAABbAEAAAABbQEAAAABbggAAAABbwgAAAABcAEAAAABcQEAAAABcgEAAAABcwEAAAABdEAAAAABAQ0AAC4AMAENAAAuADAiAwAAjQEAIAUAAI4BACBDAQB-ACFEAQB-ACFLCACCAQAhTAgAggEAIU0CAIMBACFOCACCAQAhTwgAggEAIVAIAIIBACFRAgCDAQAhUggAggEAIVMIAIIBACFUCACCAQAhVkAAgAEAIVdAAIABACFjQACAAQAhZAEAfwAhZQEAfwAhZgEAfwAhZwEAfwAhaAEAfwAhaQEAfwAhagEAfwAhawEAfwAhbAEAfwAhbQEAfwAhbggAggEAIW8IAIIBACFwAQB_ACFxAQB_ACFyAQB_ACFzAQB_ACF0QACBAQAhAgAAAAUAIA0AADEAICBDAQB-ACFEAQB-ACFLCACCAQAhTAgAggEAIU0CAIMBACFOCACCAQAhTwgAggEAIVAIAIIBACFRAgCDAQAhUggAggEAIVMIAIIBACFUCACCAQAhVkAAgAEAIVdAAIABACFjQACAAQAhZAEAfwAhZQEAfwAhZgEAfwAhZwEAfwAhaAEAfwAhaQEAfwAhagEAfwAhawEAfwAhbAEAfwAhbQEAfwAhbggAggEAIW8IAIIBACFwAQB_ACFxAQB_ACFyAQB_ACFzAQB_ACF0QACBAQAhAgAAAAMAIA0AADMAIAIAAAADACANAAAzACADAAAABQAgFAAALAAgFQAAMQAgAQAAAAUAIAEAAAADACAgBgAAiAEAIBoAAIsBACAbAACKAQAgLAAAiQEAIC0AAIwBACBLAAB4ACBMAAB4ACBNAAB4ACBOAAB4ACBPAAB4ACBQAAB4ACBRAAB4ACBSAAB4ACBTAAB4ACBUAAB4ACBkAAB4ACBlAAB4ACBmAAB4ACBnAAB4ACBoAAB4ACBpAAB4ACBqAAB4ACBrAAB4ACBsAAB4ACBtAAB4ACBuAAB4ACBvAAB4ACBwAAB4ACBxAAB4ACByAAB4ACBzAAB4ACB0AAB4ACAjQAAAaQAwQQAAOgAQQgAAaQAwQwEAVgAhRAEAVgAhSwgAWgAhTAgAWgAhTQIAWwAhTggAWgAhTwgAWgAhUAgAWgAhUQIAWwAhUggAWgAhUwgAWgAhVAgAWgAhVkAAWAAhV0AAWAAhY0AAWAAhZAEAVwAhZQEAVwAhZgEAVwAhZwEAVwAhaAEAVwAhaQEAVwAhagEAVwAhawEAVwAhbAEAVwAhbQEAVwAhbggAWgAhbwgAWgAhcAEAVwAhcQEAVwAhcgEAVwAhcwEAVwAhdEAAWQAhAwAAAAMAIAEAADkAMBkAADoAIAMAAAADACABAAAEADACAAAFACABAAAACQAgAQAAAAkAIAMAAAAHACABAAAIADACAAAJACADAAAABwAgAQAACAAwAgAACQAgAwAAAAcAIAEAAAgAMAIAAAkAIBcDAACGAQAgBAAAhwEAIEMBAAAAAUQBAAAAAUUBAAAAAUYBAAAAAUcBAAAAAUgBAAAAAUlAAAAAAUpAAAAAAUsIAAAAAUwIAAAAAU0CAAAAAU4IAAAAAU8IAAAAAVAIAAAAAVECAAAAAVIIAAAAAVMIAAAAAVQIAAAAAVUBAAAAAVZAAAAAAVdAAAAAAQENAABCACAVQwEAAAABRAEAAAABRQEAAAABRgEAAAABRwEAAAABSAEAAAABSUAAAAABSkAAAAABSwgAAAABTAgAAAABTQIAAAABTggAAAABTwgAAAABUAgAAAABUQIAAAABUggAAAABUwgAAAABVAgAAAABVQEAAAABVkAAAAABV0AAAAABAQ0AAEQAMAENAABEADABAAAAAwAgFwMAAIQBACAEAACFAQAgQwEAfgAhRAEAfgAhRQEAfgAhRgEAfwAhRwEAfwAhSAEAfwAhSUAAgAEAIUpAAIEBACFLCACCAQAhTAgAggEAIU0CAIMBACFOCACCAQAhTwgAggEAIVAIAIIBACFRAgCDAQAhUggAggEAIVMIAIIBACFUCACCAQAhVQEAfwAhVkAAgAEAIVdAAIABACECAAAACQAgDQAASAAgFUMBAH4AIUQBAH4AIUUBAH4AIUYBAH8AIUcBAH8AIUgBAH8AIUlAAIABACFKQACBAQAhSwgAggEAIUwIAIIBACFNAgCDAQAhTggAggEAIU8IAIIBACFQCACCAQAhUQIAgwEAIVIIAIIBACFTCACCAQAhVAgAggEAIVUBAH8AIVZAAIABACFXQACAAQAhAgAAAAcAIA0AAEoAIAIAAAAHACANAABKACABAAAAAwAgAwAAAAkAIBQAAEIAIBUAAEgAIAEAAAAJACABAAAABwAgFAYAAHkAIBoAAHwAIBsAAHsAICwAAHoAIC0AAH0AIEYAAHgAIEcAAHgAIEgAAHgAIEoAAHgAIEsAAHgAIEwAAHgAIE0AAHgAIE4AAHgAIE8AAHgAIFAAAHgAIFEAAHgAIFIAAHgAIFMAAHgAIFQAAHgAIFUAAHgAIBhAAABVADBBAABSABBCAABVADBDAQBWACFEAQBWACFFAQBWACFGAQBXACFHAQBXACFIAQBXACFJQABYACFKQABZACFLCABaACFMCABaACFNAgBbACFOCABaACFPCABaACFQCABaACFRAgBbACFSCABaACFTCABaACFUCABaACFVAQBXACFWQABYACFXQABYACEDAAAABwAgAQAAUQAwGQAAUgAgAwAAAAcAIAEAAAgAMAIAAAkAIBhAAABVADBBAABSABBCAABVADBDAQBWACFEAQBWACFFAQBWACFGAQBXACFHAQBXACFIAQBXACFJQABYACFKQABZACFLCABaACFMCABaACFNAgBbACFOCABaACFPCABaACFQCABaACFRAgBbACFSCABaACFTCABaACFUCABaACFVAQBXACFWQABYACFXQABYACEOBgAAYwAgGgAAaAAgGwAAaAAgWAEAAAABWQEAAAAEWgEAAAAEWwEAAAABXAEAAAABXQEAAAABXgEAAAABXwEAZwAhYAEAAAABYQEAAAABYgEAAAABDgYAAF0AIBoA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-AAADACB_AAADACAlAwAAdQAgBQAAcAAgQAAAdwAwQQAAAwAQQgAAdwAwQwEAbAAhRAEAbAAhSwgAcwAhTAgAcwAhTQIAdAAhTggAcwAhTwgAcwAhUAgAcwAhUQIAdAAhUggAcwAhUwgAcwAhVAgAcwAhVkAAbgAhV0AAbgAhY0AAbgAhZAEAbQAhZQEAbQAhZgEAbQAhZwEAbQAhaAEAbQAhaQEAbQAhagEAbQAhawEAbQAhbAEAbQAhbQEAbQAhbggAcwAhbwgAcwAhcAEAbQAhcQEAbQAhcgEAbQAhcwEAbQAhdEAAcgAhAAAAAAAAAYMBAQAAAAEBgwEBAAAAAQGDAUAAAAABAYMBQAAAAAEFgwEIAAAAAYkBCAAAAAGKAQgAAAABiwEIAAAAAYwBCAAAAAEFgwECAAAAAYkBAgAAAAGKAQIAAAABiwECAAAAAYwBAgAAAAEFFAAAxwEAIBUAAM0BACCAAQAAyAEAIIEBAADMAQAghgEAAAEAIAcUAADFAQAgFQAAygEAIIABAADGAQAggQEAAMkBACCEAQAAAwAghQEAAAMAIIYBAAAFACADFAAAxwEAIIABAADIAQAghgEAAAEAIAMUAADFAQAggAEAAMYBACCGAQAABQAgAAAAAAAFFAAAvwEAIBUAAMMBACCAAQAAwAEAIIEBAADCAQAghgEAAAEAIAsUAACPAQAwFQAAlAEAMIABAACQAQAwgQEAAJEBADCCAQAAkgEAIIMBAACTAQAwhAEAAJMBADCFAQAAkwEAMIYBAACTAQAwhwEAAJUBADCIAQAAlgEAMBUDAACGAQAgQwEAAAABRAEAAAABRQEAAAABRwEAAAABSAEAAAABSUAAAAABSkAAAAABSwgAAAABTAgAAAABTQIAAAABTggAAAABTwgAAAABUAgAAAABUQIAAAABUggAAAABUwgAAAABVAgAAAABVQEAAAABVkAAAAABV0AAAAABAgAAAAkAIBQAAJoBACADAAAACQAgFAAAmgEAIBUAAJkBACABDQAAwQEAMBoDAAB1ACAEAAB2ACBAAABxADBBAAAHABBCAABxADBDAQAAAAFEAQBsACFFAQBsACFGAQBtACFHAQBtACFIAQBtACFJQABuACFKQAByACFLCABzACFMCABzACFNAgB0ACFOCABzACFPCABzACFQCABzACFRAgB0ACFSCABzACFTCABzACFUCABzACFVAQBtACFWQABuACFXQABuACECAAAACQAgDQAAmQEAIAIAAACXAQAgDQAAmAEAIBhAAACWAQAwQQAAlwEAEEIAAJYBADBDAQBsACFEAQBsACFFAQBsACFGAQBtACFHAQBtACFIAQBtACFJQABuACFKQAByACFLCABzACFMCABzACFNAgB0ACFOCABzACFPCABzACFQCABzACFRAgB0ACFSCABzACFTCABzACFUCABzACFVAQBtACFWQABuACFXQABuACEYQAAAlgEAMEEAAJcBABBCAACWAQAwQwEAbAAhRAEAbAAhRQEAbAAhRgEAbQAhRwEAbQAhSAEAbQAhSUAAbgAhSkAAcgAhSwgAcwAhTAgAcwAhTQIAdAAhTggAcwAhTwgAcwAhUAgAcwAhUQIAdAAhUggAcwAhUwgAcwAhVAgAcwAhVQEAbQAhVkAAbgAhV0AAbgAhFEMBAH4AIUQBAH4AIUUBAH4AIUcBAH8AIUgBAH8AIUlAAIABACFKQACBAQAhSwgAggEAIUwIAIIBACFNAgCDAQAhTggAggEAIU8IAIIBACFQCACCAQAhUQIAgwEAIVIIAIIBACFTCACCAQAhVAgAggEAIVUBAH8AIVZAAIABACFXQACAAQAhFQMAAIQBACBDAQB-ACFEAQB-ACFFAQB-ACFHAQB_ACFIAQB_ACFJQACAAQAhSkAAgQEAIUsIAIIBACFMCACCAQAhTQIAgwEAIU4IAIIBACFPCACCAQAhUAgAggEAIVECAIMBACFSCACCAQAhUwgAggEAIVQIAIIBACFVAQB_ACFWQACAAQAhV0AAgAEAIRUDAACGAQAgQwEAAAABRAEAAAABRQEAAAABRwEAAAABSAEAAAABSUAAAAABSkAAAAABSwgAAAABTAgAAAABTQIAAAABTggAAAABTwgAAAABUAgAAAABUQIAAAABUggAAAABUwgAAAABVAgAAAABVQEAAAABVkAAAAABV0AAAAABAxQAAL8BACCAAQAAwAEAIIYBAAABACAEFAAAjwEAMIABAACQAQAwggEAAJIBACCGAQAAkwEAMAAAAAsUAACrAQAwFQAAsAEAMIABAACsAQAwgQEAAK0BADCCAQAArgEAIIMBAACvAQAwhAEAAK8BADCFAQAArwEAMIYBAACvAQAwhwEAALEBADCIAQAAsgEAMAsUAACiAQAwFQAApgEAMIABAACjAQAwgQEAAKQBADCCAQAApQEAIIMBAACTAQAwhAEAAJMBADCFAQAAkwEAMIYBAACTAQAwhwEAAKcBADCIAQAAlgEAMBUEAACHAQAgQwEAAAABRQEAAAABRgEAAAABRwEAAAABSAEAAAABSUAAAAABSkAAAAABSwgAAAABTAgAAAABTQIAAAABTggAAAABTwgAAAABUAgAAAABUQIAAAABUggAAAABUwgAAAABVAgAAAABVQEAAAABVkAAAAABV0AAAAABAgAAAAkAIBQAAKoBACADAAAACQAgFAAAqgEAIBUAAKkBACABDQAAvgEAMAIAAAAJACANAACpAQAgAgAAAJcBACANAACoAQAgFEMBAH4AIUUBAH4AIUYBAH8AIUcBAH8AIUgBAH8AIUlAAIABACFKQACBAQAhSwgAggEAIUwIAIIBACFNAgCDAQAhTggAggEAIU8IAIIBACFQCACCAQAhUQIAgwEAIVIIAIIBACFTCACCAQAhVAgAggEAIVUBAH8AIVZAAIABACFXQACAAQAhFQQAAIUBACBDAQB-ACFFAQB-ACFGAQB_ACFHAQB_ACFIAQB_ACFJQACAAQAhSkAAgQEAIUsIAIIBACFMCACCAQAhTQIAgwEAIU4IAIIBACFPCACCAQAhUAgAggEAIVECAIMBACFSCACCAQAhUwgAggEAIVQIAIIBACFVAQB_ACFWQACAAQAhV0AAgAEAIRUEAACHAQAgQwEAAAABRQEAAAABRgEAAAABRwEAAAABSAEAAAABSUAAAAABSkAAAAABSwgAAAABTAgAAAABTQIAAAABTggAAAABTwgAAAABUAgAAAABUQIAAAABUggAAAABUwgAAAABVAgAAAABVQEAAAABVkAAAAABV0AAAAABIAUAAJwBACBDAQAAAAFLCAAAAAFMCAAAAAFNAgAAAAFOCAAAAAFPCAAAAAFQCAAAAAFRAgAAAAFSCAAAAAFTCAAAAAFUCAAAAAFWQAAAAAFXQAAAAAFjQAAAAAFkAQAAAAFlAQAAAAFmAQAAAAFnAQAAAAFoAQAAAAFpAQAAAAFqAQAAAAFrAQAAAAFsAQAAAAFtAQAAAAFuCAAAAAFvCAAAAAFwAQAAAAFxAQAAAAFyAQAAAAFzAQAAAAF0QAAAAAECAAAABQAgFAAAtgEAIAMAAAAFACAUAAC2AQAgFQAAtQEAIAENAAC9AQAwJQMAAHUAIAUAAHAAIEAAAHcAMEEAAAMAEEIAAHcAMEMBAAAAAUQBAGwAIUsIAHMAIUwIAHMAIU0CAHQAIU4IAHMAIU8IAHMAIVAIAHMAIVECAHQAIVIIAHMAIVMIAHMAIVQIAHMAIVZAAG4AIVdAAG4AIWNAAG4AIWQBAG0AIWUBAG0AIWYBAG0AIWcBAG0AIWgBAG0AIWkBAG0AIWoBAG0AIWsBAG0AIWwBAG0AIW0BAG0AIW4IAHMAIW8IAHMAIXABAG0AIXEBAG0AIXIBAG0AIXMBAG0AIXRAAHIAIQIAAAAFACANAAC1AQAgAgAAALMBACANAAC0AQAgI0AAALIBADBBAACzAQAQQgAAsgEAMEMBAGwAIUQBAGwAIUsIAHMAIUwIAHMAIU0CAHQAIU4IAHMAIU8IAHMAIVAIAHMAIVECAHQAIVIIAHMAIVMIAHMAIVQIAHMAIVZAAG4AIVdAAG4AIWNAAG4AIWQBAG0AIWUBAG0AIWYBAG0AIWcBAG0AIWgBAG0AIWkBAG0AIWoBAG0AIWsBAG0AIWwBAG0AIW0BAG0AIW4IAHMAIW8IAHMAIXABAG0AIXEBAG0AIXIBAG0AIXMBAG0AIXRAAHIAISNAAACyAQAwQQAAswEAEEIAALIBADBDAQBsACFEAQBsACFLCABzACFMCABzACFNAgB0ACFOCABzACFPCABzACFQCABzACFRAgB0ACFSCABzACFTCABzACFUCABzACFWQABuACFXQABuACFjQABuACFkAQBtACFlAQBtACFmAQBtACFnAQBtACFoAQBtACFpAQBtACFqAQBtACFrAQBtACFsAQBtACFtAQBtACFuCABzACFvCABzACFwAQBtACFxAQBtACFyAQBtACFzAQBtACF0QAByACEfQwEAfgAhSwgAggEAIUwIAIIBACFNAgCDAQAhTggAggEAIU8IAIIBACFQCACCAQAhUQIAgwEAIVIIAIIBACFTCACCAQAhVAgAggEAIVZAAIABACFXQACAAQAhY0AAgAEAIWQBAH8AIWUBAH8AIWYBAH8AIWcBAH8AIWgBAH8AIWkBAH8AIWoBAH8AIWsBAH8AIWwBAH8AIW0BAH8AIW4IAIIBACFvCACCAQAhcAEAfwAhcQEAfwAhcgEAfwAhcwEAfwAhdEAAgQEAISAFAACOAQAgQwEAfgAhSwgAggEAIUwIAIIBACFNAgCDAQAhTggAggEAIU8IAIIBACFQCACCAQAhUQIAgwEAIVIIAIIBACFTCACCAQAhVAgAggEAIVZAAIABACFXQACAAQAhY0AAgAEAIWQBAH8AIWUBAH8AIWYBAH8AIWcBAH8AIWgBAH8AIWkBAH8AIWoBAH8AIWsBAH8AIWwBAH8AIW0BAH8AIW4IAIIBACFvCACCAQAhcAEAfwAhcQEAfwAhcgEAfwAhcwEAfwAhdEAAgQEAISAFAACcAQAgQwEAAAABSwgAAAABTAgAAAABTQIAAAABTggAAAABTwgAAAABUAgAAAABUQIAAAABUggAAAABUwgAAAABVAgAAAABVkAAAAABV0AAAAABY0AAAAABZAEAAAABZQEAAAABZgEAAAABZwEAAAABaAEAAAABaQEAAAABagEAAAABawEAAAABbAEAAAABbQEAAAABbggAAAABbwgAAAABcAEAAAABcQEAAAABcgEAAAABcwEAAAABdEAAAAABBBQAAKsBADCAAQAArAEAMIIBAACuAQAghgEAAK8BADAEFAAAogEAMIABAACjAQAwggEAAKUBACCGAQAAkwEAMAAABwUAALoBACAHAAC5AQAgVQAAeAAgdwAAeAAgeAAAeAAgeQAAeAAgegAAeAAgHQMAALsBACAFAAC6AQAgSwAAeAAgTAAAeAAgTQAAeAAgTgAAeAAgTwAAeAAgUAAAeAAgUQAAeAAgUgAAeAAgUwAAeAAgVAAAeAAgZAAAeAAgZQAAeAAgZgAAeAAgZwAAeAAgaAAAeAAgaQAAeAAgagAAeAAgawAAeAAgbAAAeAAgbQAAeAAgbgAAeAAgbwAAeAAgcAAAeAAgcQAAeAAgcgAAeAAgcwAAeAAgdAAAeAAgH0MBAAAAAUsIAAAAAUwIAAAAAU0CAAAAAU4IAAAAAU8IAAAAAVAIAAAAAVECAAAAAVIIAAAAAVMIAAAAAVQIAAAAAVZAAAAAAVdAAAAAAWNAAAAAAWQBAAAAAWUBAAAAAWYBAAAAAWcBAAAAAWgBAAAAAWkBAAAAAWoBAAAAAWsBAAAAAWwBAAAAAW0BAAAAAW4IAAAAAW8IAAAAAXABAAAAAXEBAAAAAXIBAAAAAXMBAAAAAXRAAAAAARRDAQAAAAFFAQAAAAFGAQAAAAFHAQAAAAFIAQAAAAFJQAAAAAFKQAAAAAFLCAAAAAFMCAAAAAFNAgAAAAFOCAAAAAFPCAAAAAFQCAAAAAFRAgAAAAFSCAAAAAFTCAAAAAFUCAAAAAFVAQAAAAFWQAAAAAFXQAAAAAELBQAAuAEAIEMBAAAAAVUBAAAAAVZAAAAAAVdAAAAAAXUBAAAAAXYBAAAAAXcBAAAAAXgBAAAAAXkBAAAAAXoBAAAAAQIAAAABACAUAAC_AQAgFEMBAAAAAUQBAAAAAUUBAAAAAUcBAAAAAUgBAAAAAUlAAAAAAUpAAAAAAUsIAAAAAUwIAAAAAU0CAAAAAU4IAAAAAU8IAAAAAVAIAAAAAVECAAAAAVIIAAAAAVMIAAAAAVQIAAAAAVUBAAAAAVZAAAAAAVdAAAAAAQMAAAARACAUAAC_AQAgFQAAxAEAIA0AAAARACAFAAChAQAgDQAAxAEAIEMBAH4AIVUBAH8AIVZAAIABACFXQACAAQAhdQEAfgAhdgEAfgAhdwEAfwAheAEAfwAheQEAfwAhegEAfwAhCwUAAKEBACBDAQB-ACFVAQB_ACFWQACAAQAhV0AAgAEAIXUBAH4AIXYBAH4AIXcBAH8AIXgBAH8AIXkBAH8AIXoBAH8AISEDAACbAQAgQwEAAAABRAEAAAABSwgAAAABTAgAAAABTQIAAAABTggAAAABTwgAAAABUAgAAAABUQIAAAABUggAAAABUwgAAAABVAgAAAABVkAAAAABV0AAAAABY0AAAAABZAEAAAABZQEAAAABZgEAAAABZwEAAAABaAEAAAABaQEAAAABagEAAAABawEAAAABbAEAAAABbQEAAAABbggAAAABbwgAAAABcAEAAAABcQEAAAABcgEAAAABcwEAAAABdEAAAAABAgAAAAUAIBQAAMUBACALBwAAtwEAIEMBAAAAAVUBAAAAAVZAAAAAAVdAAAAAAXUBAAAAAXYBAAAAAXcBAAAAAXgBAAAAAXkBAAAAAXoBAAAAAQIAAAABACAUAADHAQAgAwAAAAMAIBQAAMUBACAVAADLAQAgIwAAAAMAIAMAAI0BACANAADLAQAgQwEAfgAhRAEAfgAhSwgAggEAIUwIAIIBACFNAgCDAQAhTggAggEAIU8IAIIBACFQCACCAQAhUQIAgwEAIVIIAIIBACFTCACCAQAhVAgAggEAIVZAAIABACFXQACAAQAhY0AAgAEAIWQBAH8AIWUBAH8AIWYBAH8AIWcBAH8AIWgBAH8AIWkBAH8AIWoBAH8AIWsBAH8AIWwBAH8AIW0BAH8AIW4IAIIBACFvCACCAQAhcAEAfwAhcQEAfwAhcgEAfwAhcwEAfwAhdEAAgQEAISEDAACNAQAgQwEAfgAhRAEAfgAhSwgAggEAIUwIAIIBACFNAgCDAQAhTggAggEAIU8IAIIBACFQCACCAQAhUQIAgwEAIVIIAIIBACFTCACCAQAhVAgAggEAIVZAAIABACFXQACAAQAhY0AAgAEAIWQBAH8AIWUBAH8AIWYBAH8AIWcBAH8AIWgBAH8AIWkBAH8AIWoBAH8AIWsBAH8AIWwBAH8AIW0BAH8AIW4IAIIBACFvCACCAQAhcAEAfwAhcQEAfwAhcgEAfwAhcwEAfwAhdEAAgQEAIQMAAAARACAUAADHAQAgFQAAzgEAIA0AAAARACAHAACgAQAgDQAAzgEAIEMBAH4AIVUBAH8AIVZAAIABACFXQACAAQAhdQEAfgAhdgEAfgAhdwEAfwAheAEAfwAheQEAfwAhegEAfwAhCwcAAKABACBDAQB-ACFVAQB_ACFWQACAAQAhV0AAgAEAIXUBAH4AIXYBAH4AIXcBAH8AIXgBAH8AIXkBAH8AIXoBAH8AIQMFDQMGAAUHBgIDAwABBQoDBgAEAgMAAQQLAgEFDAACBQ8ABw4AAAAAAwYAChoACxsADAAAAAMGAAoaAAsbAAwBAwABAQMAAQUGABEaABQbABUsABItABMAAAAAAAUGABEaABQbABUsABItABMCAwABBEcCAgMAAQRNAgUGABoaAB0bAB4sABstABwAAAAAAAUGABoaAB0bAB4sABstABwIAgEJEAEKEwELFAEMFQEOFwEPGQYQGgcRHAESHgYTHwgWIAEXIQEYIgYcJQkdJg0eJwIfKAIgKQIhKgIiKwIjLQIkLwYlMA4mMgInNAYoNQ8pNgIqNwIrOAYuOxAvPBYwPQMxPgMyPwMzQAM0QQM1QwM2RQY3Rhc4SQM5SwY6TBg7TgM8TwM9UAY-Uxk_VB8"
+	strings: JSON.parse("[\"where\",\"orderBy\",\"cursor\",\"customer\",\"examination\",\"items\",\"orders\",\"bill\",\"order\",\"payments\",\"_count\",\"billLink\",\"prescription\",\"variants\",\"frame\",\"frameVariant\",\"movements\",\"orderItems\",\"prescriptions\",\"eyeExaminations\",\"bills\",\"Customer.findUnique\",\"Customer.findUniqueOrThrow\",\"Customer.findFirst\",\"Customer.findFirstOrThrow\",\"Customer.findMany\",\"data\",\"Customer.createOne\",\"Customer.createMany\",\"Customer.createManyAndReturn\",\"Customer.updateOne\",\"Customer.updateMany\",\"Customer.updateManyAndReturn\",\"create\",\"update\",\"Customer.upsertOne\",\"Customer.deleteOne\",\"Customer.deleteMany\",\"having\",\"_min\",\"_max\",\"Customer.groupBy\",\"Customer.aggregate\",\"EyeExamination.findUnique\",\"EyeExamination.findUniqueOrThrow\",\"EyeExamination.findFirst\",\"EyeExamination.findFirstOrThrow\",\"EyeExamination.findMany\",\"EyeExamination.createOne\",\"EyeExamination.createMany\",\"EyeExamination.createManyAndReturn\",\"EyeExamination.updateOne\",\"EyeExamination.updateMany\",\"EyeExamination.updateManyAndReturn\",\"EyeExamination.upsertOne\",\"EyeExamination.deleteOne\",\"EyeExamination.deleteMany\",\"_avg\",\"_sum\",\"EyeExamination.groupBy\",\"EyeExamination.aggregate\",\"Prescription.findUnique\",\"Prescription.findUniqueOrThrow\",\"Prescription.findFirst\",\"Prescription.findFirstOrThrow\",\"Prescription.findMany\",\"Prescription.createOne\",\"Prescription.createMany\",\"Prescription.createManyAndReturn\",\"Prescription.updateOne\",\"Prescription.updateMany\",\"Prescription.updateManyAndReturn\",\"Prescription.upsertOne\",\"Prescription.deleteOne\",\"Prescription.deleteMany\",\"Prescription.groupBy\",\"Prescription.aggregate\",\"SpectacleOrder.findUnique\",\"SpectacleOrder.findUniqueOrThrow\",\"SpectacleOrder.findFirst\",\"SpectacleOrder.findFirstOrThrow\",\"SpectacleOrder.findMany\",\"SpectacleOrder.createOne\",\"SpectacleOrder.createMany\",\"SpectacleOrder.createManyAndReturn\",\"SpectacleOrder.updateOne\",\"SpectacleOrder.updateMany\",\"SpectacleOrder.updateManyAndReturn\",\"SpectacleOrder.upsertOne\",\"SpectacleOrder.deleteOne\",\"SpectacleOrder.deleteMany\",\"SpectacleOrder.groupBy\",\"SpectacleOrder.aggregate\",\"OrderItem.findUnique\",\"OrderItem.findUniqueOrThrow\",\"OrderItem.findFirst\",\"OrderItem.findFirstOrThrow\",\"OrderItem.findMany\",\"OrderItem.createOne\",\"OrderItem.createMany\",\"OrderItem.createManyAndReturn\",\"OrderItem.updateOne\",\"OrderItem.updateMany\",\"OrderItem.updateManyAndReturn\",\"OrderItem.upsertOne\",\"OrderItem.deleteOne\",\"OrderItem.deleteMany\",\"OrderItem.groupBy\",\"OrderItem.aggregate\",\"Frame.findUnique\",\"Frame.findUniqueOrThrow\",\"Frame.findFirst\",\"Frame.findFirstOrThrow\",\"Frame.findMany\",\"Frame.createOne\",\"Frame.createMany\",\"Frame.createManyAndReturn\",\"Frame.updateOne\",\"Frame.updateMany\",\"Frame.updateManyAndReturn\",\"Frame.upsertOne\",\"Frame.deleteOne\",\"Frame.deleteMany\",\"Frame.groupBy\",\"Frame.aggregate\",\"FrameVariant.findUnique\",\"FrameVariant.findUniqueOrThrow\",\"FrameVariant.findFirst\",\"FrameVariant.findFirstOrThrow\",\"FrameVariant.findMany\",\"FrameVariant.createOne\",\"FrameVariant.createMany\",\"FrameVariant.createManyAndReturn\",\"FrameVariant.updateOne\",\"FrameVariant.updateMany\",\"FrameVariant.updateManyAndReturn\",\"FrameVariant.upsertOne\",\"FrameVariant.deleteOne\",\"FrameVariant.deleteMany\",\"FrameVariant.groupBy\",\"FrameVariant.aggregate\",\"FrameStockMovement.findUnique\",\"FrameStockMovement.findUniqueOrThrow\",\"FrameStockMovement.findFirst\",\"FrameStockMovement.findFirstOrThrow\",\"FrameStockMovement.findMany\",\"FrameStockMovement.createOne\",\"FrameStockMovement.createMany\",\"FrameStockMovement.createManyAndReturn\",\"FrameStockMovement.updateOne\",\"FrameStockMovement.updateMany\",\"FrameStockMovement.updateManyAndReturn\",\"FrameStockMovement.upsertOne\",\"FrameStockMovement.deleteOne\",\"FrameStockMovement.deleteMany\",\"FrameStockMovement.groupBy\",\"FrameStockMovement.aggregate\",\"Bill.findUnique\",\"Bill.findUniqueOrThrow\",\"Bill.findFirst\",\"Bill.findFirstOrThrow\",\"Bill.findMany\",\"Bill.createOne\",\"Bill.createMany\",\"Bill.createManyAndReturn\",\"Bill.updateOne\",\"Bill.updateMany\",\"Bill.updateManyAndReturn\",\"Bill.upsertOne\",\"Bill.deleteOne\",\"Bill.deleteMany\",\"Bill.groupBy\",\"Bill.aggregate\",\"BillOrder.findUnique\",\"BillOrder.findUniqueOrThrow\",\"BillOrder.findFirst\",\"BillOrder.findFirstOrThrow\",\"BillOrder.findMany\",\"BillOrder.createOne\",\"BillOrder.createMany\",\"BillOrder.createManyAndReturn\",\"BillOrder.updateOne\",\"BillOrder.updateMany\",\"BillOrder.updateManyAndReturn\",\"BillOrder.upsertOne\",\"BillOrder.deleteOne\",\"BillOrder.deleteMany\",\"BillOrder.groupBy\",\"BillOrder.aggregate\",\"Payment.findUnique\",\"Payment.findUniqueOrThrow\",\"Payment.findFirst\",\"Payment.findFirstOrThrow\",\"Payment.findMany\",\"Payment.createOne\",\"Payment.createMany\",\"Payment.createManyAndReturn\",\"Payment.updateOne\",\"Payment.updateMany\",\"Payment.updateManyAndReturn\",\"Payment.upsertOne\",\"Payment.deleteOne\",\"Payment.deleteMany\",\"Payment.groupBy\",\"Payment.aggregate\",\"ShopProfile.findUnique\",\"ShopProfile.findUniqueOrThrow\",\"ShopProfile.findFirst\",\"ShopProfile.findFirstOrThrow\",\"ShopProfile.findMany\",\"ShopProfile.createOne\",\"ShopProfile.createMany\",\"ShopProfile.createManyAndReturn\",\"ShopProfile.updateOne\",\"ShopProfile.updateMany\",\"ShopProfile.updateManyAndReturn\",\"ShopProfile.upsertOne\",\"ShopProfile.deleteOne\",\"ShopProfile.deleteMany\",\"ShopProfile.groupBy\",\"ShopProfile.aggregate\",\"AND\",\"OR\",\"NOT\",\"id\",\"shopName\",\"address\",\"mobile1\",\"mobile2\",\"whatsapp1\",\"whatsapp2\",\"email\",\"gstin\",\"logoPath\",\"createdAt\",\"updatedAt\",\"equals\",\"in\",\"notIn\",\"lt\",\"lte\",\"gt\",\"gte\",\"not\",\"contains\",\"startsWith\",\"endsWith\",\"billId\",\"orderId\",\"amount\",\"paymentMethod\",\"paymentDate\",\"transactionReference\",\"notes\",\"orderNumberSnapshot\",\"orderSubtotal\",\"orderDiscount\",\"orderTaxAmount\",\"orderTotalAmount\",\"billNumber\",\"customerId\",\"billDate\",\"dueDate\",\"subtotal\",\"additionalDiscount\",\"gstRate\",\"gstAmount\",\"totalAmount\",\"status\",\"frameVariantId\",\"movementType\",\"quantity\",\"note\",\"referenceId\",\"frameId\",\"color\",\"size\",\"purchasePrice\",\"sellingPrice\",\"physicalQuantity\",\"reservedQuantity\",\"reorderLevel\",\"isActive\",\"brand\",\"model\",\"every\",\"some\",\"none\",\"brand_model\",\"prescriptionId\",\"frameBrand\",\"frameModel\",\"frameColor\",\"frameSize\",\"lensBrand\",\"lensType\",\"lensIndex\",\"lensCoating\",\"frameUnitPrice\",\"lensUnitPrice\",\"frameTotal\",\"lensTotal\",\"discount\",\"totalPrice\",\"unitPrice\",\"sphRight\",\"cylRight\",\"axisRight\",\"addRight\",\"sphLeft\",\"cylLeft\",\"axisLeft\",\"addLeft\",\"pdDistance\",\"pdNear\",\"orderNumber\",\"orderDate\",\"expectedDeliveryDate\",\"taxAmount\",\"advanceAmount\",\"source\",\"examinationId\",\"doctorName\",\"clinicName\",\"prescriptionDate\",\"expiryDate\",\"examinationDate\",\"examinedBy\",\"chiefComplaints\",\"unaidedVisionRight\",\"correctedVisionRight\",\"pinholeVisionRight\",\"finalVisionRight\",\"unaidedVisionLeft\",\"correctedVisionLeft\",\"pinholeVisionLeft\",\"finalVisionLeft\",\"iopRight\",\"iopLeft\",\"nearVisionRight\",\"nearVisionLeft\",\"examinationFindings\",\"recommendations\",\"followUpDate\",\"name\",\"phone\",\"dob\",\"gender\",\"frameId_color_size\",\"is\",\"isNot\",\"connectOrCreate\",\"upsert\",\"createMany\",\"set\",\"disconnect\",\"delete\",\"connect\",\"updateMany\",\"deleteMany\",\"increment\",\"decrement\",\"multiply\",\"divide\"]"),
+	graph: "mQZ6wAERBgAAiQMAIBIAAIgDACATAACHAwAgFAAAigMAIN0BAACGAwAw3gEAAD8AEN8BAACGAwAw4AEBAAAAAeIBAQDlAgAh5wEBAOUCACHqAUAA5gIAIesBQADmAgAh_QEBAOUCACHYAgEA5AIAIdkCAQDkAgAh2gIBAOUCACHbAgEA5QIAIQEAAAABACAlAwAAjgMAIBIAAIgDACDdAQAAqAMAMN4BAAADABDfAQAAqAMAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIYQCAQDkAgAhsQIIAKIDACGyAggAogMAIbMCAgCjAwAhtAIIAKIDACG1AggAogMAIbYCCACiAwAhtwICAKMDACG4AggAogMAIbkCCACiAwAhugIIAKIDACHGAkAA5gIAIccCAQDlAgAhyAIBAOUCACHJAgEA5QIAIcoCAQDlAgAhywIBAOUCACHMAgEA5QIAIc0CAQDlAgAhzgIBAOUCACHPAgEA5QIAIdACAQDlAgAh0QIIAKIDACHSAggAogMAIdMCAQDlAgAh1AIBAOUCACHVAgEA5QIAIdYCAQDlAgAh1wJAAIwDACEdAwAAuwUAIBIAALgFACCxAgAAqQMAILICAACpAwAgswIAAKkDACC0AgAAqQMAILUCAACpAwAgtgIAAKkDACC3AgAAqQMAILgCAACpAwAguQIAAKkDACC6AgAAqQMAIMcCAACpAwAgyAIAAKkDACDJAgAAqQMAIMoCAACpAwAgywIAAKkDACDMAgAAqQMAIM0CAACpAwAgzgIAAKkDACDPAgAAqQMAINACAACpAwAg0QIAAKkDACDSAgAAqQMAINMCAACpAwAg1AIAAKkDACDVAgAAqQMAINYCAACpAwAg1wIAAKkDACAlAwAAjgMAIBIAAIgDACDdAQAAqAMAMN4BAAADABDfAQAAqAMAMOABAQAAAAHqAUAA5gIAIesBQADmAgAhhAIBAOQCACGxAggAogMAIbICCACiAwAhswICAKMDACG0AggAogMAIbUCCACiAwAhtgIIAKIDACG3AgIAowMAIbgCCACiAwAhuQIIAKIDACG6AggAogMAIcYCQADmAgAhxwIBAOUCACHIAgEA5QIAIckCAQDlAgAhygIBAOUCACHLAgEA5QIAIcwCAQDlAgAhzQIBAOUCACHOAgEA5QIAIc8CAQDlAgAh0AIBAOUCACHRAggAogMAIdICCACiAwAh0wIBAOUCACHUAgEA5QIAIdUCAQDlAgAh1gIBAOUCACHXAkAAjAMAIQMAAAADACABAAAEADACAAAFACAbAwAAjgMAIAQAAKcDACARAACSAwAg3QEAAKYDADDeAQAABwAQ3wEAAKYDADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACH9AQEA5QIAIYQCAQDkAgAhsQIIAKIDACGyAggAogMAIbMCAgCjAwAhtAIIAKIDACG1AggAogMAIbYCCACiAwAhtwICAKMDACG4AggAogMAIbkCCACiAwAhugIIAKIDACHAAgEA5AIAIcECAQDlAgAhwgIBAOUCACHDAgEA5QIAIcQCQADmAgAhxQJAAIwDACESAwAAuwUAIAQAAMYFACARAAC-BQAg_QEAAKkDACCxAgAAqQMAILICAACpAwAgswIAAKkDACC0AgAAqQMAILUCAACpAwAgtgIAAKkDACC3AgAAqQMAILgCAACpAwAguQIAAKkDACC6AgAAqQMAIMECAACpAwAgwgIAAKkDACDDAgAAqQMAIMUCAACpAwAgGwMAAI4DACAEAACnAwAgEQAAkgMAIN0BAACmAwAw3gEAAAcAEN8BAACmAwAw4AEBAAAAAeoBQADmAgAh6wFAAOYCACH9AQEA5QIAIYQCAQDkAgAhsQIIAKIDACGyAggAogMAIbMCAgCjAwAhtAIIAKIDACG1AggAogMAIbYCCACiAwAhtwICAKMDACG4AggAogMAIbkCCACiAwAhugIIAKIDACHAAgEA5AIAIcECAQDlAgAhwgIBAOUCACHDAgEA5QIAIcQCQADmAgAhxQJAAIwDACEDAAAABwAgAQAACAAwAgAACQAgAQAAAAMAICcIAACgAwAgDAAApAMAIA8AAKUDACDdAQAAoQMAMN4BAAAMABDfAQAAoQMAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIfgBAQDkAgAh_QEBAOUCACGNAgEA5QIAIY8CAgCVAwAhoQIBAOUCACGiAgEA5QIAIaMCAQDlAgAhpAIBAOUCACGlAgEA5QIAIaYCAQDlAgAhpwIBAOUCACGoAgEA5QIAIakCAQDlAgAhqgIIAI0DACGrAggAjQMAIawCCACNAwAhrQIIAI0DACGuAggAjQMAIa8CCACNAwAhsAIIAI0DACGxAggAogMAIbICCACiAwAhswICAKMDACG0AggAogMAIbUCCACiAwAhtgIIAKIDACG3AgIAowMAIbgCCACiAwAhuQIIAKIDACG6AggAogMAIRgIAADEBQAgDAAAxQUAIA8AAMAFACD9AQAAqQMAII0CAACpAwAgoQIAAKkDACCiAgAAqQMAIKMCAACpAwAgpAIAAKkDACClAgAAqQMAIKYCAACpAwAgpwIAAKkDACCoAgAAqQMAIKkCAACpAwAgsQIAAKkDACCyAgAAqQMAILMCAACpAwAgtAIAAKkDACC1AgAAqQMAILYCAACpAwAgtwIAAKkDACC4AgAAqQMAILkCAACpAwAgugIAAKkDACAnCAAAoAMAIAwAAKQDACAPAAClAwAg3QEAAKEDADDeAQAADAAQ3wEAAKEDADDgAQEAAAAB6gFAAOYCACHrAUAA5gIAIfgBAQDkAgAh_QEBAOUCACGNAgEA5QIAIY8CAgCVAwAhoQIBAOUCACGiAgEA5QIAIaMCAQDlAgAhpAIBAOUCACGlAgEA5QIAIaYCAQDlAgAhpwIBAOUCACGoAgEA5QIAIakCAQDlAgAhqgIIAI0DACGrAggAjQMAIawCCACNAwAhrQIIAI0DACGuAggAjQMAIa8CCACNAwAhsAIIAI0DACGxAggAogMAIbICCACiAwAhswICAKMDACG0AggAogMAIbUCCACiAwAhtgIIAKIDACG3AgIAowMAIbgCCACiAwAhuQIIAKIDACG6AggAogMAIQMAAAAMACABAAANADACAAAOACADAAAADAAgAQAADQAwAgAADgAgDgcAAJ8DACAIAACgAwAg3QEAAJ4DADDeAQAAEQAQ3wEAAJ4DADDgAQEA5AIAIeoBQADmAgAh9wEBAOQCACH4AQEA5AIAIf4BAQDkAgAh_wEIAI0DACGAAggAjQMAIYECCACNAwAhggIIAI0DACEBAAAAEQAgAgcAAMMFACAIAADEBQAgDgcAAJ8DACAIAACgAwAg3QEAAJ4DADDeAQAAEQAQ3wEAAJ4DADDgAQEAAAAB6gFAAOYCACH3AQEA5AIAIfgBAQAAAAH-AQEA5AIAIf8BCACNAwAhgAIIAI0DACGBAggAjQMAIYICCACNAwAhAwAAABEAIAEAABMAMAIAABQAIA4HAACcAwAgCAAAnQMAIN0BAACbAwAw3gEAABYAEN8BAACbAwAw4AEBAOQCACHqAUAA5gIAIfcBAQDlAgAh-AEBAOUCACH5AQgAjQMAIfoBAQDkAgAh-wFAAOYCACH8AQEA5QIAIf0BAQDlAgAhBgcAAMMFACAIAADEBQAg9wEAAKkDACD4AQAAqQMAIPwBAACpAwAg_QEAAKkDACAOBwAAnAMAIAgAAJ0DACDdAQAAmwMAMN4BAAAWABDfAQAAmwMAMOABAQAAAAHqAUAA5gIAIfcBAQDlAgAh-AEBAOUCACH5AQgAjQMAIfoBAQDkAgAh-wFAAOYCACH8AQEA5QIAIf0BAQDlAgAhAwAAABYAIAEAABcAMAIAABgAIBUDAACOAwAgBgAAjwMAIAkAAJADACDdAQAAiwMAMN4BAAAaABDfAQAAiwMAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAhgAIIAI0DACGDAgEA5AIAIYQCAQDkAgAhhQJAAOYCACGGAkAAjAMAIYcCCACNAwAhiAIIAI0DACGJAggAjQMAIYoCCACNAwAhiwIIAI0DACGMAgEA5AIAIQEAAAAaACAVAwAAjgMAIAUAAJIDACAJAACQAwAgCwAAkwMAIN0BAACRAwAw3gEAABwAEN8BAACRAwAw4AEBAOQCACHqAUAA5gIAIesBQADmAgAh_QEBAOUCACGEAgEA5AIAIYcCCACNAwAhiwIIAI0DACGMAgEA5AIAIa4CCACNAwAhuwIBAOQCACG8AkAA5gIAIb0CQACMAwAhvgIIAI0DACG_AggAjQMAIQEAAAAcACABAAAAEQAgAQAAABYAIAMAAAAWACABAAAXADACAAAYACABAAAADAAgAQAAABYAIAEAAAAHACASDgAAmQMAIBAAAJoDACARAACSAwAg3QEAAJgDADDeAQAAJAAQ3wEAAJgDADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACGSAgEA5AIAIZMCAQDkAgAhlAIBAOQCACGVAggAjQMAIZYCCACNAwAhlwICAJUDACGYAgIAlQMAIZkCAgCVAwAhmgIgAPkCACEBAAAAJAAgAw4AAMEFACAQAADCBQAgEQAAvgUAIBMOAACZAwAgEAAAmgMAIBEAAJIDACDdAQAAmAMAMN4BAAAkABDfAQAAmAMAMOABAQAAAAHqAUAA5gIAIesBQADmAgAhkgIBAOQCACGTAgEA5AIAIZQCAQDkAgAhlQIIAI0DACGWAggAjQMAIZcCAgCVAwAhmAICAJUDACGZAgIAlQMAIZoCIAD5AgAh3AIAAJcDACADAAAAJAAgAQAAJgAwAgAAJwAgAQAAACQAIAsPAACWAwAg3QEAAJQDADDeAQAAKgAQ3wEAAJQDADDgAQEA5AIAIeoBQADmAgAhjQIBAOQCACGOAgEA5AIAIY8CAgCVAwAhkAIBAOUCACGRAgEA5QIAIQMPAADABQAgkAIAAKkDACCRAgAAqQMAIAsPAACWAwAg3QEAAJQDADDeAQAAKgAQ3wEAAJQDADDgAQEAAAAB6gFAAOYCACGNAgEA5AIAIY4CAQDkAgAhjwICAJUDACGQAgEA5QIAIZECAQDlAgAhAwAAACoAIAEAACsAMAIAACwAIAMAAAAMACABAAANADACAAAOACABAAAAKgAgAQAAAAwAIAEAAAAMACABAAAABwAgAwAAAAcAIAEAAAgAMAIAAAkAIAYDAAC7BQAgBQAAvgUAIAkAAL0FACALAAC_BQAg_QEAAKkDACC9AgAAqQMAIBUDAACOAwAgBQAAkgMAIAkAAJADACALAACTAwAg3QEAAJEDADDeAQAAHAAQ3wEAAJEDADDgAQEAAAAB6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAhhAIBAOQCACGHAggAjQMAIYsCCACNAwAhjAIBAOQCACGuAggAjQMAIbsCAQAAAAG8AkAA5gIAIb0CQACMAwAhvgIIAI0DACG_AggAjQMAIQMAAAAcACABAAA0ADACAAA1ACAFAwAAuwUAIAYAALwFACAJAAC9BQAg_QEAAKkDACCGAgAAqQMAIBUDAACOAwAgBgAAjwMAIAkAAJADACDdAQAAiwMAMN4BAAAaABDfAQAAiwMAMOABAQAAAAHqAUAA5gIAIesBQADmAgAh_QEBAOUCACGAAggAjQMAIYMCAQAAAAGEAgEA5AIAIYUCQADmAgAhhgJAAIwDACGHAggAjQMAIYgCCACNAwAhiQIIAI0DACGKAggAjQMAIYsCCACNAwAhjAIBAOQCACEDAAAAGgAgAQAANwAwAgAAOAAgAQAAAAMAIAEAAAAHACABAAAAHAAgAQAAABoAIAEAAAABACARBgAAiQMAIBIAAIgDACATAACHAwAgFAAAigMAIN0BAACGAwAw3gEAAD8AEN8BAACGAwAw4AEBAOQCACHiAQEA5QIAIecBAQDlAgAh6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAh2AIBAOQCACHZAgEA5AIAIdoCAQDlAgAh2wIBAOUCACEJBgAAuQUAIBIAALgFACATAAC3BQAgFAAAugUAIOIBAACpAwAg5wEAAKkDACD9AQAAqQMAINoCAACpAwAg2wIAAKkDACADAAAAPwAgAQAAQAAwAgAAAQAgAwAAAD8AIAEAAEAAMAIAAAEAIAMAAAA_ACABAABAADACAAABACAOBgAAtQUAIBIAALQFACATAACzBQAgFAAAtgUAIOABAQAAAAHiAQEAAAAB5wEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAdgCAQAAAAHZAgEAAAAB2gIBAAAAAdsCAQAAAAEBGgAARAAgCuABAQAAAAHiAQEAAAAB5wEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAdgCAQAAAAHZAgEAAAAB2gIBAAAAAdsCAQAAAAEBGgAARgAwARoAAEYAMA4GAACEBQAgEgAAgwUAIBMAAIIFACAUAACFBQAg4AEBAK0DACHiAQEArgMAIecBAQCuAwAh6gFAAK8DACHrAUAArwMAIf0BAQCuAwAh2AIBAK0DACHZAgEArQMAIdoCAQCuAwAh2wIBAK4DACECAAAAAQAgGgAASQAgCuABAQCtAwAh4gEBAK4DACHnAQEArgMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIdgCAQCtAwAh2QIBAK0DACHaAgEArgMAIdsCAQCuAwAhAgAAAD8AIBoAAEsAIAIAAAA_ACAaAABLACADAAAAAQAgIQAARAAgIgAASQAgAQAAAAEAIAEAAAA_ACAICgAA_wQAICcAAIEFACAoAACABQAg4gEAAKkDACDnAQAAqQMAIP0BAACpAwAg2gIAAKkDACDbAgAAqQMAIA3dAQAAhQMAMN4BAABSABDfAQAAhQMAMOABAQDYAgAh4gEBANkCACHnAQEA2QIAIeoBQADaAgAh6wFAANoCACH9AQEA2QIAIdgCAQDYAgAh2QIBANgCACHaAgEA2QIAIdsCAQDZAgAhAwAAAD8AIAEAAFEAMCYAAFIAIAMAAAA_ACABAABAADACAAABACABAAAABQAgAQAAAAUAIAMAAAADACABAAAEADACAAAFACADAAAAAwAgAQAABAAwAgAABQAgAwAAAAMAIAEAAAQAMAIAAAUAICIDAAD9BAAgEgAA_gQAIOABAQAAAAHqAUAAAAAB6wFAAAAAAYQCAQAAAAGxAggAAAABsgIIAAAAAbMCAgAAAAG0AggAAAABtQIIAAAAAbYCCAAAAAG3AgIAAAABuAIIAAAAAbkCCAAAAAG6AggAAAABxgJAAAAAAccCAQAAAAHIAgEAAAAByQIBAAAAAcoCAQAAAAHLAgEAAAABzAIBAAAAAc0CAQAAAAHOAgEAAAABzwIBAAAAAdACAQAAAAHRAggAAAAB0gIIAAAAAdMCAQAAAAHUAgEAAAAB1QIBAAAAAdYCAQAAAAHXAkAAAAABARoAAFoAICDgAQEAAAAB6gFAAAAAAesBQAAAAAGEAgEAAAABsQIIAAAAAbICCAAAAAGzAgIAAAABtAIIAAAAAbUCCAAAAAG2AggAAAABtwICAAAAAbgCCAAAAAG5AggAAAABugIIAAAAAcYCQAAAAAHHAgEAAAAByAIBAAAAAckCAQAAAAHKAgEAAAABywIBAAAAAcwCAQAAAAHNAgEAAAABzgIBAAAAAc8CAQAAAAHQAgEAAAAB0QIIAAAAAdICCAAAAAHTAgEAAAAB1AIBAAAAAdUCAQAAAAHWAgEAAAAB1wJAAAAAAQEaAABcADABGgAAXAAwIgMAAO8EACASAADwBAAg4AEBAK0DACHqAUAArwMAIesBQACvAwAhhAIBAK0DACGxAggAggQAIbICCACCBAAhswICAIMEACG0AggAggQAIbUCCACCBAAhtgIIAIIEACG3AgIAgwQAIbgCCACCBAAhuQIIAIIEACG6AggAggQAIcYCQACvAwAhxwIBAK4DACHIAgEArgMAIckCAQCuAwAhygIBAK4DACHLAgEArgMAIcwCAQCuAwAhzQIBAK4DACHOAgEArgMAIc8CAQCuAwAh0AIBAK4DACHRAggAggQAIdICCACCBAAh0wIBAK4DACHUAgEArgMAIdUCAQCuAwAh1gIBAK4DACHXAkAAyAMAIQIAAAAFACAaAABfACAg4AEBAK0DACHqAUAArwMAIesBQACvAwAhhAIBAK0DACGxAggAggQAIbICCACCBAAhswICAIMEACG0AggAggQAIbUCCACCBAAhtgIIAIIEACG3AgIAgwQAIbgCCACCBAAhuQIIAIIEACG6AggAggQAIcYCQACvAwAhxwIBAK4DACHIAgEArgMAIckCAQCuAwAhygIBAK4DACHLAgEArgMAIcwCAQCuAwAhzQIBAK4DACHOAgEArgMAIc8CAQCuAwAh0AIBAK4DACHRAggAggQAIdICCACCBAAh0wIBAK4DACHUAgEArgMAIdUCAQCuAwAh1gIBAK4DACHXAkAAyAMAIQIAAAADACAaAABhACACAAAAAwAgGgAAYQAgAwAAAAUAICEAAFoAICIAAF8AIAEAAAAFACABAAAAAwAgIAoAAOoEACAnAADtBAAgKAAA7AQAIDkAAOsEACA6AADuBAAgsQIAAKkDACCyAgAAqQMAILMCAACpAwAgtAIAAKkDACC1AgAAqQMAILYCAACpAwAgtwIAAKkDACC4AgAAqQMAILkCAACpAwAgugIAAKkDACDHAgAAqQMAIMgCAACpAwAgyQIAAKkDACDKAgAAqQMAIMsCAACpAwAgzAIAAKkDACDNAgAAqQMAIM4CAACpAwAgzwIAAKkDACDQAgAAqQMAINECAACpAwAg0gIAAKkDACDTAgAAqQMAINQCAACpAwAg1QIAAKkDACDWAgAAqQMAINcCAACpAwAgI90BAACEAwAw3gEAAGgAEN8BAACEAwAw4AEBANgCACHqAUAA2gIAIesBQADaAgAhhAIBANgCACGxAggA_QIAIbICCAD9AgAhswICAP4CACG0AggA_QIAIbUCCAD9AgAhtgIIAP0CACG3AgIA_gIAIbgCCAD9AgAhuQIIAP0CACG6AggA_QIAIcYCQADaAgAhxwIBANkCACHIAgEA2QIAIckCAQDZAgAhygIBANkCACHLAgEA2QIAIcwCAQDZAgAhzQIBANkCACHOAgEA2QIAIc8CAQDZAgAh0AIBANkCACHRAggA_QIAIdICCAD9AgAh0wIBANkCACHUAgEA2QIAIdUCAQDZAgAh1gIBANkCACHXAkAA7QIAIQMAAAADACABAABnADAmAABoACADAAAAAwAgAQAABAAwAgAABQAgAQAAAAkAIAEAAAAJACADAAAABwAgAQAACAAwAgAACQAgAwAAAAcAIAEAAAgAMAIAAAkAIAMAAAAHACABAAAIADACAAAJACAYAwAA5wQAIAQAAOgEACARAADpBAAg4AEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAYQCAQAAAAGxAggAAAABsgIIAAAAAbMCAgAAAAG0AggAAAABtQIIAAAAAbYCCAAAAAG3AgIAAAABuAIIAAAAAbkCCAAAAAG6AggAAAABwAIBAAAAAcECAQAAAAHCAgEAAAABwwIBAAAAAcQCQAAAAAHFAkAAAAABARoAAHAAIBXgAQEAAAAB6gFAAAAAAesBQAAAAAH9AQEAAAABhAIBAAAAAbECCAAAAAGyAggAAAABswICAAAAAbQCCAAAAAG1AggAAAABtgIIAAAAAbcCAgAAAAG4AggAAAABuQIIAAAAAboCCAAAAAHAAgEAAAABwQIBAAAAAcICAQAAAAHDAgEAAAABxAJAAAAAAcUCQAAAAAEBGgAAcgAwARoAAHIAMAEAAAADACAYAwAA2wQAIAQAANwEACARAADdBAAg4AEBAK0DACHqAUAArwMAIesBQACvAwAh_QEBAK4DACGEAgEArQMAIbECCACCBAAhsgIIAIIEACGzAgIAgwQAIbQCCACCBAAhtQIIAIIEACG2AggAggQAIbcCAgCDBAAhuAIIAIIEACG5AggAggQAIboCCACCBAAhwAIBAK0DACHBAgEArgMAIcICAQCuAwAhwwIBAK4DACHEAkAArwMAIcUCQADIAwAhAgAAAAkAIBoAAHYAIBXgAQEArQMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIYQCAQCtAwAhsQIIAIIEACGyAggAggQAIbMCAgCDBAAhtAIIAIIEACG1AggAggQAIbYCCACCBAAhtwICAIMEACG4AggAggQAIbkCCACCBAAhugIIAIIEACHAAgEArQMAIcECAQCuAwAhwgIBAK4DACHDAgEArgMAIcQCQACvAwAhxQJAAMgDACECAAAABwAgGgAAeAAgAgAAAAcAIBoAAHgAIAEAAAADACADAAAACQAgIQAAcAAgIgAAdgAgAQAAAAkAIAEAAAAHACAUCgAA1gQAICcAANkEACAoAADYBAAgOQAA1wQAIDoAANoEACD9AQAAqQMAILECAACpAwAgsgIAAKkDACCzAgAAqQMAILQCAACpAwAgtQIAAKkDACC2AgAAqQMAILcCAACpAwAguAIAAKkDACC5AgAAqQMAILoCAACpAwAgwQIAAKkDACDCAgAAqQMAIMMCAACpAwAgxQIAAKkDACAY3QEAAIMDADDeAQAAgAEAEN8BAACDAwAw4AEBANgCACHqAUAA2gIAIesBQADaAgAh_QEBANkCACGEAgEA2AIAIbECCAD9AgAhsgIIAP0CACGzAgIA_gIAIbQCCAD9AgAhtQIIAP0CACG2AggA_QIAIbcCAgD-AgAhuAIIAP0CACG5AggA_QIAIboCCAD9AgAhwAIBANgCACHBAgEA2QIAIcICAQDZAgAhwwIBANkCACHEAkAA2gIAIcUCQADtAgAhAwAAAAcAIAEAAH8AMCYAAIABACADAAAABwAgAQAACAAwAgAACQAgAQAAADUAIAEAAAA1ACADAAAAHAAgAQAANAAwAgAANQAgAwAAABwAIAEAADQAMAIAADUAIAMAAAAcACABAAA0ADACAAA1ACASAwAA0gQAIAUAANMEACAJAADVBAAgCwAA1AQAIOABAQAAAAHqAUAAAAAB6wFAAAAAAf0BAQAAAAGEAgEAAAABhwIIAAAAAYsCCAAAAAGMAgEAAAABrgIIAAAAAbsCAQAAAAG8AkAAAAABvQJAAAAAAb4CCAAAAAG_AggAAAABARoAAIgBACAO4AEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAYQCAQAAAAGHAggAAAABiwIIAAAAAYwCAQAAAAGuAggAAAABuwIBAAAAAbwCQAAAAAG9AkAAAAABvgIIAAAAAb8CCAAAAAEBGgAAigEAMAEaAACKAQAwEgMAALcEACAFAAC4BAAgCQAAugQAIAsAALkEACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIYQCAQCtAwAhhwIIALUDACGLAggAtQMAIYwCAQCtAwAhrgIIALUDACG7AgEArQMAIbwCQACvAwAhvQJAAMgDACG-AggAtQMAIb8CCAC1AwAhAgAAADUAIBoAAI0BACAO4AEBAK0DACHqAUAArwMAIesBQACvAwAh_QEBAK4DACGEAgEArQMAIYcCCAC1AwAhiwIIALUDACGMAgEArQMAIa4CCAC1AwAhuwIBAK0DACG8AkAArwMAIb0CQADIAwAhvgIIALUDACG_AggAtQMAIQIAAAAcACAaAACPAQAgAgAAABwAIBoAAI8BACADAAAANQAgIQAAiAEAICIAAI0BACABAAAANQAgAQAAABwAIAcKAACyBAAgJwAAtQQAICgAALQEACA5AACzBAAgOgAAtgQAIP0BAACpAwAgvQIAAKkDACAR3QEAAIIDADDeAQAAlgEAEN8BAACCAwAw4AEBANgCACHqAUAA2gIAIesBQADaAgAh_QEBANkCACGEAgEA2AIAIYcCCADoAgAhiwIIAOgCACGMAgEA2AIAIa4CCADoAgAhuwIBANgCACG8AkAA2gIAIb0CQADtAgAhvgIIAOgCACG_AggA6AIAIQMAAAAcACABAACVAQAwJgAAlgEAIAMAAAAcACABAAA0ADACAAA1ACABAAAADgAgAQAAAA4AIAMAAAAMACABAAANADACAAAOACADAAAADAAgAQAADQAwAgAADgAgAwAAAAwAIAEAAA0AMAIAAA4AICQIAACIBAAgDAAAiQQAIA8AALEEACDgAQEAAAAB6gFAAAAAAesBQAAAAAH4AQEAAAAB_QEBAAAAAY0CAQAAAAGPAgIAAAABoQIBAAAAAaICAQAAAAGjAgEAAAABpAIBAAAAAaUCAQAAAAGmAgEAAAABpwIBAAAAAagCAQAAAAGpAgEAAAABqgIIAAAAAasCCAAAAAGsAggAAAABrQIIAAAAAa4CCAAAAAGvAggAAAABsAIIAAAAAbECCAAAAAGyAggAAAABswICAAAAAbQCCAAAAAG1AggAAAABtgIIAAAAAbcCAgAAAAG4AggAAAABuQIIAAAAAboCCAAAAAEBGgAAngEAICHgAQEAAAAB6gFAAAAAAesBQAAAAAH4AQEAAAAB_QEBAAAAAY0CAQAAAAGPAgIAAAABoQIBAAAAAaICAQAAAAGjAgEAAAABpAIBAAAAAaUCAQAAAAGmAgEAAAABpwIBAAAAAagCAQAAAAGpAgEAAAABqgIIAAAAAasCCAAAAAGsAggAAAABrQIIAAAAAa4CCAAAAAGvAggAAAABsAIIAAAAAbECCAAAAAGyAggAAAABswICAAAAAbQCCAAAAAG1AggAAAABtgIIAAAAAbcCAgAAAAG4AggAAAABuQIIAAAAAboCCAAAAAEBGgAAoAEAMAEaAACgAQAwAQAAAAcAIAEAAAAkACAkCAAAhQQAIAwAAIYEACAPAACwBAAg4AEBAK0DACHqAUAArwMAIesBQACvAwAh-AEBAK0DACH9AQEArgMAIY0CAQCuAwAhjwICAOwDACGhAgEArgMAIaICAQCuAwAhowIBAK4DACGkAgEArgMAIaUCAQCuAwAhpgIBAK4DACGnAgEArgMAIagCAQCuAwAhqQIBAK4DACGqAggAtQMAIasCCAC1AwAhrAIIALUDACGtAggAtQMAIa4CCAC1AwAhrwIIALUDACGwAggAtQMAIbECCACCBAAhsgIIAIIEACGzAgIAgwQAIbQCCACCBAAhtQIIAIIEACG2AggAggQAIbcCAgCDBAAhuAIIAIIEACG5AggAggQAIboCCACCBAAhAgAAAA4AIBoAAKUBACAh4AEBAK0DACHqAUAArwMAIesBQACvAwAh-AEBAK0DACH9AQEArgMAIY0CAQCuAwAhjwICAOwDACGhAgEArgMAIaICAQCuAwAhowIBAK4DACGkAgEArgMAIaUCAQCuAwAhpgIBAK4DACGnAgEArgMAIagCAQCuAwAhqQIBAK4DACGqAggAtQMAIasCCAC1AwAhrAIIALUDACGtAggAtQMAIa4CCAC1AwAhrwIIALUDACGwAggAtQMAIbECCACCBAAhsgIIAIIEACGzAgIAgwQAIbQCCACCBAAhtQIIAIIEACG2AggAggQAIbcCAgCDBAAhuAIIAIIEACG5AggAggQAIboCCACCBAAhAgAAAAwAIBoAAKcBACACAAAADAAgGgAApwEAIAEAAAAHACABAAAAJAAgAwAAAA4AICEAAJ4BACAiAAClAQAgAQAAAA4AIAEAAAAMACAaCgAAqwQAICcAAK4EACAoAACtBAAgOQAArAQAIDoAAK8EACD9AQAAqQMAII0CAACpAwAgoQIAAKkDACCiAgAAqQMAIKMCAACpAwAgpAIAAKkDACClAgAAqQMAIKYCAACpAwAgpwIAAKkDACCoAgAAqQMAIKkCAACpAwAgsQIAAKkDACCyAgAAqQMAILMCAACpAwAgtAIAAKkDACC1AgAAqQMAILYCAACpAwAgtwIAAKkDACC4AgAAqQMAILkCAACpAwAgugIAAKkDACAk3QEAAPwCADDeAQAAsAEAEN8BAAD8AgAw4AEBANgCACHqAUAA2gIAIesBQADaAgAh-AEBANgCACH9AQEA2QIAIY0CAQDZAgAhjwICAPECACGhAgEA2QIAIaICAQDZAgAhowIBANkCACGkAgEA2QIAIaUCAQDZAgAhpgIBANkCACGnAgEA2QIAIagCAQDZAgAhqQIBANkCACGqAggA6AIAIasCCADoAgAhrAIIAOgCACGtAggA6AIAIa4CCADoAgAhrwIIAOgCACGwAggA6AIAIbECCAD9AgAhsgIIAP0CACGzAgIA_gIAIbQCCAD9AgAhtQIIAP0CACG2AggA_QIAIbcCAgD-AgAhuAIIAP0CACG5AggA_QIAIboCCAD9AgAhAwAAAAwAIAEAAK8BADAmAACwAQAgAwAAAAwAIAEAAA0AMAIAAA4AIAsNAAD6AgAg3QEAAPgCADDeAQAAtgEAEN8BAAD4AgAw4AEBAAAAAeoBQADmAgAh6wFAAOYCACGaAiAA-QIAIZsCAQDkAgAhnAIBAOQCACGgAgAA-wIAIAEAAACzAQAgAQAAALMBACAKDQAA-gIAIN0BAAD4AgAw3gEAALYBABDfAQAA-AIAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIZoCIAD5AgAhmwIBAOQCACGcAgEA5AIAIQENAACqBAAgAwAAALYBACABAAC3AQAwAgAAswEAIAMAAAC2AQAgAQAAtwEAMAIAALMBACADAAAAtgEAIAEAALcBADACAACzAQAgBw0AAKkEACDgAQEAAAAB6gFAAAAAAesBQAAAAAGaAiAAAAABmwIBAAAAAZwCAQAAAAEBGgAAuwEAIAbgAQEAAAAB6gFAAAAAAesBQAAAAAGaAiAAAAABmwIBAAAAAZwCAQAAAAEBGgAAvQEAMAEaAAC9AQAwBw0AAJwEACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACGaAiAA9AMAIZsCAQCtAwAhnAIBAK0DACECAAAAswEAIBoAAMABACAG4AEBAK0DACHqAUAArwMAIesBQACvAwAhmgIgAPQDACGbAgEArQMAIZwCAQCtAwAhAgAAALYBACAaAADCAQAgAgAAALYBACAaAADCAQAgAwAAALMBACAhAAC7AQAgIgAAwAEAIAEAAACzAQAgAQAAALYBACADCgAAmQQAICcAAJsEACAoAACaBAAgCd0BAAD3AgAw3gEAAMkBABDfAQAA9wIAMOABAQDYAgAh6gFAANoCACHrAUAA2gIAIZoCIAD0AgAhmwIBANgCACGcAgEA2AIAIQMAAAC2AQAgAQAAyAEAMCYAAMkBACADAAAAtgEAIAEAALcBADACAACzAQAgAQAAACcAIAEAAAAnACADAAAAJAAgAQAAJgAwAgAAJwAgAwAAACQAIAEAACYAMAIAACcAIAMAAAAkACABAAAmADACAAAnACAPDgAAlgQAIBAAAJcEACARAACYBAAg4AEBAAAAAeoBQAAAAAHrAUAAAAABkgIBAAAAAZMCAQAAAAGUAgEAAAABlQIIAAAAAZYCCAAAAAGXAgIAAAABmAICAAAAAZkCAgAAAAGaAiAAAAABARoAANEBACAM4AEBAAAAAeoBQAAAAAHrAUAAAAABkgIBAAAAAZMCAQAAAAGUAgEAAAABlQIIAAAAAZYCCAAAAAGXAgIAAAABmAICAAAAAZkCAgAAAAGaAiAAAAABARoAANMBADABGgAA0wEAMA8OAAD1AwAgEAAA9gMAIBEAAPcDACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACGSAgEArQMAIZMCAQCtAwAhlAIBAK0DACGVAggAtQMAIZYCCAC1AwAhlwICAOwDACGYAgIA7AMAIZkCAgDsAwAhmgIgAPQDACECAAAAJwAgGgAA1gEAIAzgAQEArQMAIeoBQACvAwAh6wFAAK8DACGSAgEArQMAIZMCAQCtAwAhlAIBAK0DACGVAggAtQMAIZYCCAC1AwAhlwICAOwDACGYAgIA7AMAIZkCAgDsAwAhmgIgAPQDACECAAAAJAAgGgAA2AEAIAIAAAAkACAaAADYAQAgAwAAACcAICEAANEBACAiAADWAQAgAQAAACcAIAEAAAAkACAFCgAA7wMAICcAAPIDACAoAADxAwAgOQAA8AMAIDoAAPMDACAP3QEAAPMCADDeAQAA3wEAEN8BAADzAgAw4AEBANgCACHqAUAA2gIAIesBQADaAgAhkgIBANgCACGTAgEA2AIAIZQCAQDYAgAhlQIIAOgCACGWAggA6AIAIZcCAgDxAgAhmAICAPECACGZAgIA8QIAIZoCIAD0AgAhAwAAACQAIAEAAN4BADAmAADfAQAgAwAAACQAIAEAACYAMAIAACcAIAEAAAAsACABAAAALAAgAwAAACoAIAEAACsAMAIAACwAIAMAAAAqACABAAArADACAAAsACADAAAAKgAgAQAAKwAwAgAALAAgCA8AAO4DACDgAQEAAAAB6gFAAAAAAY0CAQAAAAGOAgEAAAABjwICAAAAAZACAQAAAAGRAgEAAAABARoAAOcBACAH4AEBAAAAAeoBQAAAAAGNAgEAAAABjgIBAAAAAY8CAgAAAAGQAgEAAAABkQIBAAAAAQEaAADpAQAwARoAAOkBADAIDwAA7QMAIOABAQCtAwAh6gFAAK8DACGNAgEArQMAIY4CAQCtAwAhjwICAOwDACGQAgEArgMAIZECAQCuAwAhAgAAACwAIBoAAOwBACAH4AEBAK0DACHqAUAArwMAIY0CAQCtAwAhjgIBAK0DACGPAgIA7AMAIZACAQCuAwAhkQIBAK4DACECAAAAKgAgGgAA7gEAIAIAAAAqACAaAADuAQAgAwAAACwAICEAAOcBACAiAADsAQAgAQAAACwAIAEAAAAqACAHCgAA5wMAICcAAOoDACAoAADpAwAgOQAA6AMAIDoAAOsDACCQAgAAqQMAIJECAACpAwAgCt0BAADwAgAw3gEAAPUBABDfAQAA8AIAMOABAQDYAgAh6gFAANoCACGNAgEA2AIAIY4CAQDYAgAhjwICAPECACGQAgEA2QIAIZECAQDZAgAhAwAAACoAIAEAAPQBADAmAAD1AQAgAwAAACoAIAEAACsAMAIAACwAIAEAAAA4ACABAAAAOAAgAwAAABoAIAEAADcAMAIAADgAIAMAAAAaACABAAA3ADACAAA4ACADAAAAGgAgAQAANwAwAgAAOAAgEgMAAOQDACAGAADlAwAgCQAA5gMAIOABAQAAAAHqAUAAAAAB6wFAAAAAAf0BAQAAAAGAAggAAAABgwIBAAAAAYQCAQAAAAGFAkAAAAABhgJAAAAAAYcCCAAAAAGIAggAAAABiQIIAAAAAYoCCAAAAAGLAggAAAABjAIBAAAAAQEaAAD9AQAgD-ABAQAAAAHqAUAAAAAB6wFAAAAAAf0BAQAAAAGAAggAAAABgwIBAAAAAYQCAQAAAAGFAkAAAAABhgJAAAAAAYcCCAAAAAGIAggAAAABiQIIAAAAAYoCCAAAAAGLAggAAAABjAIBAAAAAQEaAAD_AQAwARoAAP8BADASAwAAyQMAIAYAAMoDACAJAADLAwAg4AEBAK0DACHqAUAArwMAIesBQACvAwAh_QEBAK4DACGAAggAtQMAIYMCAQCtAwAhhAIBAK0DACGFAkAArwMAIYYCQADIAwAhhwIIALUDACGIAggAtQMAIYkCCAC1AwAhigIIALUDACGLAggAtQMAIYwCAQCtAwAhAgAAADgAIBoAAIICACAP4AEBAK0DACHqAUAArwMAIesBQACvAwAh_QEBAK4DACGAAggAtQMAIYMCAQCtAwAhhAIBAK0DACGFAkAArwMAIYYCQADIAwAhhwIIALUDACGIAggAtQMAIYkCCAC1AwAhigIIALUDACGLAggAtQMAIYwCAQCtAwAhAgAAABoAIBoAAIQCACACAAAAGgAgGgAAhAIAIAMAAAA4ACAhAAD9AQAgIgAAggIAIAEAAAA4ACABAAAAGgAgBwoAAMMDACAnAADGAwAgKAAAxQMAIDkAAMQDACA6AADHAwAg_QEAAKkDACCGAgAAqQMAIBLdAQAA7AIAMN4BAACLAgAQ3wEAAOwCADDgAQEA2AIAIeoBQADaAgAh6wFAANoCACH9AQEA2QIAIYACCADoAgAhgwIBANgCACGEAgEA2AIAIYUCQADaAgAhhgJAAO0CACGHAggA6AIAIYgCCADoAgAhiQIIAOgCACGKAggA6AIAIYsCCADoAgAhjAIBANgCACEDAAAAGgAgAQAAigIAMCYAAIsCACADAAAAGgAgAQAANwAwAgAAOAAgAQAAABQAIAEAAAAUACADAAAAEQAgAQAAEwAwAgAAFAAgAwAAABEAIAEAABMAMAIAABQAIAMAAAARACABAAATADACAAAUACALBwAAwQMAIAgAAMIDACDgAQEAAAAB6gFAAAAAAfcBAQAAAAH4AQEAAAAB_gEBAAAAAf8BCAAAAAGAAggAAAABgQIIAAAAAYICCAAAAAEBGgAAkwIAIAngAQEAAAAB6gFAAAAAAfcBAQAAAAH4AQEAAAAB_gEBAAAAAf8BCAAAAAGAAggAAAABgQIIAAAAAYICCAAAAAEBGgAAlQIAMAEaAACVAgAwCwcAAL8DACAIAADAAwAg4AEBAK0DACHqAUAArwMAIfcBAQCtAwAh-AEBAK0DACH-AQEArQMAIf8BCAC1AwAhgAIIALUDACGBAggAtQMAIYICCAC1AwAhAgAAABQAIBoAAJgCACAJ4AEBAK0DACHqAUAArwMAIfcBAQCtAwAh-AEBAK0DACH-AQEArQMAIf8BCAC1AwAhgAIIALUDACGBAggAtQMAIYICCAC1AwAhAgAAABEAIBoAAJoCACACAAAAEQAgGgAAmgIAIAMAAAAUACAhAACTAgAgIgAAmAIAIAEAAAAUACABAAAAEQAgBQoAALoDACAnAAC9AwAgKAAAvAMAIDkAALsDACA6AAC-AwAgDN0BAADrAgAw3gEAAKECABDfAQAA6wIAMOABAQDYAgAh6gFAANoCACH3AQEA2AIAIfgBAQDYAgAh_gEBANgCACH_AQgA6AIAIYACCADoAgAhgQIIAOgCACGCAggA6AIAIQMAAAARACABAACgAgAwJgAAoQIAIAMAAAARACABAAATADACAAAUACABAAAAGAAgAQAAABgAIAMAAAAWACABAAAXADACAAAYACADAAAAFgAgAQAAFwAwAgAAGAAgAwAAABYAIAEAABcAMAIAABgAIAsHAAC4AwAgCAAAuQMAIOABAQAAAAHqAUAAAAAB9wEBAAAAAfgBAQAAAAH5AQgAAAAB-gEBAAAAAfsBQAAAAAH8AQEAAAAB_QEBAAAAAQEaAACpAgAgCeABAQAAAAHqAUAAAAAB9wEBAAAAAfgBAQAAAAH5AQgAAAAB-gEBAAAAAfsBQAAAAAH8AQEAAAAB_QEBAAAAAQEaAACrAgAwARoAAKsCADABAAAAGgAgAQAAABwAIAsHAAC2AwAgCAAAtwMAIOABAQCtAwAh6gFAAK8DACH3AQEArgMAIfgBAQCuAwAh-QEIALUDACH6AQEArQMAIfsBQACvAwAh_AEBAK4DACH9AQEArgMAIQIAAAAYACAaAACwAgAgCeABAQCtAwAh6gFAAK8DACH3AQEArgMAIfgBAQCuAwAh-QEIALUDACH6AQEArQMAIfsBQACvAwAh_AEBAK4DACH9AQEArgMAIQIAAAAWACAaAACyAgAgAgAAABYAIBoAALICACABAAAAGgAgAQAAABwAIAMAAAAYACAhAACpAgAgIgAAsAIAIAEAAAAYACABAAAAFgAgCQoAALADACAnAACzAwAgKAAAsgMAIDkAALEDACA6AAC0AwAg9wEAAKkDACD4AQAAqQMAIPwBAACpAwAg_QEAAKkDACAM3QEAAOcCADDeAQAAuwIAEN8BAADnAgAw4AEBANgCACHqAUAA2gIAIfcBAQDZAgAh-AEBANkCACH5AQgA6AIAIfoBAQDYAgAh-wFAANoCACH8AQEA2QIAIf0BAQDZAgAhAwAAABYAIAEAALoCADAmAAC7AgAgAwAAABYAIAEAABcAMAIAABgAIA_dAQAA4wIAMN4BAADBAgAQ3wEAAOMCADDgAQEAAAAB4QEBAOQCACHiAQEA5QIAIeMBAQDlAgAh5AEBAOUCACHlAQEA5QIAIeYBAQDlAgAh5wEBAOUCACHoAQEA5QIAIekBAQDlAgAh6gFAAOYCACHrAUAA5gIAIQEAAAC-AgAgAQAAAL4CACAP3QEAAOMCADDeAQAAwQIAEN8BAADjAgAw4AEBAOQCACHhAQEA5AIAIeIBAQDlAgAh4wEBAOUCACHkAQEA5QIAIeUBAQDlAgAh5gEBAOUCACHnAQEA5QIAIegBAQDlAgAh6QEBAOUCACHqAUAA5gIAIesBQADmAgAhCOIBAACpAwAg4wEAAKkDACDkAQAAqQMAIOUBAACpAwAg5gEAAKkDACDnAQAAqQMAIOgBAACpAwAg6QEAAKkDACADAAAAwQIAIAEAAMICADACAAC-AgAgAwAAAMECACABAADCAgAwAgAAvgIAIAMAAADBAgAgAQAAwgIAMAIAAL4CACAM4AEBAAAAAeEBAQAAAAHiAQEAAAAB4wEBAAAAAeQBAQAAAAHlAQEAAAAB5gEBAAAAAecBAQAAAAHoAQEAAAAB6QEBAAAAAeoBQAAAAAHrAUAAAAABARoAAMYCACAM4AEBAAAAAeEBAQAAAAHiAQEAAAAB4wEBAAAAAeQBAQAAAAHlAQEAAAAB5gEBAAAAAecBAQAAAAHoAQEAAAAB6QEBAAAAAeoBQAAAAAHrAUAAAAABARoAAMgCADABGgAAyAIAMAzgAQEArQMAIeEBAQCtAwAh4gEBAK4DACHjAQEArgMAIeQBAQCuAwAh5QEBAK4DACHmAQEArgMAIecBAQCuAwAh6AEBAK4DACHpAQEArgMAIeoBQACvAwAh6wFAAK8DACECAAAAvgIAIBoAAMsCACAM4AEBAK0DACHhAQEArQMAIeIBAQCuAwAh4wEBAK4DACHkAQEArgMAIeUBAQCuAwAh5gEBAK4DACHnAQEArgMAIegBAQCuAwAh6QEBAK4DACHqAUAArwMAIesBQACvAwAhAgAAAMECACAaAADNAgAgAgAAAMECACAaAADNAgAgAwAAAL4CACAhAADGAgAgIgAAywIAIAEAAAC-AgAgAQAAAMECACALCgAAqgMAICcAAKwDACAoAACrAwAg4gEAAKkDACDjAQAAqQMAIOQBAACpAwAg5QEAAKkDACDmAQAAqQMAIOcBAACpAwAg6AEAAKkDACDpAQAAqQMAIA_dAQAA1wIAMN4BAADUAgAQ3wEAANcCADDgAQEA2AIAIeEBAQDYAgAh4gEBANkCACHjAQEA2QIAIeQBAQDZAgAh5QEBANkCACHmAQEA2QIAIecBAQDZAgAh6AEBANkCACHpAQEA2QIAIeoBQADaAgAh6wFAANoCACEDAAAAwQIAIAEAANMCADAmAADUAgAgAwAAAMECACABAADCAgAwAgAAvgIAIA_dAQAA1wIAMN4BAADUAgAQ3wEAANcCADDgAQEA2AIAIeEBAQDYAgAh4gEBANkCACHjAQEA2QIAIeQBAQDZAgAh5QEBANkCACHmAQEA2QIAIecBAQDZAgAh6AEBANkCACHpAQEA2QIAIeoBQADaAgAh6wFAANoCACEOCgAA3AIAICcAAOICACAoAADiAgAg7AEBAAAAAe0BAQAAAATuAQEAAAAE7wEBAAAAAfABAQAAAAHxAQEAAAAB8gEBAAAAAfMBAQDhAgAh9AEBAAAAAfUBAQAAAAH2AQEAAAABDgoAAN8CACAnAADgAgAgKAAA4AIAIOwBAQAAAAHtAQEAAAAF7gEBAAAABe8BAQAAAAHwAQEAAAAB8QEBAAAAAfIBAQAAAAHzAQEA3gIAIfQBAQAAAAH1AQEAAAAB9gEBAAAAAQsKAADcAgAgJwAA3QIAICgAAN0CACDsAUAAAAAB7QFAAAAABO4BQAAAAATvAUAAAAAB8AFAAAAAAfEBQAAAAAHyAUAAAAAB8wFAANsCACELCgAA3AIAICcAAN0CACAoAADdAgAg7AFAAAAAAe0BQAAAAATuAUAAAAAE7wFAAAAAAfABQAAAAAHxAUAAAAAB8gFAAAAAAfMBQADbAgAhCOwBAgAAAAHtAQIAAAAE7gECAAAABO8BAgAAAAHwAQIAAAAB8QECAAAAAfIBAgAAAAHzAQIA3AIAIQjsAUAAAAAB7QFAAAAABO4BQAAAAATvAUAAAAAB8AFAAAAAAfEBQAAAAAHyAUAAAAAB8wFAAN0CACEOCgAA3wIAICcAAOACACAoAADgAgAg7AEBAAAAAe0BAQAAAAXuAQEAAAAF7wEBAAAAAfABAQAAAAHxAQEAAAAB8gEBAAAAAfMBAQDeAgAh9AEBAAAAAfUBAQAAAAH2AQEAAAABCOwBAgAAAAHtAQIAAAAF7gECAAAABe8BAgAAAAHwAQIAAAAB8QECAAAAAfIBAgAAAAHzAQIA3wIAIQvsAQEAAAAB7QEBAAAABe4BAQAAAAXvAQEAAAAB8AEBAAAAAfEBAQAAAAHyAQEAAAAB8wEBAOACACH0AQEAAAAB9QEBAAAAAfYBAQAAAAEOCgAA3AIAICcAAOICACAoAADiAgAg7AEBAAAAAe0BAQAAAATuAQEAAAAE7wEBAAAAAfABAQAAAAHxAQEAAAAB8gEBAAAAAfMBAQDhAgAh9AEBAAAAAfUBAQAAAAH2AQEAAAABC-wBAQAAAAHtAQEAAAAE7gEBAAAABO8BAQAAAAHwAQEAAAAB8QEBAAAAAfIBAQAAAAHzAQEA4gIAIfQBAQAAAAH1AQEAAAAB9gEBAAAAAQ_dAQAA4wIAMN4BAADBAgAQ3wEAAOMCADDgAQEA5AIAIeEBAQDkAgAh4gEBAOUCACHjAQEA5QIAIeQBAQDlAgAh5QEBAOUCACHmAQEA5QIAIecBAQDlAgAh6AEBAOUCACHpAQEA5QIAIeoBQADmAgAh6wFAAOYCACEL7AEBAAAAAe0BAQAAAATuAQEAAAAE7wEBAAAAAfABAQAAAAHxAQEAAAAB8gEBAAAAAfMBAQDiAgAh9AEBAAAAAfUBAQAAAAH2AQEAAAABC-wBAQAAAAHtAQEAAAAF7gEBAAAABe8BAQAAAAHwAQEAAAAB8QEBAAAAAfIBAQAAAAHzAQEA4AIAIfQBAQAAAAH1AQEAAAAB9gEBAAAAAQjsAUAAAAAB7QFAAAAABO4BQAAAAATvAUAAAAAB8AFAAAAAAfEBQAAAAAHyAUAAAAAB8wFAAN0CACEM3QEAAOcCADDeAQAAuwIAEN8BAADnAgAw4AEBANgCACHqAUAA2gIAIfcBAQDZAgAh-AEBANkCACH5AQgA6AIAIfoBAQDYAgAh-wFAANoCACH8AQEA2QIAIf0BAQDZAgAhDQoAANwCACAnAADqAgAgKAAA6gIAIDkAAOoCACA6AADqAgAg7AEIAAAAAe0BCAAAAATuAQgAAAAE7wEIAAAAAfABCAAAAAHxAQgAAAAB8gEIAAAAAfMBCADpAgAhDQoAANwCACAnAADqAgAgKAAA6gIAIDkAAOoCACA6AADqAgAg7AEIAAAAAe0BCAAAAATuAQgAAAAE7wEIAAAAAfABCAAAAAHxAQgAAAAB8gEIAAAAAfMBCADpAgAhCOwBCAAAAAHtAQgAAAAE7gEIAAAABO8BCAAAAAHwAQgAAAAB8QEIAAAAAfIBCAAAAAHzAQgA6gIAIQzdAQAA6wIAMN4BAAChAgAQ3wEAAOsCADDgAQEA2AIAIeoBQADaAgAh9wEBANgCACH4AQEA2AIAIf4BAQDYAgAh_wEIAOgCACGAAggA6AIAIYECCADoAgAhggIIAOgCACES3QEAAOwCADDeAQAAiwIAEN8BAADsAgAw4AEBANgCACHqAUAA2gIAIesBQADaAgAh_QEBANkCACGAAggA6AIAIYMCAQDYAgAhhAIBANgCACGFAkAA2gIAIYYCQADtAgAhhwIIAOgCACGIAggA6AIAIYkCCADoAgAhigIIAOgCACGLAggA6AIAIYwCAQDYAgAhCwoAAN8CACAnAADvAgAgKAAA7wIAIOwBQAAAAAHtAUAAAAAF7gFAAAAABe8BQAAAAAHwAUAAAAAB8QFAAAAAAfIBQAAAAAHzAUAA7gIAIQsKAADfAgAgJwAA7wIAICgAAO8CACDsAUAAAAAB7QFAAAAABe4BQAAAAAXvAUAAAAAB8AFAAAAAAfEBQAAAAAHyAUAAAAAB8wFAAO4CACEI7AFAAAAAAe0BQAAAAAXuAUAAAAAF7wFAAAAAAfABQAAAAAHxAUAAAAAB8gFAAAAAAfMBQADvAgAhCt0BAADwAgAw3gEAAPUBABDfAQAA8AIAMOABAQDYAgAh6gFAANoCACGNAgEA2AIAIY4CAQDYAgAhjwICAPECACGQAgEA2QIAIZECAQDZAgAhDQoAANwCACAnAADcAgAgKAAA3AIAIDkAAOoCACA6AADcAgAg7AECAAAAAe0BAgAAAATuAQIAAAAE7wECAAAAAfABAgAAAAHxAQIAAAAB8gECAAAAAfMBAgDyAgAhDQoAANwCACAnAADcAgAgKAAA3AIAIDkAAOoCACA6AADcAgAg7AECAAAAAe0BAgAAAATuAQIAAAAE7wECAAAAAfABAgAAAAHxAQIAAAAB8gECAAAAAfMBAgDyAgAhD90BAADzAgAw3gEAAN8BABDfAQAA8wIAMOABAQDYAgAh6gFAANoCACHrAUAA2gIAIZICAQDYAgAhkwIBANgCACGUAgEA2AIAIZUCCADoAgAhlgIIAOgCACGXAgIA8QIAIZgCAgDxAgAhmQICAPECACGaAiAA9AIAIQUKAADcAgAgJwAA9gIAICgAAPYCACDsASAAAAAB8wEgAPUCACEFCgAA3AIAICcAAPYCACAoAAD2AgAg7AEgAAAAAfMBIAD1AgAhAuwBIAAAAAHzASAA9gIAIQndAQAA9wIAMN4BAADJAQAQ3wEAAPcCADDgAQEA2AIAIeoBQADaAgAh6wFAANoCACGaAiAA9AIAIZsCAQDYAgAhnAIBANgCACEKDQAA-gIAIN0BAAD4AgAw3gEAALYBABDfAQAA-AIAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIZoCIAD5AgAhmwIBAOQCACGcAgEA5AIAIQLsASAAAAAB8wEgAPYCACEDnQIAACQAIJ4CAAAkACCfAgAAJAAgApsCAQAAAAGcAgEAAAABJN0BAAD8AgAw3gEAALABABDfAQAA_AIAMOABAQDYAgAh6gFAANoCACHrAUAA2gIAIfgBAQDYAgAh_QEBANkCACGNAgEA2QIAIY8CAgDxAgAhoQIBANkCACGiAgEA2QIAIaMCAQDZAgAhpAIBANkCACGlAgEA2QIAIaYCAQDZAgAhpwIBANkCACGoAgEA2QIAIakCAQDZAgAhqgIIAOgCACGrAggA6AIAIawCCADoAgAhrQIIAOgCACGuAggA6AIAIa8CCADoAgAhsAIIAOgCACGxAggA_QIAIbICCAD9AgAhswICAP4CACG0AggA_QIAIbUCCAD9AgAhtgIIAP0CACG3AgIA_gIAIbgCCAD9AgAhuQIIAP0CACG6AggA_QIAIQ0KAADfAgAgJwAAgAMAICgAAIADACA5AACAAwAgOgAAgAMAIOwBCAAAAAHtAQgAAAAF7gEIAAAABe8BCAAAAAHwAQgAAAAB8QEIAAAAAfIBCAAAAAHzAQgAgQMAIQ0KAADfAgAgJwAA3wIAICgAAN8CACA5AACAAwAgOgAA3wIAIOwBAgAAAAHtAQIAAAAF7gECAAAABe8BAgAAAAHwAQIAAAAB8QECAAAAAfIBAgAAAAHzAQIA_wIAIQ0KAADfAgAgJwAA3wIAICgAAN8CACA5AACAAwAgOgAA3wIAIOwBAgAAAAHtAQIAAAAF7gECAAAABe8BAgAAAAHwAQIAAAAB8QECAAAAAfIBAgAAAAHzAQIA_wIAIQjsAQgAAAAB7QEIAAAABe4BCAAAAAXvAQgAAAAB8AEIAAAAAfEBCAAAAAHyAQgAAAAB8wEIAIADACENCgAA3wIAICcAAIADACAoAACAAwAgOQAAgAMAIDoAAIADACDsAQgAAAAB7QEIAAAABe4BCAAAAAXvAQgAAAAB8AEIAAAAAfEBCAAAAAHyAQgAAAAB8wEIAIEDACER3QEAAIIDADDeAQAAlgEAEN8BAACCAwAw4AEBANgCACHqAUAA2gIAIesBQADaAgAh_QEBANkCACGEAgEA2AIAIYcCCADoAgAhiwIIAOgCACGMAgEA2AIAIa4CCADoAgAhuwIBANgCACG8AkAA2gIAIb0CQADtAgAhvgIIAOgCACG_AggA6AIAIRjdAQAAgwMAMN4BAACAAQAQ3wEAAIMDADDgAQEA2AIAIeoBQADaAgAh6wFAANoCACH9AQEA2QIAIYQCAQDYAgAhsQIIAP0CACGyAggA_QIAIbMCAgD-AgAhtAIIAP0CACG1AggA_QIAIbYCCAD9AgAhtwICAP4CACG4AggA_QIAIbkCCAD9AgAhugIIAP0CACHAAgEA2AIAIcECAQDZAgAhwgIBANkCACHDAgEA2QIAIcQCQADaAgAhxQJAAO0CACEj3QEAAIQDADDeAQAAaAAQ3wEAAIQDADDgAQEA2AIAIeoBQADaAgAh6wFAANoCACGEAgEA2AIAIbECCAD9AgAhsgIIAP0CACGzAgIA_gIAIbQCCAD9AgAhtQIIAP0CACG2AggA_QIAIbcCAgD-AgAhuAIIAP0CACG5AggA_QIAIboCCAD9AgAhxgJAANoCACHHAgEA2QIAIcgCAQDZAgAhyQIBANkCACHKAgEA2QIAIcsCAQDZAgAhzAIBANkCACHNAgEA2QIAIc4CAQDZAgAhzwIBANkCACHQAgEA2QIAIdECCAD9AgAh0gIIAP0CACHTAgEA2QIAIdQCAQDZAgAh1QIBANkCACHWAgEA2QIAIdcCQADtAgAhDd0BAACFAwAw3gEAAFIAEN8BAACFAwAw4AEBANgCACHiAQEA2QIAIecBAQDZAgAh6gFAANoCACHrAUAA2gIAIf0BAQDZAgAh2AIBANgCACHZAgEA2AIAIdoCAQDZAgAh2wIBANkCACERBgAAiQMAIBIAAIgDACATAACHAwAgFAAAigMAIN0BAACGAwAw3gEAAD8AEN8BAACGAwAw4AEBAOQCACHiAQEA5QIAIecBAQDlAgAh6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAh2AIBAOQCACHZAgEA5AIAIdoCAQDlAgAh2wIBAOUCACEDnQIAAAMAIJ4CAAADACCfAgAAAwAgA50CAAAHACCeAgAABwAgnwIAAAcAIAOdAgAAHAAgngIAABwAIJ8CAAAcACADnQIAABoAIJ4CAAAaACCfAgAAGgAgFQMAAI4DACAGAACPAwAgCQAAkAMAIN0BAACLAwAw3gEAABoAEN8BAACLAwAw4AEBAOQCACHqAUAA5gIAIesBQADmAgAh_QEBAOUCACGAAggAjQMAIYMCAQDkAgAhhAIBAOQCACGFAkAA5gIAIYYCQACMAwAhhwIIAI0DACGIAggAjQMAIYkCCACNAwAhigIIAI0DACGLAggAjQMAIYwCAQDkAgAhCOwBQAAAAAHtAUAAAAAF7gFAAAAABe8BQAAAAAHwAUAAAAAB8QFAAAAAAfIBQAAAAAHzAUAA7wIAIQjsAQgAAAAB7QEIAAAABO4BCAAAAATvAQgAAAAB8AEIAAAAAfEBCAAAAAHyAQgAAAAB8wEIAOoCACETBgAAiQMAIBIAAIgDACATAACHAwAgFAAAigMAIN0BAACGAwAw3gEAAD8AEN8BAACGAwAw4AEBAOQCACHiAQEA5QIAIecBAQDlAgAh6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAh2AIBAOQCACHZAgEA5AIAIdoCAQDlAgAh2wIBAOUCACHdAgAAPwAg3gIAAD8AIAOdAgAAEQAgngIAABEAIJ8CAAARACADnQIAABYAIJ4CAAAWACCfAgAAFgAgFQMAAI4DACAFAACSAwAgCQAAkAMAIAsAAJMDACDdAQAAkQMAMN4BAAAcABDfAQAAkQMAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAhhAIBAOQCACGHAggAjQMAIYsCCACNAwAhjAIBAOQCACGuAggAjQMAIbsCAQDkAgAhvAJAAOYCACG9AkAAjAMAIb4CCACNAwAhvwIIAI0DACEDnQIAAAwAIJ4CAAAMACCfAgAADAAgEAcAAJ8DACAIAACgAwAg3QEAAJ4DADDeAQAAEQAQ3wEAAJ4DADDgAQEA5AIAIeoBQADmAgAh9wEBAOQCACH4AQEA5AIAIf4BAQDkAgAh_wEIAI0DACGAAggAjQMAIYECCACNAwAhggIIAI0DACHdAgAAEQAg3gIAABEAIAsPAACWAwAg3QEAAJQDADDeAQAAKgAQ3wEAAJQDADDgAQEA5AIAIeoBQADmAgAhjQIBAOQCACGOAgEA5AIAIY8CAgCVAwAhkAIBAOUCACGRAgEA5QIAIQjsAQIAAAAB7QECAAAABO4BAgAAAATvAQIAAAAB8AECAAAAAfEBAgAAAAHyAQIAAAAB8wECANwCACEUDgAAmQMAIBAAAJoDACARAACSAwAg3QEAAJgDADDeAQAAJAAQ3wEAAJgDADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACGSAgEA5AIAIZMCAQDkAgAhlAIBAOQCACGVAggAjQMAIZYCCACNAwAhlwICAJUDACGYAgIAlQMAIZkCAgCVAwAhmgIgAPkCACHdAgAAJAAg3gIAACQAIAOSAgEAAAABkwIBAAAAAZQCAQAAAAESDgAAmQMAIBAAAJoDACARAACSAwAg3QEAAJgDADDeAQAAJAAQ3wEAAJgDADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACGSAgEA5AIAIZMCAQDkAgAhlAIBAOQCACGVAggAjQMAIZYCCACNAwAhlwICAJUDACGYAgIAlQMAIZkCAgCVAwAhmgIgAPkCACEMDQAA-gIAIN0BAAD4AgAw3gEAALYBABDfAQAA-AIAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIZoCIAD5AgAhmwIBAOQCACGcAgEA5AIAId0CAAC2AQAg3gIAALYBACADnQIAACoAIJ4CAAAqACCfAgAAKgAgDgcAAJwDACAIAACdAwAg3QEAAJsDADDeAQAAFgAQ3wEAAJsDADDgAQEA5AIAIeoBQADmAgAh9wEBAOUCACH4AQEA5QIAIfkBCACNAwAh-gEBAOQCACH7AUAA5gIAIfwBAQDlAgAh_QEBAOUCACEXAwAAjgMAIAYAAI8DACAJAACQAwAg3QEAAIsDADDeAQAAGgAQ3wEAAIsDADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACH9AQEA5QIAIYACCACNAwAhgwIBAOQCACGEAgEA5AIAIYUCQADmAgAhhgJAAIwDACGHAggAjQMAIYgCCACNAwAhiQIIAI0DACGKAggAjQMAIYsCCACNAwAhjAIBAOQCACHdAgAAGgAg3gIAABoAIBcDAACOAwAgBQAAkgMAIAkAAJADACALAACTAwAg3QEAAJEDADDeAQAAHAAQ3wEAAJEDADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACH9AQEA5QIAIYQCAQDkAgAhhwIIAI0DACGLAggAjQMAIYwCAQDkAgAhrgIIAI0DACG7AgEA5AIAIbwCQADmAgAhvQJAAIwDACG-AggAjQMAIb8CCACNAwAh3QIAABwAIN4CAAAcACAOBwAAnwMAIAgAAKADACDdAQAAngMAMN4BAAARABDfAQAAngMAMOABAQDkAgAh6gFAAOYCACH3AQEA5AIAIfgBAQDkAgAh_gEBAOQCACH_AQgAjQMAIYACCACNAwAhgQIIAI0DACGCAggAjQMAIRcDAACOAwAgBgAAjwMAIAkAAJADACDdAQAAiwMAMN4BAAAaABDfAQAAiwMAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAhgAIIAI0DACGDAgEA5AIAIYQCAQDkAgAhhQJAAOYCACGGAkAAjAMAIYcCCACNAwAhiAIIAI0DACGJAggAjQMAIYoCCACNAwAhiwIIAI0DACGMAgEA5AIAId0CAAAaACDeAgAAGgAgFwMAAI4DACAFAACSAwAgCQAAkAMAIAsAAJMDACDdAQAAkQMAMN4BAAAcABDfAQAAkQMAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAhhAIBAOQCACGHAggAjQMAIYsCCACNAwAhjAIBAOQCACGuAggAjQMAIbsCAQDkAgAhvAJAAOYCACG9AkAAjAMAIb4CCACNAwAhvwIIAI0DACHdAgAAHAAg3gIAABwAICcIAACgAwAgDAAApAMAIA8AAKUDACDdAQAAoQMAMN4BAAAMABDfAQAAoQMAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIfgBAQDkAgAh_QEBAOUCACGNAgEA5QIAIY8CAgCVAwAhoQIBAOUCACGiAgEA5QIAIaMCAQDlAgAhpAIBAOUCACGlAgEA5QIAIaYCAQDlAgAhpwIBAOUCACGoAgEA5QIAIakCAQDlAgAhqgIIAI0DACGrAggAjQMAIawCCACNAwAhrQIIAI0DACGuAggAjQMAIa8CCACNAwAhsAIIAI0DACGxAggAogMAIbICCACiAwAhswICAKMDACG0AggAogMAIbUCCACiAwAhtgIIAKIDACG3AgIAowMAIbgCCACiAwAhuQIIAKIDACG6AggAogMAIQjsAQgAAAAB7QEIAAAABe4BCAAAAAXvAQgAAAAB8AEIAAAAAfEBCAAAAAHyAQgAAAAB8wEIAIADACEI7AECAAAAAe0BAgAAAAXuAQIAAAAF7wECAAAAAfABAgAAAAHxAQIAAAAB8gECAAAAAfMBAgDfAgAhHQMAAI4DACAEAACnAwAgEQAAkgMAIN0BAACmAwAw3gEAAAcAEN8BAACmAwAw4AEBAOQCACHqAUAA5gIAIesBQADmAgAh_QEBAOUCACGEAgEA5AIAIbECCACiAwAhsgIIAKIDACGzAgIAowMAIbQCCACiAwAhtQIIAKIDACG2AggAogMAIbcCAgCjAwAhuAIIAKIDACG5AggAogMAIboCCACiAwAhwAIBAOQCACHBAgEA5QIAIcICAQDlAgAhwwIBAOUCACHEAkAA5gIAIcUCQACMAwAh3QIAAAcAIN4CAAAHACAUDgAAmQMAIBAAAJoDACARAACSAwAg3QEAAJgDADDeAQAAJAAQ3wEAAJgDADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACGSAgEA5AIAIZMCAQDkAgAhlAIBAOQCACGVAggAjQMAIZYCCACNAwAhlwICAJUDACGYAgIAlQMAIZkCAgCVAwAhmgIgAPkCACHdAgAAJAAg3gIAACQAIBsDAACOAwAgBAAApwMAIBEAAJIDACDdAQAApgMAMN4BAAAHABDfAQAApgMAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAhhAIBAOQCACGxAggAogMAIbICCACiAwAhswICAKMDACG0AggAogMAIbUCCACiAwAhtgIIAKIDACG3AgIAowMAIbgCCACiAwAhuQIIAKIDACG6AggAogMAIcACAQDkAgAhwQIBAOUCACHCAgEA5QIAIcMCAQDlAgAhxAJAAOYCACHFAkAAjAMAIScDAACOAwAgEgAAiAMAIN0BAACoAwAw3gEAAAMAEN8BAACoAwAw4AEBAOQCACHqAUAA5gIAIesBQADmAgAhhAIBAOQCACGxAggAogMAIbICCACiAwAhswICAKMDACG0AggAogMAIbUCCACiAwAhtgIIAKIDACG3AgIAowMAIbgCCACiAwAhuQIIAKIDACG6AggAogMAIcYCQADmAgAhxwIBAOUCACHIAgEA5QIAIckCAQDlAgAhygIBAOUCACHLAgEA5QIAIcwCAQDlAgAhzQIBAOUCACHOAgEA5QIAIc8CAQDlAgAh0AIBAOUCACHRAggAogMAIdICCACiAwAh0wIBAOUCACHUAgEA5QIAIdUCAQDlAgAh1gIBAOUCACHXAkAAjAMAId0CAAADACDeAgAAAwAgJQMAAI4DACASAACIAwAg3QEAAKgDADDeAQAAAwAQ3wEAAKgDADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACGEAgEA5AIAIbECCACiAwAhsgIIAKIDACGzAgIAowMAIbQCCACiAwAhtQIIAKIDACG2AggAogMAIbcCAgCjAwAhuAIIAKIDACG5AggAogMAIboCCACiAwAhxgJAAOYCACHHAgEA5QIAIcgCAQDlAgAhyQIBAOUCACHKAgEA5QIAIcsCAQDlAgAhzAIBAOUCACHNAgEA5QIAIc4CAQDlAgAhzwIBAOUCACHQAgEA5QIAIdECCACiAwAh0gIIAKIDACHTAgEA5QIAIdQCAQDlAgAh1QIBAOUCACHWAgEA5QIAIdcCQACMAwAhAAAAAAHiAgEAAAABAeICAQAAAAEB4gJAAAAAAQAAAAAABeICCAAAAAHoAggAAAAB6QIIAAAAAeoCCAAAAAHrAggAAAABByEAAJIGACAiAACYBgAg3wIAAJMGACDgAgAAlwYAIOMCAAAaACDkAgAAGgAg5QIAADgAIAchAACQBgAgIgAAlQYAIN8CAACRBgAg4AIAAJQGACDjAgAAHAAg5AIAABwAIOUCAAA1ACADIQAAkgYAIN8CAACTBgAg5QIAADgAIAMhAACQBgAg3wIAAJEGACDlAgAANQAgAAAAAAAFIQAAiAYAICIAAI4GACDfAgAAiQYAIOACAACNBgAg5QIAADgAIAUhAACGBgAgIgAAiwYAIN8CAACHBgAg4AIAAIoGACDlAgAANQAgAyEAAIgGACDfAgAAiQYAIOUCAAA4ACADIQAAhgYAIN8CAACHBgAg5QIAADUAIAAAAAAAAeICQAAAAAEFIQAA_wUAICIAAIQGACDfAgAAgAYAIOACAACDBgAg5QIAAAEAIAshAADYAwAwIgAA3QMAMN8CAADZAwAw4AIAANoDADDhAgAA2wMAIOICAADcAwAw4wIAANwDADDkAgAA3AMAMOUCAADcAwAw5gIAAN4DADDnAgAA3wMAMAshAADMAwAwIgAA0QMAMN8CAADNAwAw4AIAAM4DADDhAgAAzwMAIOICAADQAwAw4wIAANADADDkAgAA0AMAMOUCAADQAwAw5gIAANIDADDnAgAA0wMAMAkIAAC5AwAg4AEBAAAAAeoBQAAAAAH4AQEAAAAB-QEIAAAAAfoBAQAAAAH7AUAAAAAB_AEBAAAAAf0BAQAAAAECAAAAGAAgIQAA1wMAIAMAAAAYACAhAADXAwAgIgAA1gMAIAEaAACCBgAwDgcAAJwDACAIAACdAwAg3QEAAJsDADDeAQAAFgAQ3wEAAJsDADDgAQEAAAAB6gFAAOYCACH3AQEA5QIAIfgBAQDlAgAh-QEIAI0DACH6AQEA5AIAIfsBQADmAgAh_AEBAOUCACH9AQEA5QIAIQIAAAAYACAaAADWAwAgAgAAANQDACAaAADVAwAgDN0BAADTAwAw3gEAANQDABDfAQAA0wMAMOABAQDkAgAh6gFAAOYCACH3AQEA5QIAIfgBAQDlAgAh-QEIAI0DACH6AQEA5AIAIfsBQADmAgAh_AEBAOUCACH9AQEA5QIAIQzdAQAA0wMAMN4BAADUAwAQ3wEAANMDADDgAQEA5AIAIeoBQADmAgAh9wEBAOUCACH4AQEA5QIAIfkBCACNAwAh-gEBAOQCACH7AUAA5gIAIfwBAQDlAgAh_QEBAOUCACEI4AEBAK0DACHqAUAArwMAIfgBAQCuAwAh-QEIALUDACH6AQEArQMAIfsBQACvAwAh_AEBAK4DACH9AQEArgMAIQkIAAC3AwAg4AEBAK0DACHqAUAArwMAIfgBAQCuAwAh-QEIALUDACH6AQEArQMAIfsBQACvAwAh_AEBAK4DACH9AQEArgMAIQkIAAC5AwAg4AEBAAAAAeoBQAAAAAH4AQEAAAAB-QEIAAAAAfoBAQAAAAH7AUAAAAAB_AEBAAAAAf0BAQAAAAEJCAAAwgMAIOABAQAAAAHqAUAAAAAB-AEBAAAAAf4BAQAAAAH_AQgAAAABgAIIAAAAAYECCAAAAAGCAggAAAABAgAAABQAICEAAOMDACADAAAAFAAgIQAA4wMAICIAAOIDACABGgAAgQYAMA4HAACfAwAgCAAAoAMAIN0BAACeAwAw3gEAABEAEN8BAACeAwAw4AEBAAAAAeoBQADmAgAh9wEBAOQCACH4AQEAAAAB_gEBAOQCACH_AQgAjQMAIYACCACNAwAhgQIIAI0DACGCAggAjQMAIQIAAAAUACAaAADiAwAgAgAAAOADACAaAADhAwAgDN0BAADfAwAw3gEAAOADABDfAQAA3wMAMOABAQDkAgAh6gFAAOYCACH3AQEA5AIAIfgBAQDkAgAh_gEBAOQCACH_AQgAjQMAIYACCACNAwAhgQIIAI0DACGCAggAjQMAIQzdAQAA3wMAMN4BAADgAwAQ3wEAAN8DADDgAQEA5AIAIeoBQADmAgAh9wEBAOQCACH4AQEA5AIAIf4BAQDkAgAh_wEIAI0DACGAAggAjQMAIYECCACNAwAhggIIAI0DACEI4AEBAK0DACHqAUAArwMAIfgBAQCtAwAh_gEBAK0DACH_AQgAtQMAIYACCAC1AwAhgQIIALUDACGCAggAtQMAIQkIAADAAwAg4AEBAK0DACHqAUAArwMAIfgBAQCtAwAh_gEBAK0DACH_AQgAtQMAIYACCAC1AwAhgQIIALUDACGCAggAtQMAIQkIAADCAwAg4AEBAAAAAeoBQAAAAAH4AQEAAAAB_gEBAAAAAf8BCAAAAAGAAggAAAABgQIIAAAAAYICCAAAAAEDIQAA_wUAIN8CAACABgAg5QIAAAEAIAQhAADYAwAw3wIAANkDADDhAgAA2wMAIOUCAADcAwAwBCEAAMwDADDfAgAAzQMAMOECAADPAwAg5QIAANADADAAAAAAAAXiAgIAAAAB6AICAAAAAekCAgAAAAHqAgIAAAAB6wICAAAAAQUhAAD6BQAgIgAA_QUAIN8CAAD7BQAg4AIAAPwFACDlAgAAJwAgAyEAAPoFACDfAgAA-wUAIOUCAAAnACAAAAAAAAHiAiAAAAABBSEAAOkFACAiAAD4BQAg3wIAAOoFACDgAgAA9wUAIOUCAACzAQAgCyEAAIoEADAiAACPBAAw3wIAAIsEADDgAgAAjAQAMOECAACNBAAg4gIAAI4EADDjAgAAjgQAMOQCAACOBAAw5QIAAI4EADDmAgAAkAQAMOcCAACRBAAwCyEAAPgDADAiAAD9AwAw3wIAAPkDADDgAgAA-gMAMOECAAD7AwAg4gIAAPwDADDjAgAA_AMAMOQCAAD8AwAw5QIAAPwDADDmAgAA_gMAMOcCAAD_AwAwIggAAIgEACAMAACJBAAg4AEBAAAAAeoBQAAAAAHrAUAAAAAB-AEBAAAAAf0BAQAAAAGPAgIAAAABoQIBAAAAAaICAQAAAAGjAgEAAAABpAIBAAAAAaUCAQAAAAGmAgEAAAABpwIBAAAAAagCAQAAAAGpAgEAAAABqgIIAAAAAasCCAAAAAGsAggAAAABrQIIAAAAAa4CCAAAAAGvAggAAAABsAIIAAAAAbECCAAAAAGyAggAAAABswICAAAAAbQCCAAAAAG1AggAAAABtgIIAAAAAbcCAgAAAAG4AggAAAABuQIIAAAAAboCCAAAAAECAAAADgAgIQAAhwQAIAMAAAAOACAhAACHBAAgIgAAhAQAIAEaAAD2BQAwJwgAAKADACAMAACkAwAgDwAApQMAIN0BAAChAwAw3gEAAAwAEN8BAAChAwAw4AEBAAAAAeoBQADmAgAh6wFAAOYCACH4AQEA5AIAIf0BAQDlAgAhjQIBAOUCACGPAgIAlQMAIaECAQDlAgAhogIBAOUCACGjAgEA5QIAIaQCAQDlAgAhpQIBAOUCACGmAgEA5QIAIacCAQDlAgAhqAIBAOUCACGpAgEA5QIAIaoCCACNAwAhqwIIAI0DACGsAggAjQMAIa0CCACNAwAhrgIIAI0DACGvAggAjQMAIbACCACNAwAhsQIIAKIDACGyAggAogMAIbMCAgCjAwAhtAIIAKIDACG1AggAogMAIbYCCACiAwAhtwICAKMDACG4AggAogMAIbkCCACiAwAhugIIAKIDACECAAAADgAgGgAAhAQAIAIAAACABAAgGgAAgQQAICTdAQAA_wMAMN4BAACABAAQ3wEAAP8DADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACH4AQEA5AIAIf0BAQDlAgAhjQIBAOUCACGPAgIAlQMAIaECAQDlAgAhogIBAOUCACGjAgEA5QIAIaQCAQDlAgAhpQIBAOUCACGmAgEA5QIAIacCAQDlAgAhqAIBAOUCACGpAgEA5QIAIaoCCACNAwAhqwIIAI0DACGsAggAjQMAIa0CCACNAwAhrgIIAI0DACGvAggAjQMAIbACCACNAwAhsQIIAKIDACGyAggAogMAIbMCAgCjAwAhtAIIAKIDACG1AggAogMAIbYCCACiAwAhtwICAKMDACG4AggAogMAIbkCCACiAwAhugIIAKIDACEk3QEAAP8DADDeAQAAgAQAEN8BAAD_AwAw4AEBAOQCACHqAUAA5gIAIesBQADmAgAh-AEBAOQCACH9AQEA5QIAIY0CAQDlAgAhjwICAJUDACGhAgEA5QIAIaICAQDlAgAhowIBAOUCACGkAgEA5QIAIaUCAQDlAgAhpgIBAOUCACGnAgEA5QIAIagCAQDlAgAhqQIBAOUCACGqAggAjQMAIasCCACNAwAhrAIIAI0DACGtAggAjQMAIa4CCACNAwAhrwIIAI0DACGwAggAjQMAIbECCACiAwAhsgIIAKIDACGzAgIAowMAIbQCCACiAwAhtQIIAKIDACG2AggAogMAIbcCAgCjAwAhuAIIAKIDACG5AggAogMAIboCCACiAwAhIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIfgBAQCtAwAh_QEBAK4DACGPAgIA7AMAIaECAQCuAwAhogIBAK4DACGjAgEArgMAIaQCAQCuAwAhpQIBAK4DACGmAgEArgMAIacCAQCuAwAhqAIBAK4DACGpAgEArgMAIaoCCAC1AwAhqwIIALUDACGsAggAtQMAIa0CCAC1AwAhrgIIALUDACGvAggAtQMAIbACCAC1AwAhsQIIAIIEACGyAggAggQAIbMCAgCDBAAhtAIIAIIEACG1AggAggQAIbYCCACCBAAhtwICAIMEACG4AggAggQAIbkCCACCBAAhugIIAIIEACEF4gIIAAAAAegCCAAAAAHpAggAAAAB6gIIAAAAAesCCAAAAAEF4gICAAAAAegCAgAAAAHpAgIAAAAB6gICAAAAAesCAgAAAAEiCAAAhQQAIAwAAIYEACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACH4AQEArQMAIf0BAQCuAwAhjwICAOwDACGhAgEArgMAIaICAQCuAwAhowIBAK4DACGkAgEArgMAIaUCAQCuAwAhpgIBAK4DACGnAgEArgMAIagCAQCuAwAhqQIBAK4DACGqAggAtQMAIasCCAC1AwAhrAIIALUDACGtAggAtQMAIa4CCAC1AwAhrwIIALUDACGwAggAtQMAIbECCACCBAAhsgIIAIIEACGzAgIAgwQAIbQCCACCBAAhtQIIAIIEACG2AggAggQAIbcCAgCDBAAhuAIIAIIEACG5AggAggQAIboCCACCBAAhBSEAAO4FACAiAAD0BQAg3wIAAO8FACDgAgAA8wUAIOUCAAA1ACAHIQAA7AUAICIAAPEFACDfAgAA7QUAIOACAADwBQAg4wIAAAcAIOQCAAAHACDlAgAACQAgIggAAIgEACAMAACJBAAg4AEBAAAAAeoBQAAAAAHrAUAAAAAB-AEBAAAAAf0BAQAAAAGPAgIAAAABoQIBAAAAAaICAQAAAAGjAgEAAAABpAIBAAAAAaUCAQAAAAGmAgEAAAABpwIBAAAAAagCAQAAAAGpAgEAAAABqgIIAAAAAasCCAAAAAGsAggAAAABrQIIAAAAAa4CCAAAAAGvAggAAAABsAIIAAAAAbECCAAAAAGyAggAAAABswICAAAAAbQCCAAAAAG1AggAAAABtgIIAAAAAbcCAgAAAAG4AggAAAABuQIIAAAAAboCCAAAAAEDIQAA7gUAIN8CAADvBQAg5QIAADUAIAMhAADsBQAg3wIAAO0FACDlAgAACQAgBuABAQAAAAHqAUAAAAABjgIBAAAAAY8CAgAAAAGQAgEAAAABkQIBAAAAAQIAAAAsACAhAACVBAAgAwAAACwAICEAAJUEACAiAACUBAAgARoAAOsFADALDwAAlgMAIN0BAACUAwAw3gEAACoAEN8BAACUAwAw4AEBAAAAAeoBQADmAgAhjQIBAOQCACGOAgEA5AIAIY8CAgCVAwAhkAIBAOUCACGRAgEA5QIAIQIAAAAsACAaAACUBAAgAgAAAJIEACAaAACTBAAgCt0BAACRBAAw3gEAAJIEABDfAQAAkQQAMOABAQDkAgAh6gFAAOYCACGNAgEA5AIAIY4CAQDkAgAhjwICAJUDACGQAgEA5QIAIZECAQDlAgAhCt0BAACRBAAw3gEAAJIEABDfAQAAkQQAMOABAQDkAgAh6gFAAOYCACGNAgEA5AIAIY4CAQDkAgAhjwICAJUDACGQAgEA5QIAIZECAQDlAgAhBuABAQCtAwAh6gFAAK8DACGOAgEArQMAIY8CAgDsAwAhkAIBAK4DACGRAgEArgMAIQbgAQEArQMAIeoBQACvAwAhjgIBAK0DACGPAgIA7AMAIZACAQCuAwAhkQIBAK4DACEG4AEBAAAAAeoBQAAAAAGOAgEAAAABjwICAAAAAZACAQAAAAGRAgEAAAABAyEAAOkFACDfAgAA6gUAIOUCAACzAQAgBCEAAIoEADDfAgAAiwQAMOECAACNBAAg5QIAAI4EADAEIQAA-AMAMN8CAAD5AwAw4QIAAPsDACDlAgAA_AMAMAAAAAshAACdBAAwIgAAogQAMN8CAACeBAAw4AIAAJ8EADDhAgAAoAQAIOICAAChBAAw4wIAAKEEADDkAgAAoQQAMOUCAAChBAAw5gIAAKMEADDnAgAApAQAMA0QAACXBAAgEQAAmAQAIOABAQAAAAHqAUAAAAAB6wFAAAAAAZMCAQAAAAGUAgEAAAABlQIIAAAAAZYCCAAAAAGXAgIAAAABmAICAAAAAZkCAgAAAAGaAiAAAAABAgAAACcAICEAAKgEACADAAAAJwAgIQAAqAQAICIAAKcEACABGgAA6AUAMBMOAACZAwAgEAAAmgMAIBEAAJIDACDdAQAAmAMAMN4BAAAkABDfAQAAmAMAMOABAQAAAAHqAUAA5gIAIesBQADmAgAhkgIBAOQCACGTAgEA5AIAIZQCAQDkAgAhlQIIAI0DACGWAggAjQMAIZcCAgCVAwAhmAICAJUDACGZAgIAlQMAIZoCIAD5AgAh3AIAAJcDACACAAAAJwAgGgAApwQAIAIAAAClBAAgGgAApgQAIA_dAQAApAQAMN4BAAClBAAQ3wEAAKQEADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACGSAgEA5AIAIZMCAQDkAgAhlAIBAOQCACGVAggAjQMAIZYCCACNAwAhlwICAJUDACGYAgIAlQMAIZkCAgCVAwAhmgIgAPkCACEP3QEAAKQEADDeAQAApQQAEN8BAACkBAAw4AEBAOQCACHqAUAA5gIAIesBQADmAgAhkgIBAOQCACGTAgEA5AIAIZQCAQDkAgAhlQIIAI0DACGWAggAjQMAIZcCAgCVAwAhmAICAJUDACGZAgIAlQMAIZoCIAD5AgAhC-ABAQCtAwAh6gFAAK8DACHrAUAArwMAIZMCAQCtAwAhlAIBAK0DACGVAggAtQMAIZYCCAC1AwAhlwICAOwDACGYAgIA7AMAIZkCAgDsAwAhmgIgAPQDACENEAAA9gMAIBEAAPcDACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACGTAgEArQMAIZQCAQCtAwAhlQIIALUDACGWAggAtQMAIZcCAgDsAwAhmAICAOwDACGZAgIA7AMAIZoCIAD0AwAhDRAAAJcEACARAACYBAAg4AEBAAAAAeoBQAAAAAHrAUAAAAABkwIBAAAAAZQCAQAAAAGVAggAAAABlgIIAAAAAZcCAgAAAAGYAgIAAAABmQICAAAAAZoCIAAAAAEEIQAAnQQAMN8CAACeBAAw4QIAAKAEACDlAgAAoQQAMAAAAAAAAAchAADjBQAgIgAA5gUAIN8CAADkBQAg4AIAAOUFACDjAgAAJAAg5AIAACQAIOUCAAAnACADIQAA4wUAIN8CAADkBQAg5QIAACcAIAAAAAAABSEAANwFACAiAADhBQAg3wIAAN0FACDgAgAA4AUAIOUCAAABACALIQAAyQQAMCIAAM0EADDfAgAAygQAMOACAADLBAAw4QIAAMwEACDiAgAA_AMAMOMCAAD8AwAw5AIAAPwDADDlAgAA_AMAMOYCAADOBAAw5wIAAP8DADAHIQAAxAQAICIAAMcEACDfAgAAxQQAIOACAADGBAAg4wIAABEAIOQCAAARACDlAgAAFAAgCyEAALsEADAiAAC_BAAw3wIAALwEADDgAgAAvQQAMOECAAC-BAAg4gIAANADADDjAgAA0AMAMOQCAADQAwAw5QIAANADADDmAgAAwAQAMOcCAADTAwAwCQcAALgDACDgAQEAAAAB6gFAAAAAAfcBAQAAAAH5AQgAAAAB-gEBAAAAAfsBQAAAAAH8AQEAAAAB_QEBAAAAAQIAAAAYACAhAADDBAAgAwAAABgAICEAAMMEACAiAADCBAAgARoAAN8FADACAAAAGAAgGgAAwgQAIAIAAADUAwAgGgAAwQQAIAjgAQEArQMAIeoBQACvAwAh9wEBAK4DACH5AQgAtQMAIfoBAQCtAwAh-wFAAK8DACH8AQEArgMAIf0BAQCuAwAhCQcAALYDACDgAQEArQMAIeoBQACvAwAh9wEBAK4DACH5AQgAtQMAIfoBAQCtAwAh-wFAAK8DACH8AQEArgMAIf0BAQCuAwAhCQcAALgDACDgAQEAAAAB6gFAAAAAAfcBAQAAAAH5AQgAAAAB-gEBAAAAAfsBQAAAAAH8AQEAAAAB_QEBAAAAAQkHAADBAwAg4AEBAAAAAeoBQAAAAAH3AQEAAAAB_gEBAAAAAf8BCAAAAAGAAggAAAABgQIIAAAAAYICCAAAAAECAAAAFAAgIQAAxAQAIAMAAAARACAhAADEBAAgIgAAyAQAIAsAAAARACAHAAC_AwAgGgAAyAQAIOABAQCtAwAh6gFAAK8DACH3AQEArQMAIf4BAQCtAwAh_wEIALUDACGAAggAtQMAIYECCAC1AwAhggIIALUDACEJBwAAvwMAIOABAQCtAwAh6gFAAK8DACH3AQEArQMAIf4BAQCtAwAh_wEIALUDACGAAggAtQMAIYECCAC1AwAhggIIALUDACEiDAAAiQQAIA8AALEEACDgAQEAAAAB6gFAAAAAAesBQAAAAAH9AQEAAAABjQIBAAAAAY8CAgAAAAGhAgEAAAABogIBAAAAAaMCAQAAAAGkAgEAAAABpQIBAAAAAaYCAQAAAAGnAgEAAAABqAIBAAAAAakCAQAAAAGqAggAAAABqwIIAAAAAawCCAAAAAGtAggAAAABrgIIAAAAAa8CCAAAAAGwAggAAAABsQIIAAAAAbICCAAAAAGzAgIAAAABtAIIAAAAAbUCCAAAAAG2AggAAAABtwICAAAAAbgCCAAAAAG5AggAAAABugIIAAAAAQIAAAAOACAhAADRBAAgAwAAAA4AICEAANEEACAiAADQBAAgARoAAN4FADACAAAADgAgGgAA0AQAIAIAAACABAAgGgAAzwQAICDgAQEArQMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIY0CAQCuAwAhjwICAOwDACGhAgEArgMAIaICAQCuAwAhowIBAK4DACGkAgEArgMAIaUCAQCuAwAhpgIBAK4DACGnAgEArgMAIagCAQCuAwAhqQIBAK4DACGqAggAtQMAIasCCAC1AwAhrAIIALUDACGtAggAtQMAIa4CCAC1AwAhrwIIALUDACGwAggAtQMAIbECCACCBAAhsgIIAIIEACGzAgIAgwQAIbQCCACCBAAhtQIIAIIEACG2AggAggQAIbcCAgCDBAAhuAIIAIIEACG5AggAggQAIboCCACCBAAhIgwAAIYEACAPAACwBAAg4AEBAK0DACHqAUAArwMAIesBQACvAwAh_QEBAK4DACGNAgEArgMAIY8CAgDsAwAhoQIBAK4DACGiAgEArgMAIaMCAQCuAwAhpAIBAK4DACGlAgEArgMAIaYCAQCuAwAhpwIBAK4DACGoAgEArgMAIakCAQCuAwAhqgIIALUDACGrAggAtQMAIawCCAC1AwAhrQIIALUDACGuAggAtQMAIa8CCAC1AwAhsAIIALUDACGxAggAggQAIbICCACCBAAhswICAIMEACG0AggAggQAIbUCCACCBAAhtgIIAIIEACG3AgIAgwQAIbgCCACCBAAhuQIIAIIEACG6AggAggQAISIMAACJBAAgDwAAsQQAIOABAQAAAAHqAUAAAAAB6wFAAAAAAf0BAQAAAAGNAgEAAAABjwICAAAAAaECAQAAAAGiAgEAAAABowIBAAAAAaQCAQAAAAGlAgEAAAABpgIBAAAAAacCAQAAAAGoAgEAAAABqQIBAAAAAaoCCAAAAAGrAggAAAABrAIIAAAAAa0CCAAAAAGuAggAAAABrwIIAAAAAbACCAAAAAGxAggAAAABsgIIAAAAAbMCAgAAAAG0AggAAAABtQIIAAAAAbYCCAAAAAG3AgIAAAABuAIIAAAAAbkCCAAAAAG6AggAAAABAyEAANwFACDfAgAA3QUAIOUCAAABACAEIQAAyQQAMN8CAADKBAAw4QIAAMwEACDlAgAA_AMAMAMhAADEBAAg3wIAAMUEACDlAgAAFAAgBCEAALsEADDfAgAAvAQAMOECAAC-BAAg5QIAANADADAAAAAAAAUhAADTBQAgIgAA2gUAIN8CAADUBQAg4AIAANkFACDlAgAAAQAgByEAANEFACAiAADXBQAg3wIAANIFACDgAgAA1gUAIOMCAAADACDkAgAAAwAg5QIAAAUAIAshAADeBAAwIgAA4gQAMN8CAADfBAAw4AIAAOAEADDhAgAA4QQAIOICAAD8AwAw4wIAAPwDADDkAgAA_AMAMOUCAAD8AwAw5gIAAOMEADDnAgAA_wMAMCIIAACIBAAgDwAAsQQAIOABAQAAAAHqAUAAAAAB6wFAAAAAAfgBAQAAAAH9AQEAAAABjQIBAAAAAY8CAgAAAAGiAgEAAAABowIBAAAAAaQCAQAAAAGlAgEAAAABpgIBAAAAAacCAQAAAAGoAgEAAAABqQIBAAAAAaoCCAAAAAGrAggAAAABrAIIAAAAAa0CCAAAAAGuAggAAAABrwIIAAAAAbACCAAAAAGxAggAAAABsgIIAAAAAbMCAgAAAAG0AggAAAABtQIIAAAAAbYCCAAAAAG3AgIAAAABuAIIAAAAAbkCCAAAAAG6AggAAAABAgAAAA4AICEAAOYEACADAAAADgAgIQAA5gQAICIAAOUEACABGgAA1QUAMAIAAAAOACAaAADlBAAgAgAAAIAEACAaAADkBAAgIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIfgBAQCtAwAh_QEBAK4DACGNAgEArgMAIY8CAgDsAwAhogIBAK4DACGjAgEArgMAIaQCAQCuAwAhpQIBAK4DACGmAgEArgMAIacCAQCuAwAhqAIBAK4DACGpAgEArgMAIaoCCAC1AwAhqwIIALUDACGsAggAtQMAIa0CCAC1AwAhrgIIALUDACGvAggAtQMAIbACCAC1AwAhsQIIAIIEACGyAggAggQAIbMCAgCDBAAhtAIIAIIEACG1AggAggQAIbYCCACCBAAhtwICAIMEACG4AggAggQAIbkCCACCBAAhugIIAIIEACEiCAAAhQQAIA8AALAEACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACH4AQEArQMAIf0BAQCuAwAhjQIBAK4DACGPAgIA7AMAIaICAQCuAwAhowIBAK4DACGkAgEArgMAIaUCAQCuAwAhpgIBAK4DACGnAgEArgMAIagCAQCuAwAhqQIBAK4DACGqAggAtQMAIasCCAC1AwAhrAIIALUDACGtAggAtQMAIa4CCAC1AwAhrwIIALUDACGwAggAtQMAIbECCACCBAAhsgIIAIIEACGzAgIAgwQAIbQCCACCBAAhtQIIAIIEACG2AggAggQAIbcCAgCDBAAhuAIIAIIEACG5AggAggQAIboCCACCBAAhIggAAIgEACAPAACxBAAg4AEBAAAAAeoBQAAAAAHrAUAAAAAB-AEBAAAAAf0BAQAAAAGNAgEAAAABjwICAAAAAaICAQAAAAGjAgEAAAABpAIBAAAAAaUCAQAAAAGmAgEAAAABpwIBAAAAAagCAQAAAAGpAgEAAAABqgIIAAAAAasCCAAAAAGsAggAAAABrQIIAAAAAa4CCAAAAAGvAggAAAABsAIIAAAAAbECCAAAAAGyAggAAAABswICAAAAAbQCCAAAAAG1AggAAAABtgIIAAAAAbcCAgAAAAG4AggAAAABuQIIAAAAAboCCAAAAAEDIQAA0wUAIN8CAADUBQAg5QIAAAEAIAMhAADRBQAg3wIAANIFACDlAgAABQAgBCEAAN4EADDfAgAA3wQAMOECAADhBAAg5QIAAPwDADAAAAAAAAUhAADLBQAgIgAAzwUAIN8CAADMBQAg4AIAAM4FACDlAgAAAQAgCyEAAPEEADAiAAD2BAAw3wIAAPIEADDgAgAA8wQAMOECAAD0BAAg4gIAAPUEADDjAgAA9QQAMOQCAAD1BAAw5QIAAPUEADDmAgAA9wQAMOcCAAD4BAAwFgMAAOcEACARAADpBAAg4AEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAYQCAQAAAAGxAggAAAABsgIIAAAAAbMCAgAAAAG0AggAAAABtQIIAAAAAbYCCAAAAAG3AgIAAAABuAIIAAAAAbkCCAAAAAG6AggAAAABwAIBAAAAAcICAQAAAAHDAgEAAAABxAJAAAAAAcUCQAAAAAECAAAACQAgIQAA_AQAIAMAAAAJACAhAAD8BAAgIgAA-wQAIAEaAADNBQAwGwMAAI4DACAEAACnAwAgEQAAkgMAIN0BAACmAwAw3gEAAAcAEN8BAACmAwAw4AEBAAAAAeoBQADmAgAh6wFAAOYCACH9AQEA5QIAIYQCAQDkAgAhsQIIAKIDACGyAggAogMAIbMCAgCjAwAhtAIIAKIDACG1AggAogMAIbYCCACiAwAhtwICAKMDACG4AggAogMAIbkCCACiAwAhugIIAKIDACHAAgEA5AIAIcECAQDlAgAhwgIBAOUCACHDAgEA5QIAIcQCQADmAgAhxQJAAIwDACECAAAACQAgGgAA-wQAIAIAAAD5BAAgGgAA-gQAIBjdAQAA-AQAMN4BAAD5BAAQ3wEAAPgEADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACH9AQEA5QIAIYQCAQDkAgAhsQIIAKIDACGyAggAogMAIbMCAgCjAwAhtAIIAKIDACG1AggAogMAIbYCCACiAwAhtwICAKMDACG4AggAogMAIbkCCACiAwAhugIIAKIDACHAAgEA5AIAIcECAQDlAgAhwgIBAOUCACHDAgEA5QIAIcQCQADmAgAhxQJAAIwDACEY3QEAAPgEADDeAQAA-QQAEN8BAAD4BAAw4AEBAOQCACHqAUAA5gIAIesBQADmAgAh_QEBAOUCACGEAgEA5AIAIbECCACiAwAhsgIIAKIDACGzAgIAowMAIbQCCACiAwAhtQIIAKIDACG2AggAogMAIbcCAgCjAwAhuAIIAKIDACG5AggAogMAIboCCACiAwAhwAIBAOQCACHBAgEA5QIAIcICAQDlAgAhwwIBAOUCACHEAkAA5gIAIcUCQACMAwAhFOABAQCtAwAh6gFAAK8DACHrAUAArwMAIf0BAQCuAwAhhAIBAK0DACGxAggAggQAIbICCACCBAAhswICAIMEACG0AggAggQAIbUCCACCBAAhtgIIAIIEACG3AgIAgwQAIbgCCACCBAAhuQIIAIIEACG6AggAggQAIcACAQCtAwAhwgIBAK4DACHDAgEArgMAIcQCQACvAwAhxQJAAMgDACEWAwAA2wQAIBEAAN0EACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIYQCAQCtAwAhsQIIAIIEACGyAggAggQAIbMCAgCDBAAhtAIIAIIEACG1AggAggQAIbYCCACCBAAhtwICAIMEACG4AggAggQAIbkCCACCBAAhugIIAIIEACHAAgEArQMAIcICAQCuAwAhwwIBAK4DACHEAkAArwMAIcUCQADIAwAhFgMAAOcEACARAADpBAAg4AEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAYQCAQAAAAGxAggAAAABsgIIAAAAAbMCAgAAAAG0AggAAAABtQIIAAAAAbYCCAAAAAG3AgIAAAABuAIIAAAAAbkCCAAAAAG6AggAAAABwAIBAAAAAcICAQAAAAHDAgEAAAABxAJAAAAAAcUCQAAAAAEDIQAAywUAIN8CAADMBQAg5QIAAAEAIAQhAADxBAAw3wIAAPIEADDhAgAA9AQAIOUCAAD1BAAwAAAACyEAAKcFADAiAACsBQAw3wIAAKgFADDgAgAAqQUAMOECAACqBQAg4gIAAKsFADDjAgAAqwUAMOQCAACrBQAw5QIAAKsFADDmAgAArQUAMOcCAACuBQAwCyEAAJ4FADAiAACiBQAw3wIAAJ8FADDgAgAAoAUAMOECAAChBQAg4gIAAPUEADDjAgAA9QQAMOQCAAD1BAAw5QIAAPUEADDmAgAAowUAMOcCAAD4BAAwCyEAAJIFADAiAACXBQAw3wIAAJMFADDgAgAAlAUAMOECAACVBQAg4gIAAJYFADDjAgAAlgUAMOQCAACWBQAw5QIAAJYFADDmAgAAmAUAMOcCAACZBQAwCyEAAIYFADAiAACLBQAw3wIAAIcFADDgAgAAiAUAMOECAACJBQAg4gIAAIoFADDjAgAAigUAMOQCAACKBQAw5QIAAIoFADDmAgAAjAUAMOcCAACNBQAwEAYAAOUDACAJAADmAwAg4AEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAYACCAAAAAGDAgEAAAABhQJAAAAAAYYCQAAAAAGHAggAAAABiAIIAAAAAYkCCAAAAAGKAggAAAABiwIIAAAAAYwCAQAAAAECAAAAOAAgIQAAkQUAIAMAAAA4ACAhAACRBQAgIgAAkAUAIAEaAADKBQAwFQMAAI4DACAGAACPAwAgCQAAkAMAIN0BAACLAwAw3gEAABoAEN8BAACLAwAw4AEBAAAAAeoBQADmAgAh6wFAAOYCACH9AQEA5QIAIYACCACNAwAhgwIBAAAAAYQCAQDkAgAhhQJAAOYCACGGAkAAjAMAIYcCCACNAwAhiAIIAI0DACGJAggAjQMAIYoCCACNAwAhiwIIAI0DACGMAgEA5AIAIQIAAAA4ACAaAACQBQAgAgAAAI4FACAaAACPBQAgEt0BAACNBQAw3gEAAI4FABDfAQAAjQUAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAhgAIIAI0DACGDAgEA5AIAIYQCAQDkAgAhhQJAAOYCACGGAkAAjAMAIYcCCACNAwAhiAIIAI0DACGJAggAjQMAIYoCCACNAwAhiwIIAI0DACGMAgEA5AIAIRLdAQAAjQUAMN4BAACOBQAQ3wEAAI0FADDgAQEA5AIAIeoBQADmAgAh6wFAAOYCACH9AQEA5QIAIYACCACNAwAhgwIBAOQCACGEAgEA5AIAIYUCQADmAgAhhgJAAIwDACGHAggAjQMAIYgCCACNAwAhiQIIAI0DACGKAggAjQMAIYsCCACNAwAhjAIBAOQCACEO4AEBAK0DACHqAUAArwMAIesBQACvAwAh_QEBAK4DACGAAggAtQMAIYMCAQCtAwAhhQJAAK8DACGGAkAAyAMAIYcCCAC1AwAhiAIIALUDACGJAggAtQMAIYoCCAC1AwAhiwIIALUDACGMAgEArQMAIRAGAADKAwAgCQAAywMAIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIf0BAQCuAwAhgAIIALUDACGDAgEArQMAIYUCQACvAwAhhgJAAMgDACGHAggAtQMAIYgCCAC1AwAhiQIIALUDACGKAggAtQMAIYsCCAC1AwAhjAIBAK0DACEQBgAA5QMAIAkAAOYDACDgAQEAAAAB6gFAAAAAAesBQAAAAAH9AQEAAAABgAIIAAAAAYMCAQAAAAGFAkAAAAABhgJAAAAAAYcCCAAAAAGIAggAAAABiQIIAAAAAYoCCAAAAAGLAggAAAABjAIBAAAAARAFAADTBAAgCQAA1QQAIAsAANQEACDgAQEAAAAB6gFAAAAAAesBQAAAAAH9AQEAAAABhwIIAAAAAYsCCAAAAAGMAgEAAAABrgIIAAAAAbsCAQAAAAG8AkAAAAABvQJAAAAAAb4CCAAAAAG_AggAAAABAgAAADUAICEAAJ0FACADAAAANQAgIQAAnQUAICIAAJwFACABGgAAyQUAMBUDAACOAwAgBQAAkgMAIAkAAJADACALAACTAwAg3QEAAJEDADDeAQAAHAAQ3wEAAJEDADDgAQEAAAAB6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAhhAIBAOQCACGHAggAjQMAIYsCCACNAwAhjAIBAOQCACGuAggAjQMAIbsCAQAAAAG8AkAA5gIAIb0CQACMAwAhvgIIAI0DACG_AggAjQMAIQIAAAA1ACAaAACcBQAgAgAAAJoFACAaAACbBQAgEd0BAACZBQAw3gEAAJoFABDfAQAAmQUAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIf0BAQDlAgAhhAIBAOQCACGHAggAjQMAIYsCCACNAwAhjAIBAOQCACGuAggAjQMAIbsCAQDkAgAhvAJAAOYCACG9AkAAjAMAIb4CCACNAwAhvwIIAI0DACER3QEAAJkFADDeAQAAmgUAEN8BAACZBQAw4AEBAOQCACHqAUAA5gIAIesBQADmAgAh_QEBAOUCACGEAgEA5AIAIYcCCACNAwAhiwIIAI0DACGMAgEA5AIAIa4CCACNAwAhuwIBAOQCACG8AkAA5gIAIb0CQACMAwAhvgIIAI0DACG_AggAjQMAIQ3gAQEArQMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIYcCCAC1AwAhiwIIALUDACGMAgEArQMAIa4CCAC1AwAhuwIBAK0DACG8AkAArwMAIb0CQADIAwAhvgIIALUDACG_AggAtQMAIRAFAAC4BAAgCQAAugQAIAsAALkEACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIYcCCAC1AwAhiwIIALUDACGMAgEArQMAIa4CCAC1AwAhuwIBAK0DACG8AkAArwMAIb0CQADIAwAhvgIIALUDACG_AggAtQMAIRAFAADTBAAgCQAA1QQAIAsAANQEACDgAQEAAAAB6gFAAAAAAesBQAAAAAH9AQEAAAABhwIIAAAAAYsCCAAAAAGMAgEAAAABrgIIAAAAAbsCAQAAAAG8AkAAAAABvQJAAAAAAb4CCAAAAAG_AggAAAABFgQAAOgEACARAADpBAAg4AEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAbECCAAAAAGyAggAAAABswICAAAAAbQCCAAAAAG1AggAAAABtgIIAAAAAbcCAgAAAAG4AggAAAABuQIIAAAAAboCCAAAAAHAAgEAAAABwQIBAAAAAcICAQAAAAHDAgEAAAABxAJAAAAAAcUCQAAAAAECAAAACQAgIQAApgUAIAMAAAAJACAhAACmBQAgIgAApQUAIAEaAADIBQAwAgAAAAkAIBoAAKUFACACAAAA-QQAIBoAAKQFACAU4AEBAK0DACHqAUAArwMAIesBQACvAwAh_QEBAK4DACGxAggAggQAIbICCACCBAAhswICAIMEACG0AggAggQAIbUCCACCBAAhtgIIAIIEACG3AgIAgwQAIbgCCACCBAAhuQIIAIIEACG6AggAggQAIcACAQCtAwAhwQIBAK4DACHCAgEArgMAIcMCAQCuAwAhxAJAAK8DACHFAkAAyAMAIRYEAADcBAAgEQAA3QQAIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIf0BAQCuAwAhsQIIAIIEACGyAggAggQAIbMCAgCDBAAhtAIIAIIEACG1AggAggQAIbYCCACCBAAhtwICAIMEACG4AggAggQAIbkCCACCBAAhugIIAIIEACHAAgEArQMAIcECAQCuAwAhwgIBAK4DACHDAgEArgMAIcQCQACvAwAhxQJAAMgDACEWBAAA6AQAIBEAAOkEACDgAQEAAAAB6gFAAAAAAesBQAAAAAH9AQEAAAABsQIIAAAAAbICCAAAAAGzAgIAAAABtAIIAAAAAbUCCAAAAAG2AggAAAABtwICAAAAAbgCCAAAAAG5AggAAAABugIIAAAAAcACAQAAAAHBAgEAAAABwgIBAAAAAcMCAQAAAAHEAkAAAAABxQJAAAAAASASAAD-BAAg4AEBAAAAAeoBQAAAAAHrAUAAAAABsQIIAAAAAbICCAAAAAGzAgIAAAABtAIIAAAAAbUCCAAAAAG2AggAAAABtwICAAAAAbgCCAAAAAG5AggAAAABugIIAAAAAcYCQAAAAAHHAgEAAAAByAIBAAAAAckCAQAAAAHKAgEAAAABywIBAAAAAcwCAQAAAAHNAgEAAAABzgIBAAAAAc8CAQAAAAHQAgEAAAAB0QIIAAAAAdICCAAAAAHTAgEAAAAB1AIBAAAAAdUCAQAAAAHWAgEAAAAB1wJAAAAAAQIAAAAFACAhAACyBQAgAwAAAAUAICEAALIFACAiAACxBQAgARoAAMcFADAlAwAAjgMAIBIAAIgDACDdAQAAqAMAMN4BAAADABDfAQAAqAMAMOABAQAAAAHqAUAA5gIAIesBQADmAgAhhAIBAOQCACGxAggAogMAIbICCACiAwAhswICAKMDACG0AggAogMAIbUCCACiAwAhtgIIAKIDACG3AgIAowMAIbgCCACiAwAhuQIIAKIDACG6AggAogMAIcYCQADmAgAhxwIBAOUCACHIAgEA5QIAIckCAQDlAgAhygIBAOUCACHLAgEA5QIAIcwCAQDlAgAhzQIBAOUCACHOAgEA5QIAIc8CAQDlAgAh0AIBAOUCACHRAggAogMAIdICCACiAwAh0wIBAOUCACHUAgEA5QIAIdUCAQDlAgAh1gIBAOUCACHXAkAAjAMAIQIAAAAFACAaAACxBQAgAgAAAK8FACAaAACwBQAgI90BAACuBQAw3gEAAK8FABDfAQAArgUAMOABAQDkAgAh6gFAAOYCACHrAUAA5gIAIYQCAQDkAgAhsQIIAKIDACGyAggAogMAIbMCAgCjAwAhtAIIAKIDACG1AggAogMAIbYCCACiAwAhtwICAKMDACG4AggAogMAIbkCCACiAwAhugIIAKIDACHGAkAA5gIAIccCAQDlAgAhyAIBAOUCACHJAgEA5QIAIcoCAQDlAgAhywIBAOUCACHMAgEA5QIAIc0CAQDlAgAhzgIBAOUCACHPAgEA5QIAIdACAQDlAgAh0QIIAKIDACHSAggAogMAIdMCAQDlAgAh1AIBAOUCACHVAgEA5QIAIdYCAQDlAgAh1wJAAIwDACEj3QEAAK4FADDeAQAArwUAEN8BAACuBQAw4AEBAOQCACHqAUAA5gIAIesBQADmAgAhhAIBAOQCACGxAggAogMAIbICCACiAwAhswICAKMDACG0AggAogMAIbUCCACiAwAhtgIIAKIDACG3AgIAowMAIbgCCACiAwAhuQIIAKIDACG6AggAogMAIcYCQADmAgAhxwIBAOUCACHIAgEA5QIAIckCAQDlAgAhygIBAOUCACHLAgEA5QIAIcwCAQDlAgAhzQIBAOUCACHOAgEA5QIAIc8CAQDlAgAh0AIBAOUCACHRAggAogMAIdICCACiAwAh0wIBAOUCACHUAgEA5QIAIdUCAQDlAgAh1gIBAOUCACHXAkAAjAMAIR_gAQEArQMAIeoBQACvAwAh6wFAAK8DACGxAggAggQAIbICCACCBAAhswICAIMEACG0AggAggQAIbUCCACCBAAhtgIIAIIEACG3AgIAgwQAIbgCCACCBAAhuQIIAIIEACG6AggAggQAIcYCQACvAwAhxwIBAK4DACHIAgEArgMAIckCAQCuAwAhygIBAK4DACHLAgEArgMAIcwCAQCuAwAhzQIBAK4DACHOAgEArgMAIc8CAQCuAwAh0AIBAK4DACHRAggAggQAIdICCACCBAAh0wIBAK4DACHUAgEArgMAIdUCAQCuAwAh1gIBAK4DACHXAkAAyAMAISASAADwBAAg4AEBAK0DACHqAUAArwMAIesBQACvAwAhsQIIAIIEACGyAggAggQAIbMCAgCDBAAhtAIIAIIEACG1AggAggQAIbYCCACCBAAhtwICAIMEACG4AggAggQAIbkCCACCBAAhugIIAIIEACHGAkAArwMAIccCAQCuAwAhyAIBAK4DACHJAgEArgMAIcoCAQCuAwAhywIBAK4DACHMAgEArgMAIc0CAQCuAwAhzgIBAK4DACHPAgEArgMAIdACAQCuAwAh0QIIAIIEACHSAggAggQAIdMCAQCuAwAh1AIBAK4DACHVAgEArgMAIdYCAQCuAwAh1wJAAMgDACEgEgAA_gQAIOABAQAAAAHqAUAAAAAB6wFAAAAAAbECCAAAAAGyAggAAAABswICAAAAAbQCCAAAAAG1AggAAAABtgIIAAAAAbcCAgAAAAG4AggAAAABuQIIAAAAAboCCAAAAAHGAkAAAAABxwIBAAAAAcgCAQAAAAHJAgEAAAABygIBAAAAAcsCAQAAAAHMAgEAAAABzQIBAAAAAc4CAQAAAAHPAgEAAAAB0AIBAAAAAdECCAAAAAHSAggAAAAB0wIBAAAAAdQCAQAAAAHVAgEAAAAB1gIBAAAAAdcCQAAAAAEEIQAApwUAMN8CAACoBQAw4QIAAKoFACDlAgAAqwUAMAQhAACeBQAw3wIAAJ8FADDhAgAAoQUAIOUCAAD1BAAwBCEAAJIFADDfAgAAkwUAMOECAACVBQAg5QIAAJYFADAEIQAAhgUAMN8CAACHBQAw4QIAAIkFACDlAgAAigUAMAAAAAAJBgAAuQUAIBIAALgFACATAAC3BQAgFAAAugUAIOIBAACpAwAg5wEAAKkDACD9AQAAqQMAINoCAACpAwAg2wIAAKkDACAAAAACBwAAwwUAIAgAAMQFACADDgAAwQUAIBAAAMIFACARAAC-BQAgAQ0AAKoEACAABQMAALsFACAGAAC8BQAgCQAAvQUAIP0BAACpAwAghgIAAKkDACAGAwAAuwUAIAUAAL4FACAJAAC9BQAgCwAAvwUAIP0BAACpAwAgvQIAAKkDACASAwAAuwUAIAQAAMYFACARAAC-BQAg_QEAAKkDACCxAgAAqQMAILICAACpAwAgswIAAKkDACC0AgAAqQMAILUCAACpAwAgtgIAAKkDACC3AgAAqQMAILgCAACpAwAguQIAAKkDACC6AgAAqQMAIMECAACpAwAgwgIAAKkDACDDAgAAqQMAIMUCAACpAwAgHQMAALsFACASAAC4BQAgsQIAAKkDACCyAgAAqQMAILMCAACpAwAgtAIAAKkDACC1AgAAqQMAILYCAACpAwAgtwIAAKkDACC4AgAAqQMAILkCAACpAwAgugIAAKkDACDHAgAAqQMAIMgCAACpAwAgyQIAAKkDACDKAgAAqQMAIMsCAACpAwAgzAIAAKkDACDNAgAAqQMAIM4CAACpAwAgzwIAAKkDACDQAgAAqQMAINECAACpAwAg0gIAAKkDACDTAgAAqQMAINQCAACpAwAg1QIAAKkDACDWAgAAqQMAINcCAACpAwAgH-ABAQAAAAHqAUAAAAAB6wFAAAAAAbECCAAAAAGyAggAAAABswICAAAAAbQCCAAAAAG1AggAAAABtgIIAAAAAbcCAgAAAAG4AggAAAABuQIIAAAAAboCCAAAAAHGAkAAAAABxwIBAAAAAcgCAQAAAAHJAgEAAAABygIBAAAAAcsCAQAAAAHMAgEAAAABzQIBAAAAAc4CAQAAAAHPAgEAAAAB0AIBAAAAAdECCAAAAAHSAggAAAAB0wIBAAAAAdQCAQAAAAHVAgEAAAAB1gIBAAAAAdcCQAAAAAEU4AEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAbECCAAAAAGyAggAAAABswICAAAAAbQCCAAAAAG1AggAAAABtgIIAAAAAbcCAgAAAAG4AggAAAABuQIIAAAAAboCCAAAAAHAAgEAAAABwQIBAAAAAcICAQAAAAHDAgEAAAABxAJAAAAAAcUCQAAAAAEN4AEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAYcCCAAAAAGLAggAAAABjAIBAAAAAa4CCAAAAAG7AgEAAAABvAJAAAAAAb0CQAAAAAG-AggAAAABvwIIAAAAAQ7gAQEAAAAB6gFAAAAAAesBQAAAAAH9AQEAAAABgAIIAAAAAYMCAQAAAAGFAkAAAAABhgJAAAAAAYcCCAAAAAGIAggAAAABiQIIAAAAAYoCCAAAAAGLAggAAAABjAIBAAAAAQ0GAAC1BQAgEgAAtAUAIBQAALYFACDgAQEAAAAB4gEBAAAAAecBAQAAAAHqAUAAAAAB6wFAAAAAAf0BAQAAAAHYAgEAAAAB2QIBAAAAAdoCAQAAAAHbAgEAAAABAgAAAAEAICEAAMsFACAU4AEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAYQCAQAAAAGxAggAAAABsgIIAAAAAbMCAgAAAAG0AggAAAABtQIIAAAAAbYCCAAAAAG3AgIAAAABuAIIAAAAAbkCCAAAAAG6AggAAAABwAIBAAAAAcICAQAAAAHDAgEAAAABxAJAAAAAAcUCQAAAAAEDAAAAPwAgIQAAywUAICIAANAFACAPAAAAPwAgBgAAhAUAIBIAAIMFACAUAACFBQAgGgAA0AUAIOABAQCtAwAh4gEBAK4DACHnAQEArgMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIdgCAQCtAwAh2QIBAK0DACHaAgEArgMAIdsCAQCuAwAhDQYAAIQFACASAACDBQAgFAAAhQUAIOABAQCtAwAh4gEBAK4DACHnAQEArgMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIdgCAQCtAwAh2QIBAK0DACHaAgEArgMAIdsCAQCuAwAhIQMAAP0EACDgAQEAAAAB6gFAAAAAAesBQAAAAAGEAgEAAAABsQIIAAAAAbICCAAAAAGzAgIAAAABtAIIAAAAAbUCCAAAAAG2AggAAAABtwICAAAAAbgCCAAAAAG5AggAAAABugIIAAAAAcYCQAAAAAHHAgEAAAAByAIBAAAAAckCAQAAAAHKAgEAAAABywIBAAAAAcwCAQAAAAHNAgEAAAABzgIBAAAAAc8CAQAAAAHQAgEAAAAB0QIIAAAAAdICCAAAAAHTAgEAAAAB1AIBAAAAAdUCAQAAAAHWAgEAAAAB1wJAAAAAAQIAAAAFACAhAADRBQAgDQYAALUFACATAACzBQAgFAAAtgUAIOABAQAAAAHiAQEAAAAB5wEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAdgCAQAAAAHZAgEAAAAB2gIBAAAAAdsCAQAAAAECAAAAAQAgIQAA0wUAICDgAQEAAAAB6gFAAAAAAesBQAAAAAH4AQEAAAAB_QEBAAAAAY0CAQAAAAGPAgIAAAABogIBAAAAAaMCAQAAAAGkAgEAAAABpQIBAAAAAaYCAQAAAAGnAgEAAAABqAIBAAAAAakCAQAAAAGqAggAAAABqwIIAAAAAawCCAAAAAGtAggAAAABrgIIAAAAAa8CCAAAAAGwAggAAAABsQIIAAAAAbICCAAAAAGzAgIAAAABtAIIAAAAAbUCCAAAAAG2AggAAAABtwICAAAAAbgCCAAAAAG5AggAAAABugIIAAAAAQMAAAADACAhAADRBQAgIgAA2AUAICMAAAADACADAADvBAAgGgAA2AUAIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIYQCAQCtAwAhsQIIAIIEACGyAggAggQAIbMCAgCDBAAhtAIIAIIEACG1AggAggQAIbYCCACCBAAhtwICAIMEACG4AggAggQAIbkCCACCBAAhugIIAIIEACHGAkAArwMAIccCAQCuAwAhyAIBAK4DACHJAgEArgMAIcoCAQCuAwAhywIBAK4DACHMAgEArgMAIc0CAQCuAwAhzgIBAK4DACHPAgEArgMAIdACAQCuAwAh0QIIAIIEACHSAggAggQAIdMCAQCuAwAh1AIBAK4DACHVAgEArgMAIdYCAQCuAwAh1wJAAMgDACEhAwAA7wQAIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIYQCAQCtAwAhsQIIAIIEACGyAggAggQAIbMCAgCDBAAhtAIIAIIEACG1AggAggQAIbYCCACCBAAhtwICAIMEACG4AggAggQAIbkCCACCBAAhugIIAIIEACHGAkAArwMAIccCAQCuAwAhyAIBAK4DACHJAgEArgMAIcoCAQCuAwAhywIBAK4DACHMAgEArgMAIc0CAQCuAwAhzgIBAK4DACHPAgEArgMAIdACAQCuAwAh0QIIAIIEACHSAggAggQAIdMCAQCuAwAh1AIBAK4DACHVAgEArgMAIdYCAQCuAwAh1wJAAMgDACEDAAAAPwAgIQAA0wUAICIAANsFACAPAAAAPwAgBgAAhAUAIBMAAIIFACAUAACFBQAgGgAA2wUAIOABAQCtAwAh4gEBAK4DACHnAQEArgMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIdgCAQCtAwAh2QIBAK0DACHaAgEArgMAIdsCAQCuAwAhDQYAAIQFACATAACCBQAgFAAAhQUAIOABAQCtAwAh4gEBAK4DACHnAQEArgMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIdgCAQCtAwAh2QIBAK0DACHaAgEArgMAIdsCAQCuAwAhDRIAALQFACATAACzBQAgFAAAtgUAIOABAQAAAAHiAQEAAAAB5wEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAdgCAQAAAAHZAgEAAAAB2gIBAAAAAdsCAQAAAAECAAAAAQAgIQAA3AUAICDgAQEAAAAB6gFAAAAAAesBQAAAAAH9AQEAAAABjQIBAAAAAY8CAgAAAAGhAgEAAAABogIBAAAAAaMCAQAAAAGkAgEAAAABpQIBAAAAAaYCAQAAAAGnAgEAAAABqAIBAAAAAakCAQAAAAGqAggAAAABqwIIAAAAAawCCAAAAAGtAggAAAABrgIIAAAAAa8CCAAAAAGwAggAAAABsQIIAAAAAbICCAAAAAGzAgIAAAABtAIIAAAAAbUCCAAAAAG2AggAAAABtwICAAAAAbgCCAAAAAG5AggAAAABugIIAAAAAQjgAQEAAAAB6gFAAAAAAfcBAQAAAAH5AQgAAAAB-gEBAAAAAfsBQAAAAAH8AQEAAAAB_QEBAAAAAQMAAAA_ACAhAADcBQAgIgAA4gUAIA8AAAA_ACASAACDBQAgEwAAggUAIBQAAIUFACAaAADiBQAg4AEBAK0DACHiAQEArgMAIecBAQCuAwAh6gFAAK8DACHrAUAArwMAIf0BAQCuAwAh2AIBAK0DACHZAgEArQMAIdoCAQCuAwAh2wIBAK4DACENEgAAgwUAIBMAAIIFACAUAACFBQAg4AEBAK0DACHiAQEArgMAIecBAQCuAwAh6gFAAK8DACHrAUAArwMAIf0BAQCuAwAh2AIBAK0DACHZAgEArQMAIdoCAQCuAwAh2wIBAK4DACEODgAAlgQAIBAAAJcEACDgAQEAAAAB6gFAAAAAAesBQAAAAAGSAgEAAAABkwIBAAAAAZQCAQAAAAGVAggAAAABlgIIAAAAAZcCAgAAAAGYAgIAAAABmQICAAAAAZoCIAAAAAECAAAAJwAgIQAA4wUAIAMAAAAkACAhAADjBQAgIgAA5wUAIBAAAAAkACAOAAD1AwAgEAAA9gMAIBoAAOcFACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACGSAgEArQMAIZMCAQCtAwAhlAIBAK0DACGVAggAtQMAIZYCCAC1AwAhlwICAOwDACGYAgIA7AMAIZkCAgDsAwAhmgIgAPQDACEODgAA9QMAIBAAAPYDACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACGSAgEArQMAIZMCAQCtAwAhlAIBAK0DACGVAggAtQMAIZYCCAC1AwAhlwICAOwDACGYAgIA7AMAIZkCAgDsAwAhmgIgAPQDACEL4AEBAAAAAeoBQAAAAAHrAUAAAAABkwIBAAAAAZQCAQAAAAGVAggAAAABlgIIAAAAAZcCAgAAAAGYAgIAAAABmQICAAAAAZoCIAAAAAEG4AEBAAAAAeoBQAAAAAHrAUAAAAABmgIgAAAAAZsCAQAAAAGcAgEAAAABAgAAALMBACAhAADpBQAgBuABAQAAAAHqAUAAAAABjgIBAAAAAY8CAgAAAAGQAgEAAAABkQIBAAAAARcDAADnBAAgBAAA6AQAIOABAQAAAAHqAUAAAAAB6wFAAAAAAf0BAQAAAAGEAgEAAAABsQIIAAAAAbICCAAAAAGzAgIAAAABtAIIAAAAAbUCCAAAAAG2AggAAAABtwICAAAAAbgCCAAAAAG5AggAAAABugIIAAAAAcACAQAAAAHBAgEAAAABwgIBAAAAAcMCAQAAAAHEAkAAAAABxQJAAAAAAQIAAAAJACAhAADsBQAgEQMAANIEACAJAADVBAAgCwAA1AQAIOABAQAAAAHqAUAAAAAB6wFAAAAAAf0BAQAAAAGEAgEAAAABhwIIAAAAAYsCCAAAAAGMAgEAAAABrgIIAAAAAbsCAQAAAAG8AkAAAAABvQJAAAAAAb4CCAAAAAG_AggAAAABAgAAADUAICEAAO4FACADAAAABwAgIQAA7AUAICIAAPIFACAZAAAABwAgAwAA2wQAIAQAANwEACAaAADyBQAg4AEBAK0DACHqAUAArwMAIesBQACvAwAh_QEBAK4DACGEAgEArQMAIbECCACCBAAhsgIIAIIEACGzAgIAgwQAIbQCCACCBAAhtQIIAIIEACG2AggAggQAIbcCAgCDBAAhuAIIAIIEACG5AggAggQAIboCCACCBAAhwAIBAK0DACHBAgEArgMAIcICAQCuAwAhwwIBAK4DACHEAkAArwMAIcUCQADIAwAhFwMAANsEACAEAADcBAAg4AEBAK0DACHqAUAArwMAIesBQACvAwAh_QEBAK4DACGEAgEArQMAIbECCACCBAAhsgIIAIIEACGzAgIAgwQAIbQCCACCBAAhtQIIAIIEACG2AggAggQAIbcCAgCDBAAhuAIIAIIEACG5AggAggQAIboCCACCBAAhwAIBAK0DACHBAgEArgMAIcICAQCuAwAhwwIBAK4DACHEAkAArwMAIcUCQADIAwAhAwAAABwAICEAAO4FACAiAAD1BQAgEwAAABwAIAMAALcEACAJAAC6BAAgCwAAuQQAIBoAAPUFACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIYQCAQCtAwAhhwIIALUDACGLAggAtQMAIYwCAQCtAwAhrgIIALUDACG7AgEArQMAIbwCQACvAwAhvQJAAMgDACG-AggAtQMAIb8CCAC1AwAhEQMAALcEACAJAAC6BAAgCwAAuQQAIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIf0BAQCuAwAhhAIBAK0DACGHAggAtQMAIYsCCAC1AwAhjAIBAK0DACGuAggAtQMAIbsCAQCtAwAhvAJAAK8DACG9AkAAyAMAIb4CCAC1AwAhvwIIALUDACEg4AEBAAAAAeoBQAAAAAHrAUAAAAAB-AEBAAAAAf0BAQAAAAGPAgIAAAABoQIBAAAAAaICAQAAAAGjAgEAAAABpAIBAAAAAaUCAQAAAAGmAgEAAAABpwIBAAAAAagCAQAAAAGpAgEAAAABqgIIAAAAAasCCAAAAAGsAggAAAABrQIIAAAAAa4CCAAAAAGvAggAAAABsAIIAAAAAbECCAAAAAGyAggAAAABswICAAAAAbQCCAAAAAG1AggAAAABtgIIAAAAAbcCAgAAAAG4AggAAAABuQIIAAAAAboCCAAAAAEDAAAAtgEAICEAAOkFACAiAAD5BQAgCAAAALYBACAaAAD5BQAg4AEBAK0DACHqAUAArwMAIesBQACvAwAhmgIgAPQDACGbAgEArQMAIZwCAQCtAwAhBuABAQCtAwAh6gFAAK8DACHrAUAArwMAIZoCIAD0AwAhmwIBAK0DACGcAgEArQMAIQ4OAACWBAAgEQAAmAQAIOABAQAAAAHqAUAAAAAB6wFAAAAAAZICAQAAAAGTAgEAAAABlAIBAAAAAZUCCAAAAAGWAggAAAABlwICAAAAAZgCAgAAAAGZAgIAAAABmgIgAAAAAQIAAAAnACAhAAD6BQAgAwAAACQAICEAAPoFACAiAAD-BQAgEAAAACQAIA4AAPUDACARAAD3AwAgGgAA_gUAIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIZICAQCtAwAhkwIBAK0DACGUAgEArQMAIZUCCAC1AwAhlgIIALUDACGXAgIA7AMAIZgCAgDsAwAhmQICAOwDACGaAiAA9AMAIQ4OAAD1AwAgEQAA9wMAIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIZICAQCtAwAhkwIBAK0DACGUAgEArQMAIZUCCAC1AwAhlgIIALUDACGXAgIA7AMAIZgCAgDsAwAhmQICAOwDACGaAiAA9AMAIQ0GAAC1BQAgEgAAtAUAIBMAALMFACDgAQEAAAAB4gEBAAAAAecBAQAAAAHqAUAAAAAB6wFAAAAAAf0BAQAAAAHYAgEAAAAB2QIBAAAAAdoCAQAAAAHbAgEAAAABAgAAAAEAICEAAP8FACAI4AEBAAAAAeoBQAAAAAH4AQEAAAAB_gEBAAAAAf8BCAAAAAGAAggAAAABgQIIAAAAAYICCAAAAAEI4AEBAAAAAeoBQAAAAAH4AQEAAAAB-QEIAAAAAfoBAQAAAAH7AUAAAAAB_AEBAAAAAf0BAQAAAAEDAAAAPwAgIQAA_wUAICIAAIUGACAPAAAAPwAgBgAAhAUAIBIAAIMFACATAACCBQAgGgAAhQYAIOABAQCtAwAh4gEBAK4DACHnAQEArgMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIdgCAQCtAwAh2QIBAK0DACHaAgEArgMAIdsCAQCuAwAhDQYAAIQFACASAACDBQAgEwAAggUAIOABAQCtAwAh4gEBAK4DACHnAQEArgMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIdgCAQCtAwAh2QIBAK0DACHaAgEArgMAIdsCAQCuAwAhEQMAANIEACAFAADTBAAgCQAA1QQAIOABAQAAAAHqAUAAAAAB6wFAAAAAAf0BAQAAAAGEAgEAAAABhwIIAAAAAYsCCAAAAAGMAgEAAAABrgIIAAAAAbsCAQAAAAG8AkAAAAABvQJAAAAAAb4CCAAAAAG_AggAAAABAgAAADUAICEAAIYGACARAwAA5AMAIAkAAOYDACDgAQEAAAAB6gFAAAAAAesBQAAAAAH9AQEAAAABgAIIAAAAAYMCAQAAAAGEAgEAAAABhQJAAAAAAYYCQAAAAAGHAggAAAABiAIIAAAAAYkCCAAAAAGKAggAAAABiwIIAAAAAYwCAQAAAAECAAAAOAAgIQAAiAYAIAMAAAAcACAhAACGBgAgIgAAjAYAIBMAAAAcACADAAC3BAAgBQAAuAQAIAkAALoEACAaAACMBgAg4AEBAK0DACHqAUAArwMAIesBQACvAwAh_QEBAK4DACGEAgEArQMAIYcCCAC1AwAhiwIIALUDACGMAgEArQMAIa4CCAC1AwAhuwIBAK0DACG8AkAArwMAIb0CQADIAwAhvgIIALUDACG_AggAtQMAIREDAAC3BAAgBQAAuAQAIAkAALoEACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIYQCAQCtAwAhhwIIALUDACGLAggAtQMAIYwCAQCtAwAhrgIIALUDACG7AgEArQMAIbwCQACvAwAhvQJAAMgDACG-AggAtQMAIb8CCAC1AwAhAwAAABoAICEAAIgGACAiAACPBgAgEwAAABoAIAMAAMkDACAJAADLAwAgGgAAjwYAIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIf0BAQCuAwAhgAIIALUDACGDAgEArQMAIYQCAQCtAwAhhQJAAK8DACGGAkAAyAMAIYcCCAC1AwAhiAIIALUDACGJAggAtQMAIYoCCAC1AwAhiwIIALUDACGMAgEArQMAIREDAADJAwAgCQAAywMAIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIf0BAQCuAwAhgAIIALUDACGDAgEArQMAIYQCAQCtAwAhhQJAAK8DACGGAkAAyAMAIYcCCAC1AwAhiAIIALUDACGJAggAtQMAIYoCCAC1AwAhiwIIALUDACGMAgEArQMAIREDAADSBAAgBQAA0wQAIAsAANQEACDgAQEAAAAB6gFAAAAAAesBQAAAAAH9AQEAAAABhAIBAAAAAYcCCAAAAAGLAggAAAABjAIBAAAAAa4CCAAAAAG7AgEAAAABvAJAAAAAAb0CQAAAAAG-AggAAAABvwIIAAAAAQIAAAA1ACAhAACQBgAgEQMAAOQDACAGAADlAwAg4AEBAAAAAeoBQAAAAAHrAUAAAAAB_QEBAAAAAYACCAAAAAGDAgEAAAABhAIBAAAAAYUCQAAAAAGGAkAAAAABhwIIAAAAAYgCCAAAAAGJAggAAAABigIIAAAAAYsCCAAAAAGMAgEAAAABAgAAADgAICEAAJIGACADAAAAHAAgIQAAkAYAICIAAJYGACATAAAAHAAgAwAAtwQAIAUAALgEACALAAC5BAAgGgAAlgYAIOABAQCtAwAh6gFAAK8DACHrAUAArwMAIf0BAQCuAwAhhAIBAK0DACGHAggAtQMAIYsCCAC1AwAhjAIBAK0DACGuAggAtQMAIbsCAQCtAwAhvAJAAK8DACG9AkAAyAMAIb4CCAC1AwAhvwIIALUDACERAwAAtwQAIAUAALgEACALAAC5BAAg4AEBAK0DACHqAUAArwMAIesBQACvAwAh_QEBAK4DACGEAgEArQMAIYcCCAC1AwAhiwIIALUDACGMAgEArQMAIa4CCAC1AwAhuwIBAK0DACG8AkAArwMAIb0CQADIAwAhvgIIALUDACG_AggAtQMAIQMAAAAaACAhAACSBgAgIgAAmQYAIBMAAAAaACADAADJAwAgBgAAygMAIBoAAJkGACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIYACCAC1AwAhgwIBAK0DACGEAgEArQMAIYUCQACvAwAhhgJAAMgDACGHAggAtQMAIYgCCAC1AwAhiQIIALUDACGKAggAtQMAIYsCCAC1AwAhjAIBAK0DACERAwAAyQMAIAYAAMoDACDgAQEArQMAIeoBQACvAwAh6wFAAK8DACH9AQEArgMAIYACCAC1AwAhgwIBAK0DACGEAgEArQMAIYUCQACvAwAhhgJAAMgDACGHAggAtQMAIYgCCAC1AwAhiQIIALUDACGKAggAtQMAIYsCCAC1AwAhjAIBAK0DACEFBjYFCgASEjMDEwYCFDkHAwMAAQoAERIKAwQDAAEECwIKABARDwQDCAAFDCMDDyULBQMAAQUQBAkgCAoACgsSBgIHAAcIAAUEAwABBhUGCRkICgAJAgcbBwgdBQIGHgAJHwACBSEACSIABAoADw4ADBAtDhEuBAIKAA0NKAsBDSkAAQ8ACwIQLwARMAABETEAARIyAAQGPAASOwATOgAUPQAAAAADCgAXJwAYKAAZAAAAAwoAFycAGCgAGQEDAAEBAwABBQoAHicAISgAIjkAHzoAIAAAAAAABQoAHicAISgAIjkAHzoAIAIDAAEEdQICAwABBHsCBQoAJycAKigAKzkAKDoAKQAAAAAABQoAJycAKigAKzkAKDoAKQEDAAEBAwABBQoAMCcAMygANDkAMToAMgAAAAAABQoAMCcAMygANDkAMToAMgMIAAUMowEDD6QBCwMIAAUMqgEDD6sBCwUKADknADwoAD05ADo6ADsAAAAAAAUKADknADwoAD05ADo6ADsAAAMKAEInAEMoAEQAAAADCgBCJwBDKABEAQ4ADAEOAAwFCgBJJwBMKABNOQBKOgBLAAAAAAAFCgBJJwBMKABNOQBKOgBLAQ8ACwEPAAsFCgBSJwBVKABWOQBTOgBUAAAAAAAFCgBSJwBVKABWOQBTOgBUAQMAAQEDAAEFCgBbJwBeKABfOQBcOgBdAAAAAAAFCgBbJwBeKABfOQBcOgBdAgcABwgABQIHAAcIAAUFCgBkJwBnKABoOQBlOgBmAAAAAAAFCgBkJwBnKABoOQBlOgBmAgeuAgcIrwIFAge1AgcItgIFBQoAbScAcCgAcTkAbjoAbwAAAAAABQoAbScAcCgAcTkAbjoAbwAAAAMKAHcnAHgoAHkAAAADCgB3JwB4KAB5FQIBFj4BF0EBGEIBGUMBG0UBHEcTHUgUHkoBH0wTIE0VI04BJE8BJVATKVMWKlQaK1UCLFYCLVcCLlgCL1kCMFsCMV0TMl4bM2ACNGITNWMcNmQCN2UCOGYTO2kdPGojPWsDPmwDP20DQG4DQW8DQnEDQ3MTRHQkRXcDRnkTR3olSHwDSX0DSn4TS4EBJkyCASxNgwEFToQBBU-FAQVQhgEFUYcBBVKJAQVTiwETVIwBLVWOAQVWkAETV5EBLliSAQVZkwEFWpQBE1uXAS9cmAE1XZkBBF6aAQRfmwEEYJwBBGGdAQRinwEEY6EBE2SiATZlpgEEZqgBE2epATdorAEEaa0BBGquARNrsQE4bLIBPm20AQxutQEMb7gBDHC5AQxxugEMcrwBDHO-ARN0vwE_dcEBDHbDARN3xAFAeMUBDHnGAQx6xwETe8oBQXzLAUV9zAELfs0BC3_OAQuAAc8BC4EB0AELggHSAQuDAdQBE4QB1QFGhQHXAQuGAdkBE4cB2gFHiAHbAQuJAdwBC4oB3QETiwHgAUiMAeEBTo0B4gEOjgHjAQ6PAeQBDpAB5QEOkQHmAQ6SAegBDpMB6gETlAHrAU-VAe0BDpYB7wETlwHwAVCYAfEBDpkB8gEOmgHzARObAfYBUZwB9wFXnQH4AQeeAfkBB58B-gEHoAH7AQehAfwBB6IB_gEHowGAAhOkAYECWKUBgwIHpgGFAhOnAYYCWagBhwIHqQGIAgeqAYkCE6sBjAJarAGNAmCtAY4CBq4BjwIGrwGQAgawAZECBrEBkgIGsgGUAgazAZYCE7QBlwJhtQGZAga2AZsCE7cBnAJiuAGdAga5AZ4CBroBnwITuwGiAmO8AaMCab0BpAIIvgGlAgi_AaYCCMABpwIIwQGoAgjCAaoCCMMBrAITxAGtAmrFAbECCMYBswITxwG0AmvIAbcCCMkBuAIIygG5AhPLAbwCbMwBvQJyzQG_AnPOAcACc88BwwJz0AHEAnPRAcUCc9IBxwJz0wHJAhPUAcoCdNUBzAJz1gHOAhPXAc8CddgB0AJz2QHRAnPaAdICE9sB1QJ23AHWAno"
 };
 async function decodeBase64AsWasm(wasmBase64) {
 	const { Buffer } = await import("node:buffer");
@@ -10782,7 +10784,7 @@ globalThis["__dirname"] = path.dirname(fileURLToPath(import.meta.url));
 */
 var PrismaClient = getPrismaClientClass();
 // electron/database/examination.handlers.ts
-function convertDate$1(value) {
+function convertDate$3(value) {
 	if (value === void 0) return void 0;
 	if (value === null || value === "") return null;
 	return value instanceof Date ? value : new Date(value);
@@ -10801,8 +10803,8 @@ function registerExaminationHandlers(ipcMain, prisma) {
 		const { examinationDate, followUpDate, ...fields } = data;
 		return prisma.eyeExamination.create({ data: {
 			...fields,
-			examinationDate: convertDate$1(examinationDate) ?? /* @__PURE__ */ new Date(),
-			followUpDate: convertDate$1(followUpDate) ?? null
+			examinationDate: convertDate$3(examinationDate) ?? /* @__PURE__ */ new Date(),
+			followUpDate: convertDate$3(followUpDate) ?? null
 		} });
 	});
 	ipcMain.handle("examinations:update", async (_event, data) => {
@@ -10811,14 +10813,14 @@ function registerExaminationHandlers(ipcMain, prisma) {
 			where: { id },
 			data: {
 				...fields,
-				...examinationDate !== void 0 && { examinationDate: convertDate$1(examinationDate) ?? /* @__PURE__ */ new Date() },
-				...followUpDate !== void 0 && { followUpDate: convertDate$1(followUpDate) }
+				...examinationDate !== void 0 && { examinationDate: convertDate$3(examinationDate) ?? /* @__PURE__ */ new Date() },
+				...followUpDate !== void 0 && { followUpDate: convertDate$3(followUpDate) }
 			}
 		});
 	});
 }
 // electron/database/prescription.handlers.ts
-function convertDate(value) {
+function convertDate$2(value) {
 	if (value === void 0) return void 0;
 	if (value === null || value === "") return null;
 	return value instanceof Date ? value : new Date(value);
@@ -10844,8 +10846,8 @@ function registerPrescriptionHandlers(ipcMain, prisma) {
 		const { prescriptionDate, expiryDate, ...fields } = data;
 		return prisma.prescription.create({ data: {
 			...fields,
-			prescriptionDate: convertDate(prescriptionDate) ?? /* @__PURE__ */ new Date(),
-			expiryDate: convertDate(expiryDate) ?? null
+			prescriptionDate: convertDate$2(prescriptionDate) ?? /* @__PURE__ */ new Date(),
+			expiryDate: convertDate$2(expiryDate) ?? null
 		} });
 	});
 	ipcMain.handle("prescriptions:update", async (_event, data) => {
@@ -10854,13 +10856,950 @@ function registerPrescriptionHandlers(ipcMain, prisma) {
 			where: { id },
 			data: {
 				...fields,
-				...prescriptionDate !== void 0 && { prescriptionDate: convertDate(prescriptionDate) ?? /* @__PURE__ */ new Date() },
-				...expiryDate !== void 0 && { expiryDate: convertDate(expiryDate) }
+				...prescriptionDate !== void 0 && { prescriptionDate: convertDate$2(prescriptionDate) ?? /* @__PURE__ */ new Date() },
+				...expiryDate !== void 0 && { expiryDate: convertDate$2(expiryDate) }
 			}
 		});
 	});
 	ipcMain.handle("prescriptions:delete", async (_event, id) => {
 		return prisma.prescription.delete({ where: { id } });
+	});
+}
+// electron/database/order.handlers.ts
+var VALID_STATUSES = [
+	"Pending",
+	"In Progress",
+	"Ready",
+	"Delivered",
+	"Cancelled"
+];
+var VALID_PAYMENT_METHODS = [
+	"Cash",
+	"UPI",
+	"Card",
+	"Bank Transfer",
+	"Other",
+	"Not specified"
+];
+function roundMoney$1(value) {
+	return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+function convertDate$1(value) {
+	if (value === void 0) return void 0;
+	if (value === null || value === "") return null;
+	const date = value instanceof Date ? value : new Date(value);
+	if (Number.isNaN(date.getTime())) throw new Error("Invalid date provided.");
+	return date;
+}
+function validateStatus(status) {
+	if (!VALID_STATUSES.includes(status)) throw new Error("Invalid order status.");
+}
+function validatePaymentMethod(method) {
+	if (!VALID_PAYMENT_METHODS.includes(method)) throw new Error("Select a valid payment method.");
+}
+function validateMoney$1(value, field) {
+	if (!Number.isFinite(value) || value < 0) throw new Error(`${field} must be a valid non-negative amount.`);
+}
+function prepareItems(items) {
+	if (!Array.isArray(items) || items.length === 0) throw new Error("An order must contain at least one item.");
+	return items.map((item) => {
+		if (!item.id) throw new Error("Every order item must have an ID.");
+		if (!Number.isInteger(item.quantity) || item.quantity < 1) throw new Error("Item quantity must be at least 1.");
+		validateMoney$1(item.frameUnitPrice, "Frame unit price");
+		validateMoney$1(item.lensUnitPrice, "Lens unit price");
+		const discount = roundMoney$1(item.discount ?? 0);
+		validateMoney$1(discount, "Item discount");
+		const frameTotal = roundMoney$1(item.quantity * item.frameUnitPrice);
+		const lensTotal = roundMoney$1(item.quantity * item.lensUnitPrice);
+		const grossTotal = roundMoney$1(frameTotal + lensTotal);
+		if (discount > grossTotal) throw new Error("Item discount cannot exceed its gross price.");
+		return {
+			...item,
+			prescriptionId: item.prescriptionId || null,
+			frameUnitPrice: roundMoney$1(item.frameUnitPrice),
+			lensUnitPrice: roundMoney$1(item.lensUnitPrice),
+			frameTotal,
+			lensTotal,
+			discount,
+			totalPrice: roundMoney$1(grossTotal - discount)
+		};
+	});
+}
+function calculateTotals(items, discount, taxAmount) {
+	validateMoney$1(discount, "Order discount");
+	validateMoney$1(taxAmount, "Tax amount");
+	const subtotal = roundMoney$1(items.reduce((sum, item) => sum + item.totalPrice, 0));
+	discount = roundMoney$1(discount);
+	taxAmount = roundMoney$1(taxAmount);
+	if (discount > subtotal) throw new Error("Order discount cannot exceed subtotal.");
+	return {
+		subtotal,
+		discount,
+		taxAmount,
+		totalAmount: roundMoney$1(subtotal - discount + taxAmount)
+	};
+}
+function generateOrderNumber() {
+	return `SO-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10).replace(/-/g, "")}-${randomUUID().slice(0, 8).toUpperCase()}`;
+}
+function includeOrderDetails() {
+	return {
+		items: { include: { prescription: true } },
+		payments: { orderBy: { paymentDate: "asc" } }
+	};
+}
+function registerOrderHandlers(ipcMain, prisma) {
+	ipcMain.handle("orders:getByCustomer", async (_event, customerId) => {
+		return prisma.spectacleOrder.findMany({
+			where: { customerId },
+			include: includeOrderDetails(),
+			orderBy: [{ orderDate: "desc" }, { createdAt: "desc" }]
+		});
+	});
+	ipcMain.handle("orders:getById", async (_event, id) => {
+		return prisma.spectacleOrder.findUnique({
+			where: { id },
+			include: {
+				customer: true,
+				...includeOrderDetails()
+			}
+		});
+	});
+	ipcMain.handle("orders:create", async (_event, data) => {
+		if (!data.id || !data.customerId) throw new Error("Order and customer IDs are required.");
+		const items = prepareItems(data.items);
+		const totals = calculateTotals(items, data.discount ?? 0, data.taxAmount ?? 0);
+		const advanceAmount = roundMoney$1(data.advanceAmount ?? 0);
+		validateMoney$1(advanceAmount, "Advance amount");
+		if (advanceAmount > totals.totalAmount) throw new Error("Advance amount cannot exceed order total.");
+		if (advanceAmount > 0) validatePaymentMethod(data.advancePaymentMethod ?? "Not specified");
+		const status = data.status ?? "Pending";
+		validateStatus(status);
+		const orderDate = convertDate$1(data.orderDate) ?? /* @__PURE__ */ new Date();
+		const expectedDeliveryDate = convertDate$1(data.expectedDeliveryDate);
+		const advancePaymentDate = convertDate$1(data.advancePaymentDate) ?? /* @__PURE__ */ new Date();
+		return prisma.$transaction(async (tx) => {
+			if (!await tx.customer.findUnique({
+				where: { id: data.customerId },
+				select: { id: true }
+			})) throw new Error("Customer not found.");
+			const prescriptionIds = [...new Set(items.map((item) => item.prescriptionId).filter((id) => Boolean(id)))];
+			if (prescriptionIds.length > 0) {
+				if ((await tx.prescription.findMany({
+					where: {
+						id: { in: prescriptionIds },
+						customerId: data.customerId
+					},
+					select: { id: true }
+				})).length !== prescriptionIds.length) throw new Error("One or more prescriptions do not belong to this customer.");
+			}
+			const order = await tx.spectacleOrder.create({ data: {
+				id: data.id,
+				orderNumber: generateOrderNumber(),
+				customerId: data.customerId,
+				orderDate,
+				expectedDeliveryDate,
+				status,
+				...totals,
+				advanceAmount,
+				notes: data.notes || null,
+				items: { create: items }
+			} });
+			if (advanceAmount > 0) await tx.payment.create({ data: {
+				id: randomUUID(),
+				orderId: order.id,
+				amount: advanceAmount,
+				paymentMethod: data.advancePaymentMethod ?? "Not specified",
+				paymentDate: advancePaymentDate,
+				transactionReference: data.advanceTransactionReference || null,
+				notes: "Advance payment recorded during order creation."
+			} });
+			return tx.spectacleOrder.findUniqueOrThrow({
+				where: { id: order.id },
+				include: includeOrderDetails()
+			});
+		});
+	});
+	ipcMain.handle("orders:update", async (_event, data) => {
+		return prisma.$transaction(async (tx) => {
+			const existingOrder = await tx.spectacleOrder.findUnique({
+				where: { id: data.id },
+				include: {
+					billLink: true,
+					payments: true
+				}
+			});
+			if (!existingOrder) throw new Error("Order not found.");
+			if (data.status !== void 0) validateStatus(data.status);
+			if ((data.items !== void 0 || data.discount !== void 0 || data.taxAmount !== void 0) && (existingOrder.billLink !== null || existingOrder.payments.length > 0)) throw new Error("This order has payment or billing history. Its items, prices and discounts cannot be changed.");
+			const items = data.items !== void 0 ? prepareItems(data.items) : void 0;
+			const discount = data.discount ?? existingOrder.discount;
+			const taxAmount = data.taxAmount ?? existingOrder.taxAmount;
+			const totals = items !== void 0 ? calculateTotals(items, discount, taxAmount) : (() => {
+				validateMoney$1(discount, "Order discount");
+				validateMoney$1(taxAmount, "Tax amount");
+				const subtotal = existingOrder.subtotal;
+				if (discount > subtotal) throw new Error("Order discount cannot exceed subtotal.");
+				return {
+					subtotal,
+					discount,
+					taxAmount,
+					totalAmount: roundMoney$1(subtotal - discount + taxAmount)
+				};
+			})();
+			if (items !== void 0) {
+				const prescriptionIds = [...new Set(items.map((item) => item.prescriptionId).filter((id) => Boolean(id)))];
+				if (prescriptionIds.length > 0) {
+					if ((await tx.prescription.findMany({
+						where: {
+							id: { in: prescriptionIds },
+							customerId: existingOrder.customerId
+						},
+						select: { id: true }
+					})).length !== prescriptionIds.length) throw new Error("One or more prescriptions do not belong to this customer.");
+				}
+			}
+			return tx.spectacleOrder.update({
+				where: { id: data.id },
+				data: {
+					...data.orderDate !== void 0 && { orderDate: convertDate$1(data.orderDate) ?? /* @__PURE__ */ new Date() },
+					...data.expectedDeliveryDate !== void 0 && { expectedDeliveryDate: convertDate$1(data.expectedDeliveryDate) },
+					...data.status !== void 0 && { status: data.status },
+					...totals,
+					...data.notes !== void 0 && { notes: data.notes || null },
+					...items !== void 0 && { items: {
+						deleteMany: {},
+						create: items
+					} }
+				},
+				include: includeOrderDetails()
+			});
+		});
+	});
+	ipcMain.handle("orders:addPayment", async (_event, data) => {
+		validateMoney$1(data.amount, "Payment amount");
+		const amount = roundMoney$1(data.amount);
+		if (amount <= 0) throw new Error("Payment amount must be greater than zero.");
+		validatePaymentMethod(data.paymentMethod);
+		return prisma.$transaction(async (tx) => {
+			const order = await tx.spectacleOrder.findUnique({
+				where: { id: data.orderId },
+				include: {
+					payments: true,
+					billLink: true
+				}
+			});
+			if (!order) throw new Error("Order not found.");
+			if (order.status === "Cancelled") throw new Error("Payments cannot be added to a cancelled order.");
+			const paidAmount = roundMoney$1(order.payments.reduce((sum, payment) => sum + payment.amount, 0));
+			const balance = roundMoney$1(order.totalAmount - paidAmount);
+			if (amount > balance) throw new Error(`Payment exceeds the outstanding order balance of ₹${balance.toFixed(2)}.`);
+			if (balance <= 0) throw new Error("This order is already fully paid.");
+			await tx.payment.create({ data: {
+				id: data.id || randomUUID(),
+				orderId: order.id,
+				billId: order.billLink?.billId ?? null,
+				amount,
+				paymentMethod: data.paymentMethod,
+				paymentDate: convertDate$1(data.paymentDate) ?? /* @__PURE__ */ new Date(),
+				transactionReference: data.transactionReference || null,
+				notes: data.notes || null
+			} });
+			return tx.spectacleOrder.findUniqueOrThrow({
+				where: { id: order.id },
+				include: includeOrderDetails()
+			});
+		});
+	});
+	ipcMain.handle("orders:updateStatus", async (_event, data) => {
+		validateStatus(data.status);
+		return prisma.spectacleOrder.update({
+			where: { id: data.id },
+			data: { status: data.status }
+		});
+	});
+	ipcMain.handle("orders:delete", async (_event, id) => {
+		if (!id) throw new Error("Order ID is required.");
+		return prisma.$transaction(async (tx) => {
+			const order = await tx.spectacleOrder.findUnique({
+				where: { id },
+				include: {
+					billLink: true,
+					payments: true
+				}
+			});
+			if (!order) throw new Error("Order not found.");
+			if (order.billLink || order.payments.length > 0) throw new Error("This order has billing or payment history. Cancel the order instead of deleting it.");
+			return tx.spectacleOrder.delete({ where: { id } });
+		});
+	});
+}
+// electron/database/frame.handlers.ts
+function requiredText(value, field) {
+	if (typeof value !== "string" || !value.trim()) throw new Error(`${field} is required.`);
+	return value.trim();
+}
+function validatePrice(value, field) {
+	if (!Number.isFinite(value) || value < 0) throw new Error(`${field} must be a valid non-negative number.`);
+}
+function validateInteger(value, field) {
+	if (!Number.isInteger(value) || value < 0) throw new Error(`${field} must be a non-negative whole number.`);
+}
+function withAvailableStock(variant) {
+	return {
+		...variant,
+		availableQuantity: variant.physicalQuantity - variant.reservedQuantity
+	};
+}
+function registerFrameHandlers(ipcMain, prisma) {
+	ipcMain.handle("frames:getAll", async () => {
+		return (await prisma.frame.findMany({
+			orderBy: [{ brand: "asc" }, { model: "asc" }],
+			include: { variants: { orderBy: [{ color: "asc" }, { size: "asc" }] } }
+		})).map((frame) => ({
+			...frame,
+			variants: frame.variants.map(withAvailableStock)
+		}));
+	});
+	ipcMain.handle("frames:getById", async (_event, id) => {
+		const frame = await prisma.frame.findUnique({
+			where: { id },
+			include: { variants: { orderBy: [{ color: "asc" }, { size: "asc" }] } }
+		});
+		if (!frame) return null;
+		return {
+			...frame,
+			variants: frame.variants.map(withAvailableStock)
+		};
+	});
+	ipcMain.handle("frames:create", async (_event, data) => {
+		const brand = requiredText(data.brand, "Brand");
+		const model = requiredText(data.model, "Model");
+		return prisma.frame.create({ data: {
+			id: data.id || randomUUID(),
+			brand,
+			model
+		} });
+	});
+	ipcMain.handle("frames:update", async (_event, data) => {
+		const updateData = {};
+		if (data.brand !== void 0) updateData.brand = requiredText(data.brand, "Brand");
+		if (data.model !== void 0) updateData.model = requiredText(data.model, "Model");
+		if (data.isActive !== void 0) updateData.isActive = data.isActive;
+		return prisma.frame.update({
+			where: { id: data.id },
+			data: updateData
+		});
+	});
+	ipcMain.handle("frames:createVariant", async (_event, data) => {
+		const color = requiredText(data.color, "Colour");
+		const size = requiredText(data.size, "Size");
+		validatePrice(data.purchasePrice, "Purchase price");
+		validatePrice(data.sellingPrice, "Selling price");
+		const reorderLevel = data.reorderLevel ?? 2;
+		validateInteger(reorderLevel, "Reorder level");
+		return prisma.frameVariant.create({ data: {
+			id: data.id || randomUUID(),
+			frameId: data.frameId,
+			color,
+			size,
+			purchasePrice: data.purchasePrice,
+			sellingPrice: data.sellingPrice,
+			reorderLevel
+		} }).then(withAvailableStock);
+	});
+	ipcMain.handle("frames:updateVariant", async (_event, data) => {
+		const updateData = {};
+		if (data.color !== void 0) updateData.color = requiredText(data.color, "Colour");
+		if (data.size !== void 0) updateData.size = requiredText(data.size, "Size");
+		if (data.purchasePrice !== void 0) {
+			validatePrice(data.purchasePrice, "Purchase price");
+			updateData.purchasePrice = data.purchasePrice;
+		}
+		if (data.sellingPrice !== void 0) {
+			validatePrice(data.sellingPrice, "Selling price");
+			updateData.sellingPrice = data.sellingPrice;
+		}
+		if (data.reorderLevel !== void 0) {
+			validateInteger(data.reorderLevel, "Reorder level");
+			updateData.reorderLevel = data.reorderLevel;
+		}
+		if (data.isActive !== void 0) updateData.isActive = data.isActive;
+		return withAvailableStock(await prisma.frameVariant.update({
+			where: { id: data.id },
+			data: updateData
+		}));
+	});
+	ipcMain.handle("frames:addOpeningStock", async (_event, data) => {
+		validateInteger(data.quantity, "Opening stock quantity");
+		if (data.quantity <= 0) throw new Error("Opening stock quantity must be greater than zero.");
+		const note = data.note?.trim() || "Opening stock";
+		return withAvailableStock(await prisma.$transaction(async (tx) => {
+			if (!await tx.frameVariant.findUnique({ where: { id: data.frameVariantId } })) throw new Error("Frame variant not found.");
+			const updated = await tx.frameVariant.update({
+				where: { id: data.frameVariantId },
+				data: { physicalQuantity: { increment: data.quantity } }
+			});
+			await tx.frameStockMovement.create({ data: {
+				id: randomUUID(),
+				frameVariantId: data.frameVariantId,
+				movementType: "OPENING_STOCK",
+				quantity: data.quantity,
+				note
+			} });
+			return updated;
+		}));
+	});
+	ipcMain.handle("frames:adjustStock", async (_event, data) => {
+		if (!Number.isInteger(data.quantity) || data.quantity === 0) throw new Error("Adjustment must be a non-zero whole number.");
+		return withAvailableStock(await prisma.$transaction(async (tx) => {
+			const existing = await tx.frameVariant.findUnique({ where: { id: data.frameVariantId } });
+			if (!existing) throw new Error("Frame variant not found.");
+			const newPhysicalQuantity = existing.physicalQuantity + data.quantity;
+			if (newPhysicalQuantity < existing.reservedQuantity) throw new Error("Cannot reduce stock below the quantity reserved for orders.");
+			if (newPhysicalQuantity < 0) throw new Error("Physical stock cannot become negative.");
+			const updated = await tx.frameVariant.update({
+				where: { id: data.frameVariantId },
+				data: { physicalQuantity: newPhysicalQuantity }
+			});
+			await tx.frameStockMovement.create({ data: {
+				id: randomUUID(),
+				frameVariantId: data.frameVariantId,
+				movementType: "ADJUSTMENT",
+				quantity: data.quantity,
+				note: data.note?.trim() || "Manual stock adjustment"
+			} });
+			return updated;
+		}));
+	});
+	ipcMain.handle("frames:getStockHistory", async (_event, frameVariantId) => {
+		return prisma.frameStockMovement.findMany({
+			where: { frameVariantId },
+			orderBy: { createdAt: "desc" }
+		});
+	});
+}
+// electron/database/billing.utils.ts
+function roundMoney(value) {
+	return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+function validateMoney(value, field) {
+	if (!Number.isFinite(value) || value < 0) throw new Error(`${field} must be a valid non-negative amount.`);
+}
+function calculateBillTotals(orderTotals, additionalDiscount) {
+	validateMoney(additionalDiscount, "Additional discount");
+	const subtotal = roundMoney(orderTotals.reduce((sum, amount) => sum + amount, 0));
+	if (additionalDiscount > subtotal) throw new Error("Additional discount cannot exceed the bill subtotal.");
+	const gstRate = 0;
+	const gstAmount = 0;
+	const totalAmount = roundMoney(subtotal - additionalDiscount + gstAmount);
+	return {
+		subtotal,
+		orderDiscount: 0,
+		additionalDiscount: roundMoney(additionalDiscount),
+		gstRate,
+		gstAmount,
+		totalAmount
+	};
+}
+function getPaymentSummary(totalAmount, paidAmount) {
+	const paid = roundMoney(paidAmount);
+	const balance = roundMoney(Math.max(0, totalAmount - paid));
+	let paymentStatus = "Unpaid";
+	if (paid >= totalAmount && totalAmount > 0) paymentStatus = "Paid";
+	else if (paid > 0) paymentStatus = "Partially Paid";
+	return {
+		paidAmount: paid,
+		balanceAmount: balance,
+		paymentStatus
+	};
+}
+// electron/database/billing.handlers.ts
+function convertDate(value) {
+	if (value === void 0) return void 0;
+	if (value === null || value === "") return void 0;
+	const date = value instanceof Date ? value : new Date(value);
+	if (Number.isNaN(date.getTime())) throw new Error("Invalid payment date.");
+	return date;
+}
+function generateBillNumber() {
+	return `BILL-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10).replace(/-/g, "")}-${randomUUID().slice(0, 8).toUpperCase()}`;
+}
+function includeBillDetails() {
+	return {
+		customer: true,
+		orders: { include: { order: { include: {
+			items: true,
+			payments: { orderBy: { paymentDate: "asc" } }
+		} } } },
+		payments: { orderBy: { paymentDate: "asc" } }
+	};
+}
+function calculatePaidAmount(payments) {
+	return roundMoney(payments.reduce((sum, payment) => sum + payment.amount, 0));
+}
+function registerBillingHandlers(ipcMain, prisma) {
+	ipcMain.handle("billing:getByCustomer", async (_event, customerId) => {
+		return (await prisma.bill.findMany({
+			where: { customerId },
+			include: includeBillDetails(),
+			orderBy: [{ billDate: "desc" }, { createdAt: "desc" }]
+		})).map((bill) => {
+			const paidAmount = calculatePaidAmount(bill.payments);
+			return {
+				...bill,
+				...getPaymentSummary(bill.totalAmount, paidAmount)
+			};
+		});
+	});
+	ipcMain.handle("billing:getById", async (_event, id) => {
+		const bill = await prisma.bill.findUnique({
+			where: { id },
+			include: includeBillDetails()
+		});
+		if (!bill) return null;
+		const paidAmount = calculatePaidAmount(bill.payments);
+		return {
+			...bill,
+			...getPaymentSummary(bill.totalAmount, paidAmount)
+		};
+	});
+	ipcMain.handle("billing:create", async (_event, data) => {
+		if (!data.id || !data.customerId) throw new Error("Bill and customer IDs are required.");
+		if (!Array.isArray(data.orderIds) || data.orderIds.length === 0) throw new Error("Select at least one order for the bill.");
+		const orderIds = [...new Set(data.orderIds)];
+		if (orderIds.length !== data.orderIds.length) throw new Error("Duplicate orders are not allowed.");
+		const additionalDiscount = roundMoney(data.additionalDiscount ?? 0);
+		validateMoney(additionalDiscount, "Additional discount");
+		return prisma.$transaction(async (tx) => {
+			if (!await tx.customer.findUnique({
+				where: { id: data.customerId },
+				select: { id: true }
+			})) throw new Error("Customer not found.");
+			const orders = await tx.spectacleOrder.findMany({
+				where: {
+					id: { in: orderIds },
+					customerId: data.customerId
+				},
+				include: {
+					billLink: true,
+					payments: true
+				}
+			});
+			if (orders.length !== orderIds.length) throw new Error("One or more selected orders do not belong to this customer or do not exist.");
+			if (orders.some((order) => order.billLink !== null)) throw new Error("One or more selected orders have already been billed.");
+			if (orders.some((order) => order.status === "Cancelled")) throw new Error("Cancelled orders cannot be added to a bill.");
+			const totals = calculateBillTotals(orders.map((order) => order.totalAmount), additionalDiscount);
+			const bill = await tx.bill.create({ data: {
+				id: data.id,
+				billNumber: generateBillNumber(),
+				customerId: data.customerId,
+				billDate: /* @__PURE__ */ new Date(),
+				...totals,
+				status: "Issued",
+				notes: data.notes || null,
+				orders: { create: orders.map((order) => ({
+					id: randomUUID(),
+					orderId: order.id,
+					orderNumberSnapshot: order.orderNumber,
+					orderSubtotal: order.subtotal,
+					orderDiscount: order.discount,
+					orderTaxAmount: order.taxAmount,
+					orderTotalAmount: order.totalAmount
+				})) }
+			} });
+			await tx.payment.updateMany({
+				where: {
+					orderId: { in: orderIds },
+					billId: null
+				},
+				data: { billId: bill.id }
+			});
+			for (const order of orders) if (order.advanceAmount > 0 && order.payments.length === 0) await tx.payment.create({ data: {
+				id: randomUUID(),
+				billId: bill.id,
+				orderId: order.id,
+				amount: roundMoney(order.advanceAmount),
+				paymentMethod: "Not specified",
+				paymentDate: order.createdAt,
+				notes: `Legacy advance carried forward from order ${order.orderNumber}.`
+			} });
+			const createdBill = await tx.bill.findUniqueOrThrow({
+				where: { id: bill.id },
+				include: includeBillDetails()
+			});
+			const paidAmount = calculatePaidAmount(createdBill.payments);
+			return {
+				...createdBill,
+				...getPaymentSummary(createdBill.totalAmount, paidAmount)
+			};
+		});
+	});
+	ipcMain.handle("billing:addPayment", async (_event, data) => {
+		validateMoney(data.amount, "Payment amount");
+		const amount = roundMoney(data.amount);
+		if (amount <= 0) throw new Error("Payment amount must be greater than zero.");
+		if (!data.paymentMethod?.trim()) throw new Error("Select a payment method.");
+		return prisma.$transaction(async (tx) => {
+			const bill = await tx.bill.findUnique({
+				where: { id: data.billId },
+				include: {
+					payments: true,
+					orders: { include: { order: { include: { payments: true } } } }
+				}
+			});
+			if (!bill) throw new Error("Bill not found.");
+			if (bill.status === "Cancelled") throw new Error("Payments cannot be added to a cancelled bill.");
+			const paidAmount = calculatePaidAmount(bill.payments);
+			const billBalance = roundMoney(bill.totalAmount - paidAmount);
+			if (billBalance <= 0) throw new Error("This bill is already fully paid.");
+			if (amount > billBalance) throw new Error(`Payment exceeds the outstanding bill balance of ₹${billBalance.toFixed(2)}.`);
+			let linkedOrderId = null;
+			if (data.orderId) {
+				const billOrder = bill.orders.find((entry) => entry.orderId === data.orderId);
+				if (!billOrder) throw new Error("The selected order is not part of this bill.");
+				const orderPaidAmount = calculatePaidAmount(billOrder.order.payments);
+				const orderBalance = roundMoney(billOrder.order.totalAmount - orderPaidAmount);
+				if (orderBalance <= 0) throw new Error("This order is already fully paid.");
+				if (amount > orderBalance) throw new Error(`Payment exceeds this order's outstanding balance of ₹${orderBalance.toFixed(2)}.`);
+				linkedOrderId = data.orderId;
+			}
+			await tx.payment.create({ data: {
+				id: data.id || randomUUID(),
+				billId: bill.id,
+				orderId: linkedOrderId,
+				amount,
+				paymentMethod: data.paymentMethod.trim(),
+				paymentDate: convertDate(data.paymentDate) ?? /* @__PURE__ */ new Date(),
+				transactionReference: data.transactionReference || null,
+				notes: data.notes || null
+			} });
+			const updatedBill = await tx.bill.findUniqueOrThrow({
+				where: { id: bill.id },
+				include: includeBillDetails()
+			});
+			const updatedPaidAmount = calculatePaidAmount(updatedBill.payments);
+			return {
+				...updatedBill,
+				...getPaymentSummary(updatedBill.totalAmount, updatedPaidAmount)
+			};
+		});
+	});
+}
+// electron/database/shop-profile.handlers.ts
+var PROFILE_ID = "shop-profile";
+var logoDirectory = () => join$1(app.getPath("userData"), "shop-profile");
+async function getProfileWithLogo(prisma) {
+	const profile = await prisma.shopProfile.findUnique({ where: { id: PROFILE_ID } });
+	if (!profile) return null;
+	let logoDataUrl = null;
+	if (profile.logoPath) try {
+		const image = await readFile(profile.logoPath);
+		const mimeType = {
+			".png": "image/png",
+			".jpg": "image/jpeg",
+			".jpeg": "image/jpeg",
+			".webp": "image/webp"
+		}[extname(profile.logoPath).toLowerCase()];
+		if (mimeType) logoDataUrl = `data:${mimeType};base64,${image.toString("base64")}`;
+	} catch (error) {
+		console.error("Unable to read shop logo:", error);
+	}
+	return {
+		...profile,
+		logoDataUrl
+	};
+}
+function registerShopProfileHandlers(ipc, prisma) {
+	ipc.handle("shopProfile:get", async () => {
+		return getProfileWithLogo(prisma);
+	});
+	ipc.handle("shopProfile:save", async (_event, data) => {
+		if (!data || !data.shopName?.trim()) throw new Error("Shop name is required.");
+		await prisma.shopProfile.upsert({
+			where: { id: PROFILE_ID },
+			create: {
+				id: PROFILE_ID,
+				shopName: data.shopName.trim(),
+				address: data.address?.trim() || null,
+				mobile1: data.mobile1?.trim() || null,
+				mobile2: data.mobile2?.trim() || null,
+				whatsapp1: data.whatsapp1?.trim() || null,
+				whatsapp2: data.whatsapp2?.trim() || null,
+				email: data.email?.trim() || null,
+				gstin: data.gstin?.trim() || null
+			},
+			update: {
+				shopName: data.shopName.trim(),
+				address: data.address?.trim() || null,
+				mobile1: data.mobile1?.trim() || null,
+				mobile2: data.mobile2?.trim() || null,
+				whatsapp1: data.whatsapp1?.trim() || null,
+				whatsapp2: data.whatsapp2?.trim() || null,
+				email: data.email?.trim() || null,
+				gstin: data.gstin?.trim() || null
+			}
+		});
+		return getProfileWithLogo(prisma);
+	});
+	ipc.handle("shopProfile:uploadLogo", async (event) => {
+		const parentWindow = BrowserWindow.fromWebContents(event.sender);
+		const options = {
+			title: "Select Shop Logo",
+			properties: ["openFile"],
+			filters: [{
+				name: "Image Files",
+				extensions: [
+					"png",
+					"jpg",
+					"jpeg",
+					"webp"
+				]
+			}]
+		};
+		const result = parentWindow ? await dialog.showOpenDialog(parentWindow, options) : await dialog.showOpenDialog(options);
+		if (result.canceled || !result.filePaths.length) return { canceled: true };
+		const sourcePath = result.filePaths[0];
+		const extension = extname(sourcePath).toLowerCase();
+		if (![
+			".png",
+			".jpg",
+			".jpeg",
+			".webp"
+		].includes(extension)) throw new Error("Please select a PNG, JPG, JPEG or WEBP image.");
+		await mkdir(logoDirectory(), { recursive: true });
+		const destinationPath = join$1(logoDirectory(), `shop-logo${extension}`);
+		await copyFile(sourcePath, destinationPath);
+		const existing = await prisma.shopProfile.findUnique({ where: { id: PROFILE_ID } });
+		if (existing?.logoPath && existing.logoPath !== destinationPath) {
+			const { unlink } = await import("node:fs/promises");
+			try {
+				await unlink(existing.logoPath);
+			} catch {}
+		}
+		await prisma.shopProfile.upsert({
+			where: { id: PROFILE_ID },
+			create: {
+				id: PROFILE_ID,
+				shopName: "Ganesh Optician",
+				logoPath: destinationPath
+			},
+			update: { logoPath: destinationPath }
+		});
+		return {
+			canceled: false,
+			profile: await getProfileWithLogo(prisma)
+		};
+	});
+}
+// electron/database/history.handlers.ts
+function registerHistoryHandlers(ipcMain, prisma) {
+	ipcMain.handle("history:getByCustomer", async (_event, customerId) => {
+		if (!customerId) throw new Error("Customer ID is required.");
+		const customer = await prisma.customer.findUnique({
+			where: { id: customerId },
+			select: {
+				id: true,
+				createdAt: true
+			}
+		});
+		if (!customer) throw new Error("Customer not found.");
+		const [examinations, prescriptions, orders, bills, payments] = await Promise.all([
+			prisma.eyeExamination.findMany({
+				where: { customerId },
+				orderBy: { examinationDate: "desc" }
+			}),
+			prisma.prescription.findMany({
+				where: { customerId },
+				orderBy: { prescriptionDate: "desc" }
+			}),
+			prisma.spectacleOrder.findMany({
+				where: { customerId },
+				orderBy: { orderDate: "desc" }
+			}),
+			prisma.bill.findMany({
+				where: { customerId },
+				orderBy: { billDate: "desc" }
+			}),
+			prisma.payment.findMany({
+				where: { OR: [{ bill: { is: { customerId } } }, { order: { is: { customerId } } }] },
+				include: {
+					bill: { select: { billNumber: true } },
+					order: { select: { orderNumber: true } }
+				},
+				orderBy: { paymentDate: "desc" }
+			})
+		]);
+		return [
+			{
+				id: `customer-${customer.id}`,
+				type: "CUSTOMER",
+				title: "Customer Registered",
+				description: "Customer profile was created.",
+				date: customer.createdAt
+			},
+			...examinations.map((exam) => ({
+				id: `examination-${exam.id}`,
+				type: "EXAMINATION",
+				title: "Eye Examination",
+				description: exam.chiefComplaints || (exam.examinedBy ? `Examined by ${exam.examinedBy}` : "Eye examination recorded."),
+				date: exam.examinationDate,
+				referenceId: exam.id
+			})),
+			...prescriptions.map((prescription) => ({
+				id: `prescription-${prescription.id}`,
+				type: "PRESCRIPTION",
+				title: "Prescription Added",
+				description: prescription.source === "EXTERNAL" ? `External prescription${prescription.doctorName ? ` by ${prescription.doctorName}` : ""}` : "In-house prescription recorded.",
+				date: prescription.prescriptionDate,
+				referenceId: prescription.id
+			})),
+			...orders.map((order) => ({
+				id: `order-${order.id}`,
+				type: "ORDER",
+				title: `Spectacle Order ${order.orderNumber}`,
+				description: `Order status: ${order.status}`,
+				date: order.orderDate,
+				amount: order.totalAmount,
+				status: order.status,
+				referenceId: order.id
+			})),
+			...bills.map((bill) => ({
+				id: `bill-${bill.id}`,
+				type: "BILL",
+				title: `Bill ${bill.billNumber}`,
+				description: `Bill status: ${bill.status}`,
+				date: bill.billDate,
+				amount: bill.totalAmount,
+				status: bill.status,
+				referenceId: bill.id
+			})),
+			...payments.map((payment) => ({
+				id: `payment-${payment.id}`,
+				type: "PAYMENT",
+				title: "Payment Received",
+				description: [
+					payment.paymentMethod,
+					payment.bill?.billNumber ? `Bill ${payment.bill.billNumber}` : null,
+					payment.order?.orderNumber ? `Order ${payment.order.orderNumber}` : null
+				].filter(Boolean).join(" • "),
+				date: payment.paymentDate,
+				amount: payment.amount,
+				referenceId: payment.id
+			}))
+		].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+	});
+}
+// electron/database/dashboard.handlers.ts
+function getStartOfDay(date) {
+	const result = new Date(date);
+	result.setHours(0, 0, 0, 0);
+	return result;
+}
+function getDateKey(date) {
+	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+function registerDashboardHandlers(ipcMain, prisma) {
+	ipcMain.handle("dashboard:getData", async () => {
+		const todayStart = getStartOfDay(/* @__PURE__ */ new Date());
+		const tomorrowStart = new Date(todayStart);
+		tomorrowStart.setDate(tomorrowStart.getDate() + 1);
+		const sevenDaysStart = new Date(todayStart);
+		sevenDaysStart.setDate(sevenDaysStart.getDate() - 6);
+		const [totalCustomers, todayExaminations, pendingOrders, payments, recentOrders, frameVariants, totalOrders, bills] = await Promise.all([
+			prisma.customer.count(),
+			prisma.eyeExamination.count({ where: { examinationDate: {
+				gte: todayStart,
+				lt: tomorrowStart
+			} } }),
+			prisma.spectacleOrder.count({ where: { status: { notIn: ["Delivered", "Cancelled"] } } }),
+			prisma.payment.findMany({
+				where: { paymentDate: {
+					gte: sevenDaysStart,
+					lt: tomorrowStart
+				} },
+				select: {
+					amount: true,
+					paymentDate: true
+				}
+			}),
+			prisma.spectacleOrder.findMany({
+				take: 5,
+				orderBy: { orderDate: "desc" },
+				include: { customer: { select: {
+					name: true,
+					phone: true
+				} } }
+			}),
+			prisma.frameVariant.findMany({
+				where: {
+					isActive: true,
+					frame: { isActive: true }
+				},
+				include: { frame: { select: {
+					brand: true,
+					model: true
+				} } }
+			}),
+			prisma.spectacleOrder.count(),
+			prisma.bill.findMany({
+				where: { status: { notIn: ["Draft", "Cancelled"] } },
+				select: {
+					totalAmount: true,
+					payments: { select: { amount: true } }
+				}
+			})
+		]);
+		const pendingBillBalances = bills.map((bill) => {
+			const paidAmount = bill.payments.reduce((total, payment) => total + payment.amount, 0);
+			return Math.max(0, bill.totalAmount - paidAmount);
+		});
+		const pendingBillBalance = pendingBillBalances.reduce((total, balance) => total + balance, 0);
+		const pendingBillsCount = pendingBillBalances.filter((balance) => balance > 0).length;
+		const todaySales = payments.filter((payment) => payment.paymentDate >= todayStart && payment.paymentDate < tomorrowStart).reduce((total, payment) => total + payment.amount, 0);
+		const salesByDay = /* @__PURE__ */ new Map();
+		for (let i = 0; i < 7; i++) {
+			const date = new Date(sevenDaysStart);
+			date.setDate(date.getDate() + i);
+			salesByDay.set(getDateKey(date), 0);
+		}
+		for (const payment of payments) {
+			const key = getDateKey(payment.paymentDate);
+			if (salesByDay.has(key)) salesByDay.set(key, (salesByDay.get(key) ?? 0) + payment.amount);
+		}
+		const salesOverview = Array.from(salesByDay.entries()).map(([date, amount]) => {
+			return {
+				date,
+				label: (/* @__PURE__ */ new Date(`${date}T00:00:00`)).toLocaleDateString("en-IN", {
+					day: "2-digit",
+					month: "short"
+				}),
+				amount: Math.round(amount * 100) / 100
+			};
+		});
+		const lowStockFrames = frameVariants.map((variant) => ({
+			id: variant.id,
+			brand: variant.frame.brand,
+			model: variant.frame.model,
+			color: variant.color,
+			size: variant.size,
+			availableQuantity: variant.physicalQuantity - variant.reservedQuantity,
+			reorderLevel: variant.reorderLevel
+		})).filter((variant) => variant.availableQuantity <= variant.reorderLevel).sort((a, b) => a.availableQuantity - b.availableQuantity).slice(0, 5);
+		return {
+			summary: {
+				todaySales: Math.round(todaySales * 100) / 100,
+				totalCustomers,
+				todayExaminations,
+				pendingOrders,
+				totalOrders,
+				pendingBillBalance: Math.round(pendingBillBalance * 100) / 100,
+				pendingBillsCount
+			},
+			salesOverview,
+			recentOrders,
+			lowStockFrames
+		};
 	});
 }
 // electron/main.ts
@@ -10925,10 +11864,120 @@ ipcMain.handle("customers:update", async (_event, data) => {
 	});
 });
 ipcMain.handle("customers:delete", async (_event, id) => {
-	return prisma.customer.delete({ where: { id } });
+	if (!id) throw new Error("Customer ID is required.");
+	return prisma.$transaction(async (tx) => {
+		const customer = await tx.customer.findUnique({
+			where: { id },
+			include: { _count: { select: {
+				eyeExaminations: true,
+				prescriptions: true,
+				orders: true,
+				bills: true
+			} } }
+		});
+		if (!customer) throw new Error("Customer not found.");
+		const { eyeExaminations, prescriptions, orders, bills } = customer._count;
+		const linkedRecords = [];
+		if (eyeExaminations > 0) linkedRecords.push(`${eyeExaminations} eye examination(s)`);
+		if (prescriptions > 0) linkedRecords.push(`${prescriptions} prescription(s)`);
+		if (orders > 0) linkedRecords.push(`${orders} order(s)`);
+		if (bills > 0) linkedRecords.push(`${bills} bill(s)`);
+		if (linkedRecords.length > 0) throw new Error(`This customer cannot be deleted because they have ${linkedRecords.join(", ")}. Preserve their records or archive the customer instead.`);
+		return tx.customer.delete({ where: { id } });
+	});
 });
 registerExaminationHandlers(ipcMain, prisma);
 registerPrescriptionHandlers(ipcMain, prisma);
+registerOrderHandlers(ipcMain, prisma);
+registerFrameHandlers(ipcMain, prisma);
+registerBillingHandlers(ipcMain, prisma);
+registerShopProfileHandlers(ipcMain, prisma);
+registerHistoryHandlers(ipcMain, prisma);
+registerDashboardHandlers(ipcMain, prisma);
+ipcMain.handle("billing:exportPdf", async (event, data) => {
+	if (!data?.html || typeof data.html !== "string") throw new Error("Invoice content is missing.");
+	const safeFileName = (data.fileName || "Invoice").replace(/[<>:"/\\|?*\x00-\x1F]/g, "_").replace(/\.pdf$/i, "");
+	const parentWindow = BrowserWindow.fromWebContents(event.sender);
+	const saveOptions = {
+		title: "Save Invoice as PDF",
+		defaultPath: `${safeFileName}.pdf`,
+		buttonLabel: "Save PDF",
+		filters: [{
+			name: "PDF Files",
+			extensions: ["pdf"]
+		}]
+	};
+	const { canceled, filePath } = parentWindow ? await dialog.showSaveDialog(parentWindow, saveOptions) : await dialog.showSaveDialog(saveOptions);
+	if (canceled || !filePath) return { canceled: true };
+	const pdfWindow = new BrowserWindow({
+		show: false,
+		webPreferences: {
+			sandbox: true,
+			contextIsolation: true,
+			nodeIntegration: false
+		}
+	});
+	try {
+		await pdfWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(data.html)}`);
+		const pdfBuffer = await pdfWindow.webContents.printToPDF({
+			pageSize: "A4",
+			printBackground: true,
+			landscape: false,
+			margins: {
+				top: .4,
+				bottom: .4,
+				left: .4,
+				right: .4
+			},
+			preferCSSPageSize: true
+		});
+		await writeFile(filePath, pdfBuffer);
+		return {
+			canceled: false,
+			filePath
+		};
+	} finally {
+		if (!pdfWindow.isDestroyed()) pdfWindow.close();
+	}
+});
+ipcMain.handle("billing:print", async (event, html) => {
+	if (!html || typeof html !== "string") throw new Error("Invoice content is missing.");
+	const printWindow = new BrowserWindow({
+		show: false,
+		webPreferences: {
+			sandbox: true,
+			contextIsolation: true,
+			nodeIntegration: false
+		}
+	});
+	try {
+		await printWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+		return await new Promise((resolve, reject) => {
+			printWindow.webContents.print({
+				silent: false,
+				printBackground: true,
+				pageSize: "A4"
+			}, (success, failureReason) => {
+				if (success) resolve({ success: true });
+				else reject(new Error(failureReason || "Printing failed."));
+				if (!printWindow.isDestroyed()) printWindow.close();
+			});
+		});
+	} catch (error) {
+		if (!printWindow.isDestroyed()) printWindow.close();
+		throw error;
+	}
+});
+ipcMain.handle("billing:openWhatsApp", async (_event, data) => {
+	if (!data?.phone || !data?.message) throw new Error("Customer phone number or message is missing.");
+	let phone = String(data.phone).replace(/\D/g, "");
+	if (phone.length === 10) phone = `91${phone}`;
+	else if (phone.length === 11 && phone.startsWith("0")) phone = `91${phone.slice(1)}`;
+	if (phone.length !== 12 || !phone.startsWith("91")) throw new Error("Please enter a valid 10-digit Indian mobile number.");
+	const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(data.message)}`;
+	await shell.openExternal(whatsappUrl);
+	return { success: true };
+});
 app.whenReady().then(() => {
 	createWindow();
 	app.on("activate", () => {

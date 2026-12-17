@@ -16,15 +16,17 @@ import {
   Eye,
   FileText,
   Receipt,
-  ClipboardList,
-  History,
   Clock,
+  History as HistoryIcon,
 } from "lucide-react";
 
 import "./Customers.css";
 import EyeExaminations from "./modules/eye-examinations/EyeExaminations";
 import ExaminationForm from "./modules/eye-examinations/ExaminationForm";
 import Prescriptions from "./modules/Prescriptions/Prescriptions";
+import Orders from "./modules/orders/Orders";
+import Billing from "./modules/billing/Billing";
+import History from "./modules/history/History";
 
 type Customer = {
   id: string;
@@ -394,51 +396,17 @@ function Customers() {
   );
 
       case "Orders":
-        return (
-          <div className="profile-module-empty">
-            <div className="profile-module-icon">
-              <ClipboardList size={30} />
-            </div>
-            <h3>Customer Orders</h3>
-            <p>Spectacle and laboratory orders will appear here.</p>
-            <span>Order management has not been connected yet.</span>
-          </div>
-        );
+  return (
+    <Orders customerId={selectedCustomer.id} />
+  );
 
       case "Billing":
-        return (
-          <div className="profile-module-empty">
-            <div className="profile-module-icon">
-              <Receipt size={30} />
-            </div>
-            <h3>Billing and Payments</h3>
-            <p>
-              Customer bills, payments and outstanding balances will appear
-              here.
-            </p>
-            <span>
-              Billing will be connected in a later development stage.
-            </span>
-          </div>
-        );
+  return (
+    <Billing customerId={selectedCustomer.id} />
+  );
 
       case "History":
-        return (
-          <div className="profile-module-empty">
-            <div className="profile-module-icon">
-              <History size={30} />
-            </div>
-            <h3>Customer Activity History</h3>
-            <p>
-              Previous visits, examinations, prescriptions, orders and
-              transactions will appear here.
-            </p>
-            <span>
-              Customer activity history will be developed with the related
-              modules.
-            </span>
-          </div>
-        );
+  return <History customerId={selectedCustomer.id} />;
 
       default:
         return null;
@@ -534,7 +502,7 @@ function Customers() {
             onClick={() => setActiveProfileTab("History")}
           >
             <div className="profile-action-icon history-action-icon">
-              <History size={22} />
+             <HistoryIcon size={22} />
             </div>
             <div>
               <strong>View History</strong>

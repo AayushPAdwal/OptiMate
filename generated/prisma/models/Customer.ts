@@ -224,6 +224,8 @@ export type CustomerWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   eyeExaminations?: Prisma.EyeExaminationListRelationFilter
   prescriptions?: Prisma.PrescriptionListRelationFilter
+  orders?: Prisma.SpectacleOrderListRelationFilter
+  bills?: Prisma.BillListRelationFilter
 }
 
 export type CustomerOrderByWithRelationInput = {
@@ -239,6 +241,8 @@ export type CustomerOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   eyeExaminations?: Prisma.EyeExaminationOrderByRelationAggregateInput
   prescriptions?: Prisma.PrescriptionOrderByRelationAggregateInput
+  orders?: Prisma.SpectacleOrderOrderByRelationAggregateInput
+  bills?: Prisma.BillOrderByRelationAggregateInput
 }
 
 export type CustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -257,6 +261,8 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   eyeExaminations?: Prisma.EyeExaminationListRelationFilter
   prescriptions?: Prisma.PrescriptionListRelationFilter
+  orders?: Prisma.SpectacleOrderListRelationFilter
+  bills?: Prisma.BillListRelationFilter
 }, "id">
 
 export type CustomerOrderByWithAggregationInput = {
@@ -304,6 +310,8 @@ export type CustomerCreateInput = {
   updatedAt?: Date | string
   eyeExaminations?: Prisma.EyeExaminationCreateNestedManyWithoutCustomerInput
   prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.SpectacleOrderCreateNestedManyWithoutCustomerInput
+  bills?: Prisma.BillCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateInput = {
@@ -319,6 +327,8 @@ export type CustomerUncheckedCreateInput = {
   updatedAt?: Date | string
   eyeExaminations?: Prisma.EyeExaminationUncheckedCreateNestedManyWithoutCustomerInput
   prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.SpectacleOrderUncheckedCreateNestedManyWithoutCustomerInput
+  bills?: Prisma.BillUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUpdateInput = {
@@ -334,6 +344,8 @@ export type CustomerUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   eyeExaminations?: Prisma.EyeExaminationUpdateManyWithoutCustomerNestedInput
   prescriptions?: Prisma.PrescriptionUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.SpectacleOrderUpdateManyWithoutCustomerNestedInput
+  bills?: Prisma.BillUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateInput = {
@@ -349,6 +361,8 @@ export type CustomerUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   eyeExaminations?: Prisma.EyeExaminationUncheckedUpdateManyWithoutCustomerNestedInput
   prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.SpectacleOrderUncheckedUpdateManyWithoutCustomerNestedInput
+  bills?: Prisma.BillUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateManyInput = {
@@ -474,6 +488,34 @@ export type CustomerUpdateOneRequiredWithoutPrescriptionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutPrescriptionsInput, Prisma.CustomerUpdateWithoutPrescriptionsInput>, Prisma.CustomerUncheckedUpdateWithoutPrescriptionsInput>
 }
 
+export type CustomerCreateNestedOneWithoutOrdersInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutOrdersInput, Prisma.CustomerUncheckedCreateWithoutOrdersInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutOrdersInput
+  connect?: Prisma.CustomerWhereUniqueInput
+}
+
+export type CustomerUpdateOneRequiredWithoutOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutOrdersInput, Prisma.CustomerUncheckedCreateWithoutOrdersInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutOrdersInput
+  upsert?: Prisma.CustomerUpsertWithoutOrdersInput
+  connect?: Prisma.CustomerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutOrdersInput, Prisma.CustomerUpdateWithoutOrdersInput>, Prisma.CustomerUncheckedUpdateWithoutOrdersInput>
+}
+
+export type CustomerCreateNestedOneWithoutBillsInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutBillsInput, Prisma.CustomerUncheckedCreateWithoutBillsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutBillsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+}
+
+export type CustomerUpdateOneRequiredWithoutBillsNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutBillsInput, Prisma.CustomerUncheckedCreateWithoutBillsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutBillsInput
+  upsert?: Prisma.CustomerUpsertWithoutBillsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutBillsInput, Prisma.CustomerUpdateWithoutBillsInput>, Prisma.CustomerUncheckedUpdateWithoutBillsInput>
+}
+
 export type CustomerCreateWithoutEyeExaminationsInput = {
   id: string
   name: string
@@ -486,6 +528,8 @@ export type CustomerCreateWithoutEyeExaminationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.SpectacleOrderCreateNestedManyWithoutCustomerInput
+  bills?: Prisma.BillCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutEyeExaminationsInput = {
@@ -500,6 +544,8 @@ export type CustomerUncheckedCreateWithoutEyeExaminationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.SpectacleOrderUncheckedCreateNestedManyWithoutCustomerInput
+  bills?: Prisma.BillUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutEyeExaminationsInput = {
@@ -530,6 +576,8 @@ export type CustomerUpdateWithoutEyeExaminationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   prescriptions?: Prisma.PrescriptionUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.SpectacleOrderUpdateManyWithoutCustomerNestedInput
+  bills?: Prisma.BillUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutEyeExaminationsInput = {
@@ -544,6 +592,8 @@ export type CustomerUncheckedUpdateWithoutEyeExaminationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.SpectacleOrderUncheckedUpdateManyWithoutCustomerNestedInput
+  bills?: Prisma.BillUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutPrescriptionsInput = {
@@ -558,6 +608,8 @@ export type CustomerCreateWithoutPrescriptionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   eyeExaminations?: Prisma.EyeExaminationCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.SpectacleOrderCreateNestedManyWithoutCustomerInput
+  bills?: Prisma.BillCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutPrescriptionsInput = {
@@ -572,6 +624,8 @@ export type CustomerUncheckedCreateWithoutPrescriptionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   eyeExaminations?: Prisma.EyeExaminationUncheckedCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.SpectacleOrderUncheckedCreateNestedManyWithoutCustomerInput
+  bills?: Prisma.BillUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutPrescriptionsInput = {
@@ -602,6 +656,8 @@ export type CustomerUpdateWithoutPrescriptionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   eyeExaminations?: Prisma.EyeExaminationUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.SpectacleOrderUpdateManyWithoutCustomerNestedInput
+  bills?: Prisma.BillUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutPrescriptionsInput = {
@@ -616,6 +672,168 @@ export type CustomerUncheckedUpdateWithoutPrescriptionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   eyeExaminations?: Prisma.EyeExaminationUncheckedUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.SpectacleOrderUncheckedUpdateManyWithoutCustomerNestedInput
+  bills?: Prisma.BillUncheckedUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerCreateWithoutOrdersInput = {
+  id: string
+  name: string
+  phone: string
+  email?: string | null
+  dob?: string | null
+  gender?: string | null
+  address?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  eyeExaminations?: Prisma.EyeExaminationCreateNestedManyWithoutCustomerInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutCustomerInput
+  bills?: Prisma.BillCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerUncheckedCreateWithoutOrdersInput = {
+  id: string
+  name: string
+  phone: string
+  email?: string | null
+  dob?: string | null
+  gender?: string | null
+  address?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  eyeExaminations?: Prisma.EyeExaminationUncheckedCreateNestedManyWithoutCustomerInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCustomerInput
+  bills?: Prisma.BillUncheckedCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerCreateOrConnectWithoutOrdersInput = {
+  where: Prisma.CustomerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutOrdersInput, Prisma.CustomerUncheckedCreateWithoutOrdersInput>
+}
+
+export type CustomerUpsertWithoutOrdersInput = {
+  update: Prisma.XOR<Prisma.CustomerUpdateWithoutOrdersInput, Prisma.CustomerUncheckedUpdateWithoutOrdersInput>
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutOrdersInput, Prisma.CustomerUncheckedCreateWithoutOrdersInput>
+  where?: Prisma.CustomerWhereInput
+}
+
+export type CustomerUpdateToOneWithWhereWithoutOrdersInput = {
+  where?: Prisma.CustomerWhereInput
+  data: Prisma.XOR<Prisma.CustomerUpdateWithoutOrdersInput, Prisma.CustomerUncheckedUpdateWithoutOrdersInput>
+}
+
+export type CustomerUpdateWithoutOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  eyeExaminations?: Prisma.EyeExaminationUpdateManyWithoutCustomerNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutCustomerNestedInput
+  bills?: Prisma.BillUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerUncheckedUpdateWithoutOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  eyeExaminations?: Prisma.EyeExaminationUncheckedUpdateManyWithoutCustomerNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutCustomerNestedInput
+  bills?: Prisma.BillUncheckedUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerCreateWithoutBillsInput = {
+  id: string
+  name: string
+  phone: string
+  email?: string | null
+  dob?: string | null
+  gender?: string | null
+  address?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  eyeExaminations?: Prisma.EyeExaminationCreateNestedManyWithoutCustomerInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.SpectacleOrderCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerUncheckedCreateWithoutBillsInput = {
+  id: string
+  name: string
+  phone: string
+  email?: string | null
+  dob?: string | null
+  gender?: string | null
+  address?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  eyeExaminations?: Prisma.EyeExaminationUncheckedCreateNestedManyWithoutCustomerInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutCustomerInput
+  orders?: Prisma.SpectacleOrderUncheckedCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerCreateOrConnectWithoutBillsInput = {
+  where: Prisma.CustomerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutBillsInput, Prisma.CustomerUncheckedCreateWithoutBillsInput>
+}
+
+export type CustomerUpsertWithoutBillsInput = {
+  update: Prisma.XOR<Prisma.CustomerUpdateWithoutBillsInput, Prisma.CustomerUncheckedUpdateWithoutBillsInput>
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutBillsInput, Prisma.CustomerUncheckedCreateWithoutBillsInput>
+  where?: Prisma.CustomerWhereInput
+}
+
+export type CustomerUpdateToOneWithWhereWithoutBillsInput = {
+  where?: Prisma.CustomerWhereInput
+  data: Prisma.XOR<Prisma.CustomerUpdateWithoutBillsInput, Prisma.CustomerUncheckedUpdateWithoutBillsInput>
+}
+
+export type CustomerUpdateWithoutBillsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  eyeExaminations?: Prisma.EyeExaminationUpdateManyWithoutCustomerNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.SpectacleOrderUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerUncheckedUpdateWithoutBillsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  eyeExaminations?: Prisma.EyeExaminationUncheckedUpdateManyWithoutCustomerNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutCustomerNestedInput
+  orders?: Prisma.SpectacleOrderUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 
@@ -626,11 +844,15 @@ export type CustomerUncheckedUpdateWithoutPrescriptionsInput = {
 export type CustomerCountOutputType = {
   eyeExaminations: number
   prescriptions: number
+  orders: number
+  bills: number
 }
 
 export type CustomerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   eyeExaminations?: boolean | CustomerCountOutputTypeCountEyeExaminationsArgs
   prescriptions?: boolean | CustomerCountOutputTypeCountPrescriptionsArgs
+  orders?: boolean | CustomerCountOutputTypeCountOrdersArgs
+  bills?: boolean | CustomerCountOutputTypeCountBillsArgs
 }
 
 /**
@@ -657,6 +879,20 @@ export type CustomerCountOutputTypeCountPrescriptionsArgs<ExtArgs extends runtim
   where?: Prisma.PrescriptionWhereInput
 }
 
+/**
+ * CustomerCountOutputType without action
+ */
+export type CustomerCountOutputTypeCountOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SpectacleOrderWhereInput
+}
+
+/**
+ * CustomerCountOutputType without action
+ */
+export type CustomerCountOutputTypeCountBillsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BillWhereInput
+}
+
 
 export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -671,6 +907,8 @@ export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedAt?: boolean
   eyeExaminations?: boolean | Prisma.Customer$eyeExaminationsArgs<ExtArgs>
   prescriptions?: boolean | Prisma.Customer$prescriptionsArgs<ExtArgs>
+  orders?: boolean | Prisma.Customer$ordersArgs<ExtArgs>
+  bills?: boolean | Prisma.Customer$billsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["customer"]>
 
@@ -717,6 +955,8 @@ export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type CustomerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   eyeExaminations?: boolean | Prisma.Customer$eyeExaminationsArgs<ExtArgs>
   prescriptions?: boolean | Prisma.Customer$prescriptionsArgs<ExtArgs>
+  orders?: boolean | Prisma.Customer$ordersArgs<ExtArgs>
+  bills?: boolean | Prisma.Customer$billsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CustomerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -727,6 +967,8 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     eyeExaminations: Prisma.$EyeExaminationPayload<ExtArgs>[]
     prescriptions: Prisma.$PrescriptionPayload<ExtArgs>[]
+    orders: Prisma.$SpectacleOrderPayload<ExtArgs>[]
+    bills: Prisma.$BillPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1135,6 +1377,8 @@ export interface Prisma__CustomerClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   eyeExaminations<T extends Prisma.Customer$eyeExaminationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$eyeExaminationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EyeExaminationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   prescriptions<T extends Prisma.Customer$prescriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$prescriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  orders<T extends Prisma.Customer$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SpectacleOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bills<T extends Prisma.Customer$billsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$billsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1610,6 +1854,54 @@ export type Customer$prescriptionsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.PrescriptionScalarFieldEnum | Prisma.PrescriptionScalarFieldEnum[]
+}
+
+/**
+ * Customer.orders
+ */
+export type Customer$ordersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SpectacleOrder
+   */
+  select?: Prisma.SpectacleOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SpectacleOrder
+   */
+  omit?: Prisma.SpectacleOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SpectacleOrderInclude<ExtArgs> | null
+  where?: Prisma.SpectacleOrderWhereInput
+  orderBy?: Prisma.SpectacleOrderOrderByWithRelationInput | Prisma.SpectacleOrderOrderByWithRelationInput[]
+  cursor?: Prisma.SpectacleOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SpectacleOrderScalarFieldEnum | Prisma.SpectacleOrderScalarFieldEnum[]
+}
+
+/**
+ * Customer.bills
+ */
+export type Customer$billsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Bill
+   */
+  select?: Prisma.BillSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Bill
+   */
+  omit?: Prisma.BillOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillInclude<ExtArgs> | null
+  where?: Prisma.BillWhereInput
+  orderBy?: Prisma.BillOrderByWithRelationInput | Prisma.BillOrderByWithRelationInput[]
+  cursor?: Prisma.BillWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BillScalarFieldEnum | Prisma.BillScalarFieldEnum[]
 }
 
 /**

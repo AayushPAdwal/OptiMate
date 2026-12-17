@@ -56,3 +56,48 @@ export type EyeExamination = Prisma.EyeExaminationModel
  * 
  */
 export type Prescription = Prisma.PrescriptionModel
+/**
+ * Model SpectacleOrder
+ * 
+ */
+export type SpectacleOrder = Prisma.SpectacleOrderModel
+/**
+ * Model OrderItem
+ * 
+ */
+export type OrderItem = Prisma.OrderItemModel
+/**
+ * Model Frame
+ * 
+ */
+export type Frame = Prisma.FrameModel
+/**
+ * Model FrameVariant
+ * 
+ */
+export type FrameVariant = Prisma.FrameVariantModel
+/**
+ * Model FrameStockMovement
+ * 
+ */
+export type FrameStockMovement = Prisma.FrameStockMovementModel
+/**
+ * Model Bill
+ * 
+ */
+export type Bill = Prisma.BillModel
+/**
+ * Model BillOrder
+ * 
+ */
+export type BillOrder = Prisma.BillOrderModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
+/**
+ * Model ShopProfile
+ * 
+ */
+export type ShopProfile = Prisma.ShopProfileModel

@@ -1,0 +1,328 @@
+
+.orders-module {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+.orders-heading,
+.orders-table-heading,
+.orders-table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.orders-heading h2,
+.orders-table-heading h3 {
+  margin: 0;
+}
+
+.orders-heading p,
+.orders-table-heading p {
+  margin: 6px 0 0;
+  color: var(--text-secondary, #64748b);
+}
+
+.orders-primary-btn,
+.orders-refresh-btn,
+.orders-view-btn,
+.orders-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.orders-primary-btn {
+  padding: 11px 16px;
+  background: #2563eb;
+  color: white;
+}
+
+.orders-primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.orders-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.orders-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  background: var(--card-bg, white);
+}
+
+.orders-summary-card span {
+  display: block;
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+}
+
+.orders-summary-card h3 {
+  margin: 5px 0 0;
+  font-size: 19px;
+}
+
+.orders-summary-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+}
+
+.orders-summary-icon.blue { background: #dbeafe; color: #2563eb; }
+.orders-summary-icon.orange { background: #ffedd5; color: #ea580c; }
+.orders-summary-icon.green { background: #dcfce7; color: #16a34a; }
+.orders-summary-icon.purple { background: #f3e8ff; color: #9333ea; }
+
+.orders-table-panel {
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card-bg, white);
+}
+
+.orders-table-heading {
+  padding: 20px;
+}
+
+.orders-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 8px;
+}
+
+.orders-search input {
+  width: 190px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+}
+
+.orders-refresh-btn,
+.orders-view-btn,
+.orders-delete-btn {
+  width: 35px;
+  height: 35px;
+  background: var(--surface-bg, #f1f5f9);
+  color: var(--text-primary, #334155);
+}
+
+.orders-delete-btn {
+  color: #dc2626;
+}
+
+.orders-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.orders-table th {
+  padding: 13px 15px;
+  text-align: left;
+  background: var(--surface-bg, #f8fafc);
+  color: var(--text-secondary, #64748b);
+  font-weight: 600;
+}
+
+.orders-table td {
+  padding: 14px 15px;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+.orders-number {
+  color: #2563eb;
+}
+
+.orders-status-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.orders-status-control select {
+  width: 20px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.orders-status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.orders-status.pending { background: #fef3c7; color: #92400e; }
+.orders-status.in-progress { background: #dbeafe; color: #1d4ed8; }
+.orders-status.ready { background: #dcfce7; color: #166534; }
+.orders-status.delivered { background: #e0e7ff; color: #3730a3; }
+.orders-status.cancelled { background: #fee2e2; color: #991b1b; }
+
+.orders-row-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.orders-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 180px;
+  color: var(--text-secondary, #64748b);
+}
+
+.orders-empty strong {
+  color: var(--text-primary, #334155);
+}
+
+.orders-table-footer {
+  padding: 13px 18px;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+}
+
+.orders-expanded-details {
+  padding: 12px;
+  background: var(--surface-bg, #f8fafc);
+  border-radius: 9px;
+}
+
+.orders-expanded-details h4 {
+  margin: 0 0 12px;
+}
+
+.orders-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.orders-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 9px;
+  background: var(--card-bg, white);
+  white-space: normal;
+}
+
+.orders-item-card span {
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+}
+
+.orders-notes {
+  margin-bottom: 0;
+}
+
+.orders-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  color: #dc2626;
+}
+
+.orders-error button {
+  margin-left: auto;
+}
+
+@media (max-width: 1000px) {
+  .orders-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .orders-heading,
+  .orders-table-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .orders-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .orders-table-actions {
+    width: 100%;
+  }
+
+  .orders-search {
+    flex: 1;
+  }
+
+  .orders-search input {
+    width: 100%;
+  }
+}
+.order-item-pricing-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 10px;
+  background: var(--card-background, #f9fafb);
+}
+
+.order-item-pricing-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.order-item-pricing-summary span {
+  font-size: 12px;
+  color: var(--text-secondary, #6b7280);
+}
+
+.order-item-pricing-summary strong {
+  font-size: 15px;
+  color: var(--text-primary, #111827);
+}
+
+.order-item-pricing-summary .order-item-total {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color, #e5e7eb);
+}
+
+.order-item-pricing-summary .order-item-total strong {
+  font-size: 21px;
+  font-weight: 700;
+}
