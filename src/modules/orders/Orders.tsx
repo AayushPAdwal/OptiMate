@@ -77,6 +77,7 @@ function Orders({ customerId }: OrdersProps) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState<string | null>(null);
@@ -131,23 +132,89 @@ function Orders({ customerId }: OrdersProps) {
     .filter((order) => order.status !== "Cancelled")
     .reduce((sum, order) => sum + order.totalAmount, 0);
 
-  async function handleStatusChange(orderId: string, status: string) {
-    try {
-      setUpdatingStatus(orderId);
+  
+async function handleStatusChange(orderId: string, status: string) {
+  const currentOrder = orders.find((order) => order.id === orderId);
 
-      await window.orderAPI.updateStatus({
-        id: orderId,
-        status,
-      });
+  if (!currentOrder) return;
 
-      await loadOrders();
-    } catch (err) {
-      console.error("Failed to update order status:", err);
-      alert("Unable to update order status.");
-    } finally {
-      setUpdatingStatus(null);
+  const previousStatus = currentOrder.status;
+
+  try {
+    setUpdatingStatus(orderId);
+    setError("");
+    setNotice("");
+
+    await window.orderAPI.updateStatus({
+      id: orderId,
+      status,
+    });
+
+    await loadOrders();
+
+    // Notify customer only when the order newly becomes Ready.
+   if (status === "Ready" && previousStatus !== "Ready") {
+  try {
+    // Retrieve the customer using the order's customerId.
+    const customers = await window.customerAPI.getAll();
+
+    const customer = customers.find(
+      (item) => item.id === currentOrder.customerId
+    );
+
+    if (!customer) {
+      setNotice(
+        "Order marked Ready, but customer details could not be found."
+      );
+      return;
     }
+
+    const phone = customer.phone?.trim();
+
+    if (!phone) {
+      setNotice(
+        "Order marked Ready, but the customer has no phone number."
+      );
+      return;
+    }
+
+    const shopProfile = await window.shopProfileAPI.get();
+    const shopName = shopProfile?.shopName || "Ganesh Optician";
+
+    const message = `Hello ${customer.name},
+
+Good news! Your spectacles are ready for collection from ${shopName}.
+
+Order Number: ${currentOrder.orderNumber}
+
+Please visit our shop to collect your spectacles.
+
+Thank you for choosing ${shopName}!`;
+
+    await window.billingAPI.openWhatsApp({
+      phone,
+      message,
+    });
+
+    setNotice(
+      "Order marked Ready. WhatsApp opened with the collection message. Please review and send it."
+    );
+  } catch (whatsappError) {
+    console.error("Failed to open WhatsApp:", whatsappError);
+
+    setError(
+      "Order was marked Ready, but WhatsApp could not be opened. Please contact the customer manually."
+    );
   }
+}
+  } catch (err) {
+    console.error("Failed to update order status:", err);
+    setError("Unable to update order status.");
+  } finally {
+    setUpdatingStatus(null);
+  }
+}
+
 
   async function handleDelete(order: Order) {
     const confirmed = window.confirm(
@@ -300,6 +367,12 @@ if (showOrderForm || editingOrder) {
           </div>
         )}
 
+        {notice && (
+  <div className="orders-notice">
+    {notice}
+  </div>
+)}
+
         <div className="orders-table-scroll">
           <table className="orders-table">
 
@@ -437,14 +510,16 @@ if (showOrderForm || editingOrder) {
                             )}
                           </button>
 
-                          <button
-                            type="button"
-                            title="Delete order"
-                            className="orders-delete-btn"
-                            onClick={() => void handleDelete(order)}
-                          >
-                            <Trash2 size={17} />
-                          </button>
+                          {order.status === "Cancelled" && (
+  <button
+    type="button"
+    title="Delete cancelled order"
+    className="orders-delete-btn"
+    onClick={() => void handleDelete(order)}
+  >
+    <Trash2 size={17} />
+  </button>
+)}
 
                         </div>
                       </td>

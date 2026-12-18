@@ -261,6 +261,9 @@ type SpectacleOrder = {
   items: OrderItem[];
   payments?: Payment[];
 };
+type SpectacleOrderWithCustomer = SpectacleOrder & {
+  customer: Customer;
+};
 
 // FRAME INVENTORY TYPES
 
@@ -470,6 +473,7 @@ declare global {
 
     orderAPI: {
       getByCustomer: (customerId: string) => Promise<SpectacleOrder[]>;
+      getAll: () => Promise<SpectacleOrderWithCustomer[]>;
       getById: (id: string) => Promise<SpectacleOrder | null>;
       create: (data: CreateOrderInput) => Promise<SpectacleOrder>;
       update: (data: UpdateOrderInput) => Promise<SpectacleOrder>;
@@ -494,6 +498,9 @@ declare global {
 
 
     billingAPI: {
+
+getAll: () => Promise<BillWithSummary[]>;
+
       getByCustomer: (
         customerId: string
       ) => Promise<BillWithSummary[]>;

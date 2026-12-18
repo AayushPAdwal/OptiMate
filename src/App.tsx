@@ -23,15 +23,17 @@ import Customers from "./Customers";
 import Frames from "./inventory/frames/Frames";
 import Dashboard from "./sidebar-modules/dashboard/Dashboard";
 import Settings from "./sidebar-modules/settings/Settings";
+import SpectacleOrders from "./sidebar-modules/spectacle-orders/SpectacleOrders";
+import Billing from "./sidebar-modules/billing/Billing";
 
 const menu = [
   { title: "Dashboard", icon: LayoutDashboard },
   { title: "Customers", icon: Users },
-  { title: "Appointments", icon: CalendarDays },
+  { title: "Spectacle Orders", icon: ClipboardList },
+  { title: "Billing", icon: ShoppingCart },
   { title: "Frames", icon: Glasses },
   { title: "Lens Inventory", icon: Package },
-  { title: "Billing", icon: ShoppingCart },
-  { title: "Spectacle Orders", icon: ClipboardList },
+  { title: "Appointments", icon: CalendarDays },
   { title: "Laboratory", icon: FlaskConical },
   { title: "Expenses", icon: Wallet },
   { title: "Reports", icon: ChartNoAxesCombined },
@@ -40,6 +42,7 @@ const menu = [
 
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
+  const [openCustomerId, setOpenCustomerId] = useState<string | null>(null);
 
   return (
     <div className="app">
@@ -66,7 +69,10 @@ function App() {
                 className={`nav-item ${
                   activePage === item.title ? "active" : ""
                 }`}
-                onClick={() => setActivePage(item.title)}
+                onClick={() => {
+  setOpenCustomerId(null);
+  setActivePage(item.title);
+}}
               >
                 <Icon size={19} />
                 <span>{item.title}</span>
@@ -119,7 +125,22 @@ function App() {
         {activePage === "Dashboard" ? (
           <Dashboard onNavigate={setActivePage} />
         ) : activePage === "Customers" ? (
-          <Customers />
+  <Customers openCustomerId={openCustomerId} />
+
+  ) : activePage === "Spectacle Orders" ? (
+  <SpectacleOrders
+    onOpenCustomer={(customerId) => {
+      setOpenCustomerId(customerId);
+      setActivePage("Customers");
+    }}
+  />
+) : activePage === "Billing" ? (
+  <Billing
+    onOpenCustomer={(customerId) => {
+      setOpenCustomerId(customerId);
+      setActivePage("Customers");
+    }}
+  />
         ) : activePage === "Frames" ? (
           <Frames />
         ) : activePage === "Settings" ? (

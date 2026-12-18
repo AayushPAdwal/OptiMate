@@ -10956,6 +10956,15 @@ function registerOrderHandlers(ipcMain, prisma) {
 			orderBy: [{ orderDate: "desc" }, { createdAt: "desc" }]
 		});
 	});
+	ipcMain.handle("orders:getAll", async () => {
+		return prisma.spectacleOrder.findMany({
+			include: {
+				customer: true,
+				...includeOrderDetails()
+			},
+			orderBy: [{ orderDate: "desc" }, { createdAt: "desc" }]
+		});
+	});
 	ipcMain.handle("orders:getById", async (_event, id) => {
 		return prisma.spectacleOrder.findUnique({
 			where: { id },
@@ -11031,6 +11040,14 @@ function registerOrderHandlers(ipcMain, prisma) {
 			});
 			if (!existingOrder) throw new Error("Order not found.");
 			if (data.status !== void 0) validateStatus(data.status);
+			console.log("Order financial history:", {
+				orderId: data.id,
+				billLink: existingOrder.billLink,
+				paymentsCount: existingOrder.payments.length,
+				hasItemsInPayload: data.items !== void 0,
+				hasDiscountInPayload: data.discount !== void 0,
+				hasTaxInPayload: data.taxAmount !== void 0
+			});
 			if ((data.items !== void 0 || data.discount !== void 0 || data.taxAmount !== void 0) && (existingOrder.billLink !== null || existingOrder.payments.length > 0)) throw new Error("This order has payment or billing history. Its items, prices and discounts cannot be changed.");
 			const items = data.items !== void 0 ? prepareItems(data.items) : void 0;
 			const discount = data.discount ?? existingOrder.discount;
@@ -11129,7 +11146,8 @@ function registerOrderHandlers(ipcMain, prisma) {
 				}
 			});
 			if (!order) throw new Error("Order not found.");
-			if (order.billLink || order.payments.length > 0) throw new Error("This order has billing or payment history. Cancel the order instead of deleting it.");
+			if (order.status !== "Cancelled") throw new Error("Only cancelled orders can be deleted.");
+			if (order.billLink || order.payments.length > 0) throw new Error("This order has billing or payment history and cannot be deleted.");
 			return tx.spectacleOrder.delete({ where: { id } });
 		});
 	});
@@ -11342,6 +11360,18 @@ function registerBillingHandlers(ipcMain, prisma) {
 	ipcMain.handle("billing:getByCustomer", async (_event, customerId) => {
 		return (await prisma.bill.findMany({
 			where: { customerId },
+			include: includeBillDetails(),
+			orderBy: [{ billDate: "desc" }, { createdAt: "desc" }]
+		})).map((bill) => {
+			const paidAmount = calculatePaidAmount(bill.payments);
+			return {
+				...bill,
+				...getPaymentSummary(bill.totalAmount, paidAmount)
+			};
+		});
+	});
+	ipcMain.handle("billing:getAll", async () => {
+		return (await prisma.bill.findMany({
 			include: includeBillDetails(),
 			orderBy: [{ billDate: "desc" }, { createdAt: "desc" }]
 		})).map((bill) => {

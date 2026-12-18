@@ -75,7 +75,11 @@ const emptyForm = {
 
 const api = window.customerAPI;
 
-function Customers() {
+type CustomersProps = {
+  openCustomerId?: string | null;
+};
+
+function Customers({ openCustomerId = null }: CustomersProps) {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -128,6 +132,18 @@ function Customers() {
   useEffect(() => {
     void loadCustomers();
   }, []);
+
+  useEffect(() => {
+  if (!openCustomerId || customers.length === 0) return;
+
+  const customer = customers.find(
+    (entry) => entry.id === openCustomerId
+  );
+
+  if (customer && selectedCustomer?.id !== customer.id) {
+    openCustomerProfile(customer);
+  }
+}, [openCustomerId, customers, selectedCustomer]);
 
   const filteredCustomers = useMemo(() => {
     const term = search.toLowerCase().trim();

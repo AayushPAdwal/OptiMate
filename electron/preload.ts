@@ -188,6 +188,9 @@ contextBridge.exposeInMainWorld("orderAPI", {
   getByCustomer: (customerId: string) =>
     ipcRenderer.invoke("orders:getByCustomer", customerId),
 
+  getAll: () =>
+    ipcRenderer.invoke("orders:getAll"),
+
   getById: (id: string) =>
     ipcRenderer.invoke("orders:getById", id),
 
@@ -392,6 +395,11 @@ contextBridge.exposeInMainWorld("frameAPI", {
 
 
 contextBridge.exposeInMainWorld("billingAPI", {
+
+  // GET ALL BILLS
+  getAll: () =>
+    ipcRenderer.invoke("billing:getAll"),
+
   // GET ALL BILLS FOR A CUSTOMER
   getByCustomer: (customerId: string) =>
     ipcRenderer.invoke("billing:getByCustomer", customerId),

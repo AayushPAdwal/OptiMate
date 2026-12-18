@@ -107,6 +107,30 @@ export function registerBillingHandlers(
     }
   );
 
+
+  // Get all bills across all customers.
+  ipcMain.handle(
+    "billing:getAll",
+    async () => {
+      const bills = await prisma.bill.findMany({
+        include: includeBillDetails(),
+        orderBy: [
+          { billDate: "desc" },
+          { createdAt: "desc" },
+        ],
+      });
+
+      return bills.map((bill) => {
+        const paidAmount = calculatePaidAmount(bill.payments);
+
+        return {
+          ...bill,
+          ...getPaymentSummary(bill.totalAmount, paidAmount),
+        };
+      });
+    }
+  );
+
   // Get one bill.
   ipcMain.handle(
     "billing:getById",

@@ -325,6 +325,9 @@ setItems([createEmptyItem()]);
   const totalAmount = Math.max(0, subtotal - orderDiscount);
 
   const recordedPayments = order?.payments ?? [];
+  const hasPaymentHistory = Boolean(
+  order && recordedPayments.length > 0
+);
 
 const paidAmount = order
   ? recordedPayments.length > 0
@@ -434,62 +437,70 @@ const balanceDue = Math.max(0, totalAmount - paidAmount);
 
     
 
+    
     try {
-  setSaving(true);
+      setSaving(true);
 
-  if (order) {
-    const updatePayload: UpdateOrderInput = {
-      id: order.id,
-      orderDate,
-      expectedDeliveryDate: expectedDeliveryDate || null,
-      status,
-      discount: orderDiscount,
-      notes: notes || null,
-      items: payloadItems,
-    };
+      if (order) {
+        const updatePayload: UpdateOrderInput = {
+          id: order.id,
+          orderDate,
+          expectedDeliveryDate: expectedDeliveryDate || null,
+          status,
+          notes: notes || null,
 
-    await window.orderAPI.update(updatePayload);
-  } else {
-    const createPayload: CreateOrderInput = {
-      id: crypto.randomUUID(),
-      customerId,
-      orderDate,
-      expectedDeliveryDate: expectedDeliveryDate || null,
-      status,
-      discount: orderDiscount,
+          // Keep financial details unchanged when payment history exists.
+          ...(hasPaymentHistory
+            ? {}
+            : {
+                discount: orderDiscount,
+                items: payloadItems,
+              }),
+        };
 
-      // OptiMate currently does not charge GST.
-      taxAmount: 0,
+        await window.orderAPI.update(updatePayload);
+      } else {
+        const createPayload: CreateOrderInput = {
+          id: crypto.randomUUID(),
+          customerId,
+          orderDate,
+          expectedDeliveryDate: expectedDeliveryDate || null,
+          status,
+          discount: orderDiscount,
 
-      advanceAmount,
-      advancePaymentMethod:
-        advanceAmount > 0 ? advancePaymentMethod : undefined,
-      advancePaymentDate:
-        advanceAmount > 0 ? advancePaymentDate : undefined,
-      advanceTransactionReference:
-        advanceAmount > 0
-          ? advanceTransactionReference.trim() || null
-          : null,
+          // OptiMate currently does not charge GST.
+          taxAmount: 0,
 
-      notes: notes || null,
-      items: payloadItems,
-    };
+          advanceAmount,
+          advancePaymentMethod:
+            advanceAmount > 0 ? advancePaymentMethod : undefined,
+          advancePaymentDate:
+            advanceAmount > 0 ? advancePaymentDate : undefined,
+          advanceTransactionReference:
+            advanceAmount > 0
+              ? advanceTransactionReference.trim() || null
+              : null,
 
-    await window.orderAPI.create(createPayload);
-  }
+          notes: notes || null,
+          items: payloadItems,
+        };
 
-  onCreated();
-} catch (err) {
-  setError(
-    err instanceof Error
-      ? err.message
-      : order
-        ? "Unable to update the order."
-        : "Unable to save the order."
-  );
-} finally {
-  setSaving(false);
-}
+        await window.orderAPI.create(createPayload);
+      }
+
+      onCreated();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : order
+            ? "Unable to update the order."
+            : "Unable to save the order."
+      );
+    } finally {
+      setSaving(false);
+    }
+
   };
 
   const renderPowerField = (
@@ -542,7 +553,10 @@ const balanceDue = Math.max(0, totalAmount - paidAmount);
 
     
 
-      
+      <fieldset
+  className="order-financial-lock"
+  disabled={hasPaymentHistory}
+>
       <div className="order-items-heading">
         <div>
           <h3>Spectacle Items</h3>
@@ -870,6 +884,14 @@ const balanceDue = Math.max(0, totalAmount - paidAmount);
           </div>
         </section>
       ))}
+      </fieldset>
+
+{hasPaymentHistory && (
+  <p className="order-payment-lock-notice">
+    This order has recorded payments. Item details, prices and discounts
+    are locked to protect payment history.
+  </p>
+)}
 
       <section className="order-form-section">
         <h3>Payment Summary</h3>
@@ -882,6 +904,7 @@ const balanceDue = Math.max(0, totalAmount - paidAmount);
               min="0"
               step="0.01"
               value={orderDiscount}
+              disabled={hasPaymentHistory}
               onChange={(event) =>
                 setOrderDiscount(
                   Math.max(0, Number(event.target.value) || 0)

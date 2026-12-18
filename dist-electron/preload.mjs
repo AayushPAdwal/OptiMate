@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld("prescriptionAPI", {
 });
 contextBridge.exposeInMainWorld("orderAPI", {
 	getByCustomer: (customerId) => ipcRenderer.invoke("orders:getByCustomer", customerId),
+	getAll: () => ipcRenderer.invoke("orders:getAll"),
 	getById: (id) => ipcRenderer.invoke("orders:getById", id),
 	create: (data) => ipcRenderer.invoke("orders:create", data),
 	update: (data) => ipcRenderer.invoke("orders:update", data),
@@ -40,6 +41,7 @@ contextBridge.exposeInMainWorld("frameAPI", {
 	getStockHistory: (frameVariantId) => ipcRenderer.invoke("frames:getStockHistory", frameVariantId)
 });
 contextBridge.exposeInMainWorld("billingAPI", {
+	getAll: () => ipcRenderer.invoke("billing:getAll"),
 	getByCustomer: (customerId) => ipcRenderer.invoke("billing:getByCustomer", customerId),
 	getById: (id) => ipcRenderer.invoke("billing:getById", id),
 	print: (html) => ipcRenderer.invoke("billing:print", html),

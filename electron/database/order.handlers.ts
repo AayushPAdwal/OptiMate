@@ -250,6 +250,23 @@ export function registerOrderHandlers(
     }
   );
 
+    // Get all orders with customer details, items and payment history.
+  ipcMain.handle(
+    "orders:getAll",
+    async () => {
+      return prisma.spectacleOrder.findMany({
+        include: {
+          customer: true,
+          ...includeOrderDetails(),
+        },
+        orderBy: [
+          { orderDate: "desc" },
+          { createdAt: "desc" },
+        ],
+      });
+    }
+  );
+  
   // Get a single order with its customer, items and payments.
   ipcMain.handle(
     "orders:getById",
@@ -401,7 +418,14 @@ export function registerOrderHandlers(
         if (data.status !== undefined) {
           validateStatus(data.status);
         }
-
+console.log("Order financial history:", {
+  orderId: data.id,
+  billLink: existingOrder.billLink,
+  paymentsCount: existingOrder.payments.length,
+  hasItemsInPayload: data.items !== undefined,
+  hasDiscountInPayload: data.discount !== undefined,
+  hasTaxInPayload: data.taxAmount !== undefined,
+});
         const hasFinancialChanges =
           data.items !== undefined ||
           data.discount !== undefined ||
@@ -619,14 +643,20 @@ ipcMain.handle(
       });
 
       if (!order) {
-        throw new Error("Order not found.");
-      }
+  throw new Error("Order not found.");
+}
 
-      if (order.billLink || order.payments.length > 0) {
-        throw new Error(
-          "This order has billing or payment history. Cancel the order instead of deleting it."
-        );
-      }
+if (order.status !== "Cancelled") {
+  throw new Error(
+    "Only cancelled orders can be deleted."
+  );
+}
+
+if (order.billLink || order.payments.length > 0) {
+  throw new Error(
+    "This order has billing or payment history and cannot be deleted."
+  );
+}
 
       return tx.spectacleOrder.delete({
         where: { id },
