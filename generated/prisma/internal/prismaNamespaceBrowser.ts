@@ -52,17 +52,34 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Customer: 'Customer',
+  CustomerRegisterReference: 'CustomerRegisterReference',
   EyeExamination: 'EyeExamination',
   Prescription: 'Prescription',
   SpectacleOrder: 'SpectacleOrder',
   OrderItem: 'OrderItem',
   Frame: 'Frame',
   FrameVariant: 'FrameVariant',
+  FrameSupplier: 'FrameSupplier',
+  FramePurchase: 'FramePurchase',
   FrameStockMovement: 'FrameStockMovement',
   Bill: 'Bill',
   BillOrder: 'BillOrder',
   Payment: 'Payment',
-  ShopProfile: 'ShopProfile'
+  ShopProfile: 'ShopProfile',
+  Appointment: 'Appointment',
+  Laboratory: 'Laboratory',
+  LaboratoryJob: 'LaboratoryJob',
+  LaboratoryJobHistory: 'LaboratoryJobHistory',
+  LensSupplier: 'LensSupplier',
+  LensPurchase: 'LensPurchase',
+  LensSupplierBill: 'LensSupplierBill',
+  LensSupplierBillPurchase: 'LensSupplierBillPurchase',
+  LensSupplierPayment: 'LensSupplierPayment',
+  InvoiceSettings: 'InvoiceSettings',
+  GeneralSettings: 'GeneralSettings',
+  Administrator: 'Administrator',
+  OrderNumberSettings: 'OrderNumberSettings',
+  OrderNumberSequence: 'OrderNumberSequence'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -92,6 +109,18 @@ export const CustomerScalarFieldEnum = {
 } as const
 
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
+
+
+export const CustomerRegisterReferenceScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  financialYear: 'financialYear',
+  serialNo: 'serialNo',
+  orderDate: 'orderDate',
+  createdAt: 'createdAt'
+} as const
+
+export type CustomerRegisterReferenceScalarFieldEnum = (typeof CustomerRegisterReferenceScalarFieldEnum)[keyof typeof CustomerRegisterReferenceScalarFieldEnum]
 
 
 export const EyeExaminationScalarFieldEnum = {
@@ -221,7 +250,7 @@ export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof t
 export const FrameScalarFieldEnum = {
   id: 'id',
   brand: 'brand',
-  model: 'model',
+  frameType: 'frameType',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -233,6 +262,7 @@ export type FrameScalarFieldEnum = (typeof FrameScalarFieldEnum)[keyof typeof Fr
 export const FrameVariantScalarFieldEnum = {
   id: 'id',
   frameId: 'frameId',
+  model: 'model',
   color: 'color',
   size: 'size',
   purchasePrice: 'purchasePrice',
@@ -246,6 +276,42 @@ export const FrameVariantScalarFieldEnum = {
 } as const
 
 export type FrameVariantScalarFieldEnum = (typeof FrameVariantScalarFieldEnum)[keyof typeof FrameVariantScalarFieldEnum]
+
+
+export const FrameSupplierScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  contactPerson: 'contactPerson',
+  phone: 'phone',
+  email: 'email',
+  address: 'address',
+  gstin: 'gstin',
+  notes: 'notes',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FrameSupplierScalarFieldEnum = (typeof FrameSupplierScalarFieldEnum)[keyof typeof FrameSupplierScalarFieldEnum]
+
+
+export const FramePurchaseScalarFieldEnum = {
+  id: 'id',
+  purchaseNumber: 'purchaseNumber',
+  frameId: 'frameId',
+  frameVariantId: 'frameVariantId',
+  supplierId: 'supplierId',
+  purchaseDate: 'purchaseDate',
+  invoiceNumber: 'invoiceNumber',
+  quantity: 'quantity',
+  unitCost: 'unitCost',
+  totalCost: 'totalCost',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FramePurchaseScalarFieldEnum = (typeof FramePurchaseScalarFieldEnum)[keyof typeof FramePurchaseScalarFieldEnum]
 
 
 export const FrameStockMovementScalarFieldEnum = {
@@ -328,6 +394,235 @@ export const ShopProfileScalarFieldEnum = {
 } as const
 
 export type ShopProfileScalarFieldEnum = (typeof ShopProfileScalarFieldEnum)[keyof typeof ShopProfileScalarFieldEnum]
+
+
+export const AppointmentScalarFieldEnum = {
+  id: 'id',
+  appointmentNumber: 'appointmentNumber',
+  customerId: 'customerId',
+  appointmentDate: 'appointmentDate',
+  endDate: 'endDate',
+  appointmentType: 'appointmentType',
+  status: 'status',
+  reason: 'reason',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
+
+
+export const LaboratoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  contactPerson: 'contactPerson',
+  phone: 'phone',
+  email: 'email',
+  address: 'address',
+  notes: 'notes',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LaboratoryScalarFieldEnum = (typeof LaboratoryScalarFieldEnum)[keyof typeof LaboratoryScalarFieldEnum]
+
+
+export const LaboratoryJobScalarFieldEnum = {
+  id: 'id',
+  jobNumber: 'jobNumber',
+  orderId: 'orderId',
+  orderItemId: 'orderItemId',
+  laboratoryId: 'laboratoryId',
+  sentDate: 'sentDate',
+  expectedReturnDate: 'expectedReturnDate',
+  receivedDate: 'receivedDate',
+  status: 'status',
+  labCharges: 'labCharges',
+  notes: 'notes',
+  qualityCheckNotes: 'qualityCheckNotes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LaboratoryJobScalarFieldEnum = (typeof LaboratoryJobScalarFieldEnum)[keyof typeof LaboratoryJobScalarFieldEnum]
+
+
+export const LaboratoryJobHistoryScalarFieldEnum = {
+  id: 'id',
+  laboratoryJobId: 'laboratoryJobId',
+  previousStatus: 'previousStatus',
+  newStatus: 'newStatus',
+  remarks: 'remarks',
+  changedAt: 'changedAt'
+} as const
+
+export type LaboratoryJobHistoryScalarFieldEnum = (typeof LaboratoryJobHistoryScalarFieldEnum)[keyof typeof LaboratoryJobHistoryScalarFieldEnum]
+
+
+export const LensSupplierScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  contactPerson: 'contactPerson',
+  phone: 'phone',
+  email: 'email',
+  address: 'address',
+  gstin: 'gstin',
+  notes: 'notes',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LensSupplierScalarFieldEnum = (typeof LensSupplierScalarFieldEnum)[keyof typeof LensSupplierScalarFieldEnum]
+
+
+export const LensPurchaseScalarFieldEnum = {
+  id: 'id',
+  purchaseNumber: 'purchaseNumber',
+  orderId: 'orderId',
+  orderItemId: 'orderItemId',
+  supplierId: 'supplierId',
+  lensBrand: 'lensBrand',
+  lensModel: 'lensModel',
+  lensType: 'lensType',
+  lensIndex: 'lensIndex',
+  lensCoating: 'lensCoating',
+  sphRight: 'sphRight',
+  cylRight: 'cylRight',
+  axisRight: 'axisRight',
+  addRight: 'addRight',
+  sphLeft: 'sphLeft',
+  cylLeft: 'cylLeft',
+  axisLeft: 'axisLeft',
+  addLeft: 'addLeft',
+  pdDistance: 'pdDistance',
+  pdNear: 'pdNear',
+  quantity: 'quantity',
+  unitCost: 'unitCost',
+  totalCost: 'totalCost',
+  status: 'status',
+  orderDate: 'orderDate',
+  expectedArrivalDate: 'expectedArrivalDate',
+  receivedDate: 'receivedDate',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LensPurchaseScalarFieldEnum = (typeof LensPurchaseScalarFieldEnum)[keyof typeof LensPurchaseScalarFieldEnum]
+
+
+export const LensSupplierBillScalarFieldEnum = {
+  id: 'id',
+  billNumber: 'billNumber',
+  invoiceNumber: 'invoiceNumber',
+  supplierId: 'supplierId',
+  billDate: 'billDate',
+  dueDate: 'dueDate',
+  subtotal: 'subtotal',
+  taxAmount: 'taxAmount',
+  totalAmount: 'totalAmount',
+  status: 'status',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LensSupplierBillScalarFieldEnum = (typeof LensSupplierBillScalarFieldEnum)[keyof typeof LensSupplierBillScalarFieldEnum]
+
+
+export const LensSupplierBillPurchaseScalarFieldEnum = {
+  id: 'id',
+  billId: 'billId',
+  purchaseId: 'purchaseId',
+  quantity: 'quantity',
+  unitCost: 'unitCost',
+  totalCost: 'totalCost'
+} as const
+
+export type LensSupplierBillPurchaseScalarFieldEnum = (typeof LensSupplierBillPurchaseScalarFieldEnum)[keyof typeof LensSupplierBillPurchaseScalarFieldEnum]
+
+
+export const LensSupplierPaymentScalarFieldEnum = {
+  id: 'id',
+  billId: 'billId',
+  amount: 'amount',
+  paymentMethod: 'paymentMethod',
+  paymentDate: 'paymentDate',
+  transactionReference: 'transactionReference',
+  notes: 'notes',
+  createdAt: 'createdAt'
+} as const
+
+export type LensSupplierPaymentScalarFieldEnum = (typeof LensSupplierPaymentScalarFieldEnum)[keyof typeof LensSupplierPaymentScalarFieldEnum]
+
+
+export const InvoiceSettingsScalarFieldEnum = {
+  id: 'id',
+  defaultGstRate: 'defaultGstRate',
+  defaultPaymentMethod: 'defaultPaymentMethod',
+  paperSize: 'paperSize',
+  showPaymentHistory: 'showPaymentHistory',
+  footerText: 'footerText',
+  termsAndConditions: 'termsAndConditions',
+  paymentInstructions: 'paymentInstructions',
+  billNumberPrefix: 'billNumberPrefix',
+  billNumberFormat: 'billNumberFormat',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InvoiceSettingsScalarFieldEnum = (typeof InvoiceSettingsScalarFieldEnum)[keyof typeof InvoiceSettingsScalarFieldEnum]
+
+
+export const GeneralSettingsScalarFieldEnum = {
+  id: 'id',
+  dateFormat: 'dateFormat',
+  appointmentDurationMinutes: 'appointmentDurationMinutes',
+  lowStockThreshold: 'lowStockThreshold',
+  dashboardDateRange: 'dashboardDateRange',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GeneralSettingsScalarFieldEnum = (typeof GeneralSettingsScalarFieldEnum)[keyof typeof GeneralSettingsScalarFieldEnum]
+
+
+export const AdministratorScalarFieldEnum = {
+  id: 'id',
+  username: 'username',
+  passwordHash: 'passwordHash',
+  recoveryCodeHash: 'recoveryCodeHash',
+  passwordChangedAt: 'passwordChangedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdministratorScalarFieldEnum = (typeof AdministratorScalarFieldEnum)[keyof typeof AdministratorScalarFieldEnum]
+
+
+export const OrderNumberSettingsScalarFieldEnum = {
+  id: 'id',
+  prefix: 'prefix',
+  numberDigits: 'numberDigits',
+  startingNumber: 'startingNumber',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrderNumberSettingsScalarFieldEnum = (typeof OrderNumberSettingsScalarFieldEnum)[keyof typeof OrderNumberSettingsScalarFieldEnum]
+
+
+export const OrderNumberSequenceScalarFieldEnum = {
+  financialYear: 'financialYear',
+  nextNumber: 'nextNumber',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrderNumberSequenceScalarFieldEnum = (typeof OrderNumberSequenceScalarFieldEnum)[keyof typeof OrderNumberSequenceScalarFieldEnum]
 
 
 export const SortOrder = {

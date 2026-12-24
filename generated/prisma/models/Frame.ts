@@ -27,7 +27,7 @@ export type AggregateFrame = {
 export type FrameMinAggregateOutputType = {
   id: string | null
   brand: string | null
-  model: string | null
+  frameType: string | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -36,7 +36,7 @@ export type FrameMinAggregateOutputType = {
 export type FrameMaxAggregateOutputType = {
   id: string | null
   brand: string | null
-  model: string | null
+  frameType: string | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -45,7 +45,7 @@ export type FrameMaxAggregateOutputType = {
 export type FrameCountAggregateOutputType = {
   id: number
   brand: number
-  model: number
+  frameType: number
   isActive: number
   createdAt: number
   updatedAt: number
@@ -56,7 +56,7 @@ export type FrameCountAggregateOutputType = {
 export type FrameMinAggregateInputType = {
   id?: true
   brand?: true
-  model?: true
+  frameType?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -65,7 +65,7 @@ export type FrameMinAggregateInputType = {
 export type FrameMaxAggregateInputType = {
   id?: true
   brand?: true
-  model?: true
+  frameType?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -74,7 +74,7 @@ export type FrameMaxAggregateInputType = {
 export type FrameCountAggregateInputType = {
   id?: true
   brand?: true
-  model?: true
+  frameType?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -156,7 +156,7 @@ export type FrameGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type FrameGroupByOutputType = {
   id: string
   brand: string
-  model: string
+  frameType: string
   isActive: boolean
   createdAt: Date
   updatedAt: Date
@@ -186,41 +186,43 @@ export type FrameWhereInput = {
   NOT?: Prisma.FrameWhereInput | Prisma.FrameWhereInput[]
   id?: Prisma.StringFilter<"Frame"> | string
   brand?: Prisma.StringFilter<"Frame"> | string
-  model?: Prisma.StringFilter<"Frame"> | string
+  frameType?: Prisma.StringFilter<"Frame"> | string
   isActive?: Prisma.BoolFilter<"Frame"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Frame"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Frame"> | Date | string
   variants?: Prisma.FrameVariantListRelationFilter
+  purchases?: Prisma.FramePurchaseListRelationFilter
 }
 
 export type FrameOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   brand?: Prisma.SortOrder
-  model?: Prisma.SortOrder
+  frameType?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   variants?: Prisma.FrameVariantOrderByRelationAggregateInput
+  purchases?: Prisma.FramePurchaseOrderByRelationAggregateInput
 }
 
 export type FrameWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  brand_model?: Prisma.FrameBrandModelCompoundUniqueInput
   AND?: Prisma.FrameWhereInput | Prisma.FrameWhereInput[]
   OR?: Prisma.FrameWhereInput[]
   NOT?: Prisma.FrameWhereInput | Prisma.FrameWhereInput[]
   brand?: Prisma.StringFilter<"Frame"> | string
-  model?: Prisma.StringFilter<"Frame"> | string
+  frameType?: Prisma.StringFilter<"Frame"> | string
   isActive?: Prisma.BoolFilter<"Frame"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Frame"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Frame"> | Date | string
   variants?: Prisma.FrameVariantListRelationFilter
-}, "id" | "brand_model">
+  purchases?: Prisma.FramePurchaseListRelationFilter
+}, "id">
 
 export type FrameOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   brand?: Prisma.SortOrder
-  model?: Prisma.SortOrder
+  frameType?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -235,7 +237,7 @@ export type FrameScalarWhereWithAggregatesInput = {
   NOT?: Prisma.FrameScalarWhereWithAggregatesInput | Prisma.FrameScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Frame"> | string
   brand?: Prisma.StringWithAggregatesFilter<"Frame"> | string
-  model?: Prisma.StringWithAggregatesFilter<"Frame"> | string
+  frameType?: Prisma.StringWithAggregatesFilter<"Frame"> | string
   isActive?: Prisma.BoolWithAggregatesFilter<"Frame"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Frame"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Frame"> | Date | string
@@ -244,47 +246,51 @@ export type FrameScalarWhereWithAggregatesInput = {
 export type FrameCreateInput = {
   id: string
   brand: string
-  model: string
+  frameType?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   variants?: Prisma.FrameVariantCreateNestedManyWithoutFrameInput
+  purchases?: Prisma.FramePurchaseCreateNestedManyWithoutFrameInput
 }
 
 export type FrameUncheckedCreateInput = {
   id: string
   brand: string
-  model: string
+  frameType?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   variants?: Prisma.FrameVariantUncheckedCreateNestedManyWithoutFrameInput
+  purchases?: Prisma.FramePurchaseUncheckedCreateNestedManyWithoutFrameInput
 }
 
 export type FrameUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brand?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   variants?: Prisma.FrameVariantUpdateManyWithoutFrameNestedInput
+  purchases?: Prisma.FramePurchaseUpdateManyWithoutFrameNestedInput
 }
 
 export type FrameUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brand?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   variants?: Prisma.FrameVariantUncheckedUpdateManyWithoutFrameNestedInput
+  purchases?: Prisma.FramePurchaseUncheckedUpdateManyWithoutFrameNestedInput
 }
 
 export type FrameCreateManyInput = {
   id: string
   brand: string
-  model: string
+  frameType?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -293,7 +299,7 @@ export type FrameCreateManyInput = {
 export type FrameUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brand?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -302,21 +308,16 @@ export type FrameUpdateManyMutationInput = {
 export type FrameUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brand?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type FrameBrandModelCompoundUniqueInput = {
-  brand: string
-  model: string
-}
-
 export type FrameCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   brand?: Prisma.SortOrder
-  model?: Prisma.SortOrder
+  frameType?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -325,7 +326,7 @@ export type FrameCountOrderByAggregateInput = {
 export type FrameMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   brand?: Prisma.SortOrder
-  model?: Prisma.SortOrder
+  frameType?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -334,7 +335,7 @@ export type FrameMaxOrderByAggregateInput = {
 export type FrameMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   brand?: Prisma.SortOrder
-  model?: Prisma.SortOrder
+  frameType?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -363,22 +364,38 @@ export type FrameUpdateOneRequiredWithoutVariantsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FrameUpdateToOneWithWhereWithoutVariantsInput, Prisma.FrameUpdateWithoutVariantsInput>, Prisma.FrameUncheckedUpdateWithoutVariantsInput>
 }
 
+export type FrameCreateNestedOneWithoutPurchasesInput = {
+  create?: Prisma.XOR<Prisma.FrameCreateWithoutPurchasesInput, Prisma.FrameUncheckedCreateWithoutPurchasesInput>
+  connectOrCreate?: Prisma.FrameCreateOrConnectWithoutPurchasesInput
+  connect?: Prisma.FrameWhereUniqueInput
+}
+
+export type FrameUpdateOneRequiredWithoutPurchasesNestedInput = {
+  create?: Prisma.XOR<Prisma.FrameCreateWithoutPurchasesInput, Prisma.FrameUncheckedCreateWithoutPurchasesInput>
+  connectOrCreate?: Prisma.FrameCreateOrConnectWithoutPurchasesInput
+  upsert?: Prisma.FrameUpsertWithoutPurchasesInput
+  connect?: Prisma.FrameWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FrameUpdateToOneWithWhereWithoutPurchasesInput, Prisma.FrameUpdateWithoutPurchasesInput>, Prisma.FrameUncheckedUpdateWithoutPurchasesInput>
+}
+
 export type FrameCreateWithoutVariantsInput = {
   id: string
   brand: string
-  model: string
+  frameType?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  purchases?: Prisma.FramePurchaseCreateNestedManyWithoutFrameInput
 }
 
 export type FrameUncheckedCreateWithoutVariantsInput = {
   id: string
   brand: string
-  model: string
+  frameType?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  purchases?: Prisma.FramePurchaseUncheckedCreateNestedManyWithoutFrameInput
 }
 
 export type FrameCreateOrConnectWithoutVariantsInput = {
@@ -400,19 +417,77 @@ export type FrameUpdateToOneWithWhereWithoutVariantsInput = {
 export type FrameUpdateWithoutVariantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brand?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  purchases?: Prisma.FramePurchaseUpdateManyWithoutFrameNestedInput
 }
 
 export type FrameUncheckedUpdateWithoutVariantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   brand?: Prisma.StringFieldUpdateOperationsInput | string
-  model?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  purchases?: Prisma.FramePurchaseUncheckedUpdateManyWithoutFrameNestedInput
+}
+
+export type FrameCreateWithoutPurchasesInput = {
+  id: string
+  brand: string
+  frameType?: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  variants?: Prisma.FrameVariantCreateNestedManyWithoutFrameInput
+}
+
+export type FrameUncheckedCreateWithoutPurchasesInput = {
+  id: string
+  brand: string
+  frameType?: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  variants?: Prisma.FrameVariantUncheckedCreateNestedManyWithoutFrameInput
+}
+
+export type FrameCreateOrConnectWithoutPurchasesInput = {
+  where: Prisma.FrameWhereUniqueInput
+  create: Prisma.XOR<Prisma.FrameCreateWithoutPurchasesInput, Prisma.FrameUncheckedCreateWithoutPurchasesInput>
+}
+
+export type FrameUpsertWithoutPurchasesInput = {
+  update: Prisma.XOR<Prisma.FrameUpdateWithoutPurchasesInput, Prisma.FrameUncheckedUpdateWithoutPurchasesInput>
+  create: Prisma.XOR<Prisma.FrameCreateWithoutPurchasesInput, Prisma.FrameUncheckedCreateWithoutPurchasesInput>
+  where?: Prisma.FrameWhereInput
+}
+
+export type FrameUpdateToOneWithWhereWithoutPurchasesInput = {
+  where?: Prisma.FrameWhereInput
+  data: Prisma.XOR<Prisma.FrameUpdateWithoutPurchasesInput, Prisma.FrameUncheckedUpdateWithoutPurchasesInput>
+}
+
+export type FrameUpdateWithoutPurchasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  brand?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  variants?: Prisma.FrameVariantUpdateManyWithoutFrameNestedInput
+}
+
+export type FrameUncheckedUpdateWithoutPurchasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  brand?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  variants?: Prisma.FrameVariantUncheckedUpdateManyWithoutFrameNestedInput
 }
 
 
@@ -422,10 +497,12 @@ export type FrameUncheckedUpdateWithoutVariantsInput = {
 
 export type FrameCountOutputType = {
   variants: number
+  purchases: number
 }
 
 export type FrameCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   variants?: boolean | FrameCountOutputTypeCountVariantsArgs
+  purchases?: boolean | FrameCountOutputTypeCountPurchasesArgs
 }
 
 /**
@@ -445,22 +522,30 @@ export type FrameCountOutputTypeCountVariantsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.FrameVariantWhereInput
 }
 
+/**
+ * FrameCountOutputType without action
+ */
+export type FrameCountOutputTypeCountPurchasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FramePurchaseWhereInput
+}
+
 
 export type FrameSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   brand?: boolean
-  model?: boolean
+  frameType?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   variants?: boolean | Prisma.Frame$variantsArgs<ExtArgs>
+  purchases?: boolean | Prisma.Frame$purchasesArgs<ExtArgs>
   _count?: boolean | Prisma.FrameCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["frame"]>
 
 export type FrameSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   brand?: boolean
-  model?: boolean
+  frameType?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -469,7 +554,7 @@ export type FrameSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type FrameSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   brand?: boolean
-  model?: boolean
+  frameType?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -478,15 +563,16 @@ export type FrameSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type FrameSelectScalar = {
   id?: boolean
   brand?: boolean
-  model?: boolean
+  frameType?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type FrameOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "brand" | "model" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["frame"]>
+export type FrameOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "brand" | "frameType" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["frame"]>
 export type FrameInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   variants?: boolean | Prisma.Frame$variantsArgs<ExtArgs>
+  purchases?: boolean | Prisma.Frame$purchasesArgs<ExtArgs>
   _count?: boolean | Prisma.FrameCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FrameIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -496,11 +582,12 @@ export type $FramePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Frame"
   objects: {
     variants: Prisma.$FrameVariantPayload<ExtArgs>[]
+    purchases: Prisma.$FramePurchasePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     brand: string
-    model: string
+    frameType: string
     isActive: boolean
     createdAt: Date
     updatedAt: Date
@@ -899,6 +986,7 @@ readonly fields: FrameFieldRefs;
 export interface Prisma__FrameClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   variants<T extends Prisma.Frame$variantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Frame$variantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FrameVariantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  purchases<T extends Prisma.Frame$purchasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Frame$purchasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FramePurchasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -930,7 +1018,7 @@ export interface Prisma__FrameClient<T, Null = never, ExtArgs extends runtime.Ty
 export interface FrameFieldRefs {
   readonly id: Prisma.FieldRef<"Frame", 'String'>
   readonly brand: Prisma.FieldRef<"Frame", 'String'>
-  readonly model: Prisma.FieldRef<"Frame", 'String'>
+  readonly frameType: Prisma.FieldRef<"Frame", 'String'>
   readonly isActive: Prisma.FieldRef<"Frame", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Frame", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Frame", 'DateTime'>
@@ -1346,6 +1434,30 @@ export type Frame$variantsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.FrameVariantScalarFieldEnum | Prisma.FrameVariantScalarFieldEnum[]
+}
+
+/**
+ * Frame.purchases
+ */
+export type Frame$purchasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FramePurchase
+   */
+  select?: Prisma.FramePurchaseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FramePurchase
+   */
+  omit?: Prisma.FramePurchaseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FramePurchaseInclude<ExtArgs> | null
+  where?: Prisma.FramePurchaseWhereInput
+  orderBy?: Prisma.FramePurchaseOrderByWithRelationInput | Prisma.FramePurchaseOrderByWithRelationInput[]
+  cursor?: Prisma.FramePurchaseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FramePurchaseScalarFieldEnum | Prisma.FramePurchaseScalarFieldEnum[]
 }
 
 /**

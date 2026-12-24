@@ -1,5 +1,8 @@
 import type { IpcMain } from "electron";
-import type { PrismaClient } from "../../generated/prisma/client";
+import type {
+  Prisma,
+  PrismaClient,
+} from "../../generated/prisma/client";
 import { randomUUID } from "node:crypto";
 
 type PaymentMethod =
@@ -18,6 +21,7 @@ type OrderItemPayload = {
   frameModel?: string | null;
   frameColor?: string | null;
   frameSize?: string | null;
+  frameVariantId?: string | null;
 
   lensBrand?: string | null;
   lensType?: string | null;
@@ -209,12 +213,7 @@ function calculateTotals(
   };
 }
 
-function generateOrderNumber() {
-  const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const uniquePart = randomUUID().slice(0, 8).toUpperCase();
 
-  return `SO-${date}-${uniquePart}`;
-}
 
 function includeOrderDetails() {
   return {
@@ -229,6 +228,270 @@ function includeOrderDetails() {
       },
     },
   };
+}
+
+
+type InventoryOrderItem = {
+  frameVariantId?: string | null;
+  quantity: number;
+};
+
+// Combine multiple order items using the same frame variant.
+function aggregateFrameItems(items: InventoryOrderItem[]) {
+  const quantities = new Map<string, number>();
+
+  for (const item of items) {
+    if (!item.frameVariantId) continue;
+
+    quantities.set(
+      item.frameVariantId,
+      (quantities.get(item.frameVariantId) ?? 0) + item.quantity
+    );
+  }
+
+  return quantities;
+}
+
+// Find the reservations that are still outstanding for an order.
+// Older orders without reservation movements are safely ignored.
+async function getOutstandingOrderReservations(
+  tx: Prisma.TransactionClient,
+  orderId: string
+) {
+  const movements = await tx.frameStockMovement.findMany({
+    where: {
+      referenceId: orderId,
+      movementType: {
+        in: [
+          "ORDER_RESERVED",
+          "ORDER_RESERVATION_RELEASED",
+        ],
+      },
+    },
+    select: {
+      frameVariantId: true,
+      movementType: true,
+      quantity: true,
+    },
+  });
+
+  const reservations = new Map<string, number>();
+
+  for (const movement of movements) {
+    const current =
+      reservations.get(movement.frameVariantId) ?? 0;
+
+    const difference =
+      movement.movementType === "ORDER_RESERVED"
+        ? movement.quantity
+        : -movement.quantity;
+
+    reservations.set(
+      movement.frameVariantId,
+      current + difference
+    );
+  }
+
+  for (const [variantId, quantity] of reservations) {
+    if (quantity < 0) {
+      throw new Error(
+        `Invalid reservation history for frame variant ${variantId}.`
+      );
+    }
+
+    if (quantity === 0) {
+      reservations.delete(variantId);
+    }
+  }
+
+  return reservations;
+}
+
+// Reserve inventory for an order.
+async function reserveFrameStock(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  items: InventoryOrderItem[]
+) {
+  const quantities = aggregateFrameItems(items);
+
+  for (const [variantId, quantity] of quantities) {
+    const variant = await tx.frameVariant.findUnique({
+      where: { id: variantId },
+      include: { frame: true },
+    });
+
+    if (!variant) {
+      throw new Error("A selected frame variant no longer exists.");
+    }
+
+    if (!variant.isActive || !variant.frame.isActive) {
+      throw new Error(
+        `${variant.frame.brand} ${variant.model} is inactive and cannot be ordered.`
+      );
+    }
+
+    const available =
+      variant.physicalQuantity - variant.reservedQuantity;
+
+    if (available < quantity) {
+      throw new Error(
+        `Insufficient stock for ${variant.frame.brand} ${variant.model} ${variant.color} ${variant.size}. Available: ${available}, requested: ${quantity}.`
+      );
+    }
+
+    await tx.frameVariant.update({
+      where: { id: variantId },
+      data: {
+        reservedQuantity: {
+          increment: quantity,
+        },
+      },
+    });
+
+    await tx.frameStockMovement.create({
+      data: {
+        id: randomUUID(),
+        frameVariantId: variantId,
+        movementType: "ORDER_RESERVED",
+        quantity,
+        note: `Reserved for order ${orderId}`,
+        referenceId: orderId,
+      },
+    });
+  }
+}
+
+// Release all outstanding reservations for an order.
+// When deliver=true, physical stock is also deducted.
+async function releaseFrameReservations(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  deliver = false
+) {
+  const reservations =
+    await getOutstandingOrderReservations(tx, orderId);
+
+  for (const [variantId, quantity] of reservations) {
+    const variant = await tx.frameVariant.findUnique({
+      where: { id: variantId },
+      include: { frame: true },
+    });
+
+    if (!variant) {
+      throw new Error(
+        `Reserved frame variant ${variantId} could not be found.`
+      );
+    }
+
+    if (variant.reservedQuantity < quantity) {
+      throw new Error(
+        `Reserved stock is inconsistent for ${variant.frame.brand} ${variant.model}.`
+      );
+    }
+
+    if (deliver && variant.physicalQuantity < quantity) {
+      throw new Error(
+        `Insufficient physical stock to deliver ${variant.frame.brand} ${variant.model}.`
+      );
+    }
+
+    await tx.frameVariant.update({
+      where: { id: variantId },
+      data: {
+        reservedQuantity: {
+          decrement: quantity,
+        },
+        ...(deliver && {
+          physicalQuantity: {
+            decrement: quantity,
+          },
+        }),
+      },
+    });
+
+    await tx.frameStockMovement.create({
+      data: {
+        id: randomUUID(),
+        frameVariantId: variantId,
+        movementType: "ORDER_RESERVATION_RELEASED",
+        quantity,
+        note: deliver
+          ? `Reservation released on delivery of order ${orderId}`
+          : `Reservation released for order ${orderId}`,
+        referenceId: orderId,
+      },
+    });
+
+    if (deliver) {
+      await tx.frameStockMovement.create({
+        data: {
+          id: randomUUID(),
+          frameVariantId: variantId,
+          movementType: "ORDER_DELIVERED",
+          quantity: -quantity,
+          note: `Frame stock deducted on delivery of order ${orderId}`,
+          referenceId: orderId,
+        },
+      });
+    }
+  }
+}
+
+// Direct physical stock deduction for an order created
+// with Delivered status (no reservation was created).
+async function deductFrameStockDirectly(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  items: InventoryOrderItem[]
+) {
+  const quantities = aggregateFrameItems(items);
+
+  for (const [variantId, quantity] of quantities) {
+    const variant = await tx.frameVariant.findUnique({
+      where: { id: variantId },
+      include: { frame: true },
+    });
+
+    if (!variant) {
+      throw new Error("A selected frame variant no longer exists.");
+    }
+
+    if (!variant.isActive || !variant.frame.isActive) {
+      throw new Error(
+        `${variant.frame.brand} ${variant.model} is inactive and cannot be ordered.`
+      );
+    }
+
+    const available =
+      variant.physicalQuantity - variant.reservedQuantity;
+
+    if (available < quantity) {
+      throw new Error(
+        `Insufficient stock for ${variant.frame.brand} ${variant.model}. Available: ${available}, requested: ${quantity}.`
+      );
+    }
+
+    await tx.frameVariant.update({
+      where: { id: variantId },
+      data: {
+        physicalQuantity: {
+          decrement: quantity,
+        },
+      },
+    });
+
+    await tx.frameStockMovement.create({
+      data: {
+        id: randomUUID(),
+        frameVariantId: variantId,
+        movementType: "ORDER_DELIVERED",
+        quantity: -quantity,
+        note: `Stock deducted for order ${orderId}`,
+        referenceId: orderId,
+      },
+    });
+  }
 }
 
 export function registerOrderHandlers(
@@ -355,11 +618,74 @@ export function registerOrderHandlers(
             );
           }
         }
+// Reserve or deduct frame inventory according to the initial order status.
+if (
+  status === "Pending" ||
+  status === "In Progress" ||
+  status === "Ready"
+) {
+  await reserveFrameStock(tx, data.id, items);
+} else if (status === "Delivered") {
+  await deductFrameStockDirectly(tx, data.id, items);
+}
+
+
+// Generate order number based on the entered order date.
+const orderNumberSettings =
+  await tx.orderNumberSettings.findUnique({
+    where: { id: "default" },
+  });
+
+const prefix = orderNumberSettings?.prefix ?? "ORD";
+const numberDigits = orderNumberSettings?.numberDigits ?? 4;
+const startingNumber =
+  orderNumberSettings?.startingNumber ?? 1;
+
+// Indian financial year: 1 April to 31 March.
+const orderYear = orderDate.getFullYear();
+const orderMonth = orderDate.getMonth();
+
+const financialYearStart =
+  orderMonth >= 3 ? orderYear : orderYear - 1;
+
+const financialYearEnd = financialYearStart + 1;
+
+const financialYear =
+  `${String(financialYearStart).slice(-2)}-${String(
+    financialYearEnd
+  ).slice(-2)}`;
+
+// Allocate the next number for this financial year.
+// Each financial year maintains its own sequence.
+const sequence = await tx.orderNumberSequence.upsert({
+  where: {
+    financialYear,
+  },
+  create: {
+    financialYear,
+    nextNumber: startingNumber + 1,
+  },
+  update: {
+    nextNumber: {
+      increment: 1,
+    },
+  },
+});
+
+// The stored nextNumber is one ahead of the allocated number.
+const allocatedNumber = sequence.nextNumber - 1;
+
+const generatedOrderNumber =
+  `${prefix}/${financialYear}/${String(allocatedNumber).padStart(
+    numberDigits,
+    "0"
+  )}`;
+
 
         const order = await tx.spectacleOrder.create({
           data: {
             id: data.id,
-            orderNumber: generateOrderNumber(),
+            orderNumber: generatedOrderNumber,
             customerId: data.customerId,
             orderDate,
             expectedDeliveryDate,
@@ -399,143 +725,265 @@ export function registerOrderHandlers(
 
   // Update order details.
   // Payment history and billed financial details are protected.
-  ipcMain.handle(
-    "orders:update",
-    async (_event, data: UpdateOrderPayload) => {
-      return prisma.$transaction(async (tx) => {
-        const existingOrder = await tx.spectacleOrder.findUnique({
-          where: { id: data.id },
-          include: {
-            billLink: true,
-            payments: true,
-          },
-        });
+  // Update order details and synchronize frame reservations.
+// Payment history and billed financial details remain protected.
+ipcMain.handle(
+  "orders:update",
+  async (_event, data: UpdateOrderPayload) => {
+    return prisma.$transaction(async (tx) => {
+      const existingOrder = await tx.spectacleOrder.findUnique({
+        where: { id: data.id },
+        include: {
+          billLink: true,
+          payments: true,
+          items: true,
+        },
+      });
 
-        if (!existingOrder) {
-          throw new Error("Order not found.");
-        }
+      if (!existingOrder) {
+        throw new Error("Order not found.");
+      }
 
-        if (data.status !== undefined) {
-          validateStatus(data.status);
-        }
-console.log("Order financial history:", {
-  orderId: data.id,
-  billLink: existingOrder.billLink,
-  paymentsCount: existingOrder.payments.length,
-  hasItemsInPayload: data.items !== undefined,
-  hasDiscountInPayload: data.discount !== undefined,
-  hasTaxInPayload: data.taxAmount !== undefined,
-});
-        const hasFinancialChanges =
-          data.items !== undefined ||
-          data.discount !== undefined ||
-          data.taxAmount !== undefined;
+      if (data.status !== undefined) {
+        validateStatus(data.status);
+      }
 
+      const currentStatus = existingOrder.status;
+      const nextStatus = data.status ?? currentStatus;
+
+      // Delivered orders cannot be reopened or have their items changed.
+      if (currentStatus === "Delivered") {
         if (
-          hasFinancialChanges &&
-          (existingOrder.billLink !== null ||
-            existingOrder.payments.length > 0)
+          nextStatus !== "Delivered" ||
+          data.items !== undefined
         ) {
           throw new Error(
-            "This order has payment or billing history. Its items, prices and discounts cannot be changed."
+            "A delivered order cannot be reopened or have its items changed."
           );
         }
+      }
 
-        const items =
-          data.items !== undefined
-            ? prepareItems(data.items)
-            : undefined;
+      // Do not combine item replacement and delivery in one operation.
+      if (
+        data.items !== undefined &&
+        nextStatus === "Delivered"
+      ) {
+        throw new Error(
+          "Save the order items first, then mark the order as Delivered."
+        );
+      }
 
-        const discount = data.discount ?? existingOrder.discount;
-        const taxAmount = data.taxAmount ?? existingOrder.taxAmount;
+      console.log("Order financial history:", {
+        orderId: data.id,
+        billLink: existingOrder.billLink,
+        paymentsCount: existingOrder.payments.length,
+        hasItemsInPayload: data.items !== undefined,
+        hasDiscountInPayload: data.discount !== undefined,
+        hasTaxInPayload: data.taxAmount !== undefined,
+      });
 
-        const totals =
-          items !== undefined
-            ? calculateTotals(items, discount, taxAmount)
-            : (() => {
-                validateMoney(discount, "Order discount");
-                validateMoney(taxAmount, "Tax amount");
+      const hasFinancialChanges =
+        data.items !== undefined ||
+        data.discount !== undefined ||
+        data.taxAmount !== undefined;
 
-                const subtotal = existingOrder.subtotal;
+      if (
+        hasFinancialChanges &&
+        (existingOrder.billLink !== null ||
+          existingOrder.payments.length > 0)
+      ) {
+        throw new Error(
+          "This order has payment or billing history. Its items, prices and discounts cannot be changed."
+        );
+      }
 
-                if (discount > subtotal) {
-                  throw new Error(
-                    "Order discount cannot exceed subtotal."
-                  );
-                }
+      const items =
+        data.items !== undefined
+          ? prepareItems(data.items)
+          : undefined;
 
-                return {
-                  subtotal,
-                  discount,
-                  taxAmount,
-                  totalAmount: roundMoney(
-                    subtotal - discount + taxAmount
-                  ),
-                };
-              })();
+      const discount = data.discount ?? existingOrder.discount;
+      const taxAmount = data.taxAmount ?? existingOrder.taxAmount;
 
-        if (items !== undefined) {
-          const prescriptionIds = [
-            ...new Set(
-              items
-                .map((item) => item.prescriptionId)
-                .filter((id): id is string => Boolean(id))
-            ),
-          ];
+      const totals =
+        items !== undefined
+          ? calculateTotals(items, discount, taxAmount)
+          : (() => {
+              validateMoney(discount, "Order discount");
+              validateMoney(taxAmount, "Tax amount");
 
-          if (prescriptionIds.length > 0) {
-            const prescriptions = await tx.prescription.findMany({
-              where: {
-                id: { in: prescriptionIds },
-                customerId: existingOrder.customerId,
-              },
-              select: { id: true },
-            });
+              const subtotal = existingOrder.subtotal;
 
-            if (prescriptions.length !== prescriptionIds.length) {
+              if (discount > subtotal) {
+                throw new Error(
+                  "Order discount cannot exceed subtotal."
+                );
+              }
+
+              return {
+                subtotal,
+                discount,
+                taxAmount,
+                totalAmount: roundMoney(
+                  subtotal - discount + taxAmount
+                ),
+              };
+            })();
+
+      // Validate prescription ownership for replacement items.
+      if (items !== undefined) {
+        const prescriptionIds = [
+          ...new Set(
+            items
+              .map((item) => item.prescriptionId)
+              .filter((id): id is string => Boolean(id))
+          ),
+        ];
+
+        if (prescriptionIds.length > 0) {
+          const prescriptions = await tx.prescription.findMany({
+            where: {
+              id: { in: prescriptionIds },
+              customerId: existingOrder.customerId,
+            },
+            select: { id: true },
+          });
+
+          if (prescriptions.length !== prescriptionIds.length) {
+            throw new Error(
+              "One or more prescriptions do not belong to this customer."
+            );
+          }
+        }
+      }
+
+      const currentIsActive =
+        currentStatus === "Pending" ||
+        currentStatus === "In Progress" ||
+        currentStatus === "Ready";
+
+      const nextIsActive =
+        nextStatus === "Pending" ||
+        nextStatus === "In Progress" ||
+        nextStatus === "Ready";
+
+      // CASE 1: Order items are being replaced.
+      if (items !== undefined) {
+        // Release reservations belonging to the old items.
+        if (currentIsActive) {
+          await releaseFrameReservations(tx, data.id);
+        }
+
+        // Reserve stock for the replacement items if the order remains active.
+        if (nextIsActive) {
+          await reserveFrameStock(tx, data.id, items);
+        }
+      } else {
+        // CASE 2: Only the order status is changing.
+
+        // Active -> Cancelled: release reserved stock.
+        if (
+          currentIsActive &&
+          nextStatus === "Cancelled"
+        ) {
+          await releaseFrameReservations(tx, data.id);
+        }
+
+        // Active or Cancelled -> Delivered.
+        if (
+          nextStatus === "Delivered" &&
+          currentStatus !== "Delivered"
+        ) {
+          const outstanding =
+            await getOutstandingOrderReservations(tx, data.id);
+
+          if (outstanding.size > 0) {
+            // Verify that reservation history matches the order's items.
+            const expected = aggregateFrameItems(
+              existingOrder.items
+            );
+
+            for (const [variantId, quantity] of expected) {
+              if (outstanding.get(variantId) !== quantity) {
+                throw new Error(
+                  "Frame reservation history does not match this order. Please check the stock before delivering."
+                );
+              }
+            }
+
+            if (outstanding.size !== expected.size) {
               throw new Error(
-                "One or more prescriptions do not belong to this customer."
+                "Frame reservation history does not match this order. Please check the stock before delivering."
               );
             }
+
+            // Release reservations and deduct physical stock.
+            await releaseFrameReservations(
+              tx,
+              data.id,
+              true
+            );
+          } else {
+            // Older orders may not have reservation history.
+            // Deduct their physical stock directly.
+            await deductFrameStockDirectly(
+              tx,
+              data.id,
+              existingOrder.items
+            );
           }
         }
 
-        return tx.spectacleOrder.update({
-          where: { id: data.id },
-          data: {
-            ...(data.orderDate !== undefined && {
-              orderDate: convertDate(data.orderDate) ?? new Date(),
-            }),
+        // Cancelled -> Pending / In Progress / Ready:
+        // reserve stock again.
+        if (
+          currentStatus === "Cancelled" &&
+          nextIsActive
+        ) {
+          await reserveFrameStock(
+            tx,
+            data.id,
+            existingOrder.items
+          );
+        }
+      }
 
-            ...(data.expectedDeliveryDate !== undefined && {
-              expectedDeliveryDate: convertDate(
-                data.expectedDeliveryDate
-              ),
-            }),
+      // Save the order only after stock operations succeed.
+      return tx.spectacleOrder.update({
+        where: { id: data.id },
+        data: {
+          ...(data.orderDate !== undefined && {
+            orderDate: convertDate(data.orderDate) ?? new Date(),
+          }),
 
-            ...(data.status !== undefined && {
-              status: data.status,
-            }),
+          ...(data.expectedDeliveryDate !== undefined && {
+            expectedDeliveryDate: convertDate(
+              data.expectedDeliveryDate
+            ),
+          }),
 
-            ...totals,
+          ...(data.status !== undefined && {
+            status: data.status,
+          }),
 
-            ...(data.notes !== undefined && {
-              notes: data.notes || null,
-            }),
+          ...totals,
 
-            ...(items !== undefined && {
-              items: {
-                deleteMany: {},
-                create: items,
-              },
-            }),
-          },
-          include: includeOrderDetails(),
-        });
+          ...(data.notes !== undefined && {
+            notes: data.notes || null,
+          }),
+
+          ...(items !== undefined && {
+            items: {
+              deleteMany: {},
+              create: items,
+            },
+          }),
+        },
+        include: includeOrderDetails(),
       });
-    }
-  );
-
+    });
+  }
+);
   // Record another payment against an order.
   // If the order has already been billed, link the payment to that bill too.
   ipcMain.handle(
@@ -612,17 +1060,122 @@ console.log("Order financial history:", {
 
   // Update order status only.
   // Delivery is allowed even if a balance remains unpaid.
-  ipcMain.handle(
-    "orders:updateStatus",
-    async (_event, data: { id: string; status: string }) => {
-      validateStatus(data.status);
+ // Update order status and synchronize frame inventory.
+ipcMain.handle(
+  "orders:updateStatus",
+  async (_event, data: { id: string; status: string }) => {
+    validateStatus(data.status);
 
-      return prisma.spectacleOrder.update({
+    return prisma.$transaction(async (tx) => {
+      const order = await tx.spectacleOrder.findUnique({
         where: { id: data.id },
-        data: { status: data.status },
+        include: {
+          items: true,
+        },
       });
-    }
-  );
+
+      if (!order) {
+        throw new Error("Order not found.");
+      }
+
+      const currentStatus = order.status;
+      const nextStatus = data.status;
+
+      // No inventory changes when the status is unchanged.
+      if (currentStatus === nextStatus) {
+        return order;
+      }
+
+      // Delivered orders cannot be reopened.
+      if (currentStatus === "Delivered") {
+        throw new Error(
+          "A delivered order cannot be reopened or have its stock restored automatically."
+        );
+      }
+
+      const currentIsActive =
+        currentStatus === "Pending" ||
+        currentStatus === "In Progress" ||
+        currentStatus === "Ready";
+
+      const nextIsActive =
+        nextStatus === "Pending" ||
+        nextStatus === "In Progress" ||
+        nextStatus === "Ready";
+
+      // Active -> Cancelled: release reserved frames.
+      if (
+        currentIsActive &&
+        nextStatus === "Cancelled"
+      ) {
+        await releaseFrameReservations(tx, order.id);
+      }
+
+      // Cancelled -> Active: reserve frames again.
+      if (
+        currentStatus === "Cancelled" &&
+        nextIsActive
+      ) {
+        await reserveFrameStock(
+          tx,
+          order.id,
+          order.items
+        );
+      }
+
+      // Active or Cancelled -> Delivered.
+      if (nextStatus === "Delivered") {
+        const outstanding =
+          await getOutstandingOrderReservations(
+            tx,
+            order.id
+          );
+
+        if (outstanding.size > 0) {
+          const expected = aggregateFrameItems(
+            order.items
+          );
+
+          // Ensure every order item has its expected reservation.
+          for (const [variantId, quantity] of expected) {
+            if (outstanding.get(variantId) !== quantity) {
+              throw new Error(
+                "Frame reservation history does not match this order. Please check the stock before delivering."
+              );
+            }
+          }
+
+          if (outstanding.size !== expected.size) {
+            throw new Error(
+              "Frame reservation history does not match this order. Please check the stock before delivering."
+            );
+          }
+
+          // Release reservations and deduct physical stock.
+          await releaseFrameReservations(
+            tx,
+            order.id,
+            true
+          );
+        } else {
+          // Legacy order without reservation history.
+          await deductFrameStockDirectly(
+            tx,
+            order.id,
+            order.items
+          );
+        }
+      }
+
+      return tx.spectacleOrder.update({
+        where: { id: order.id },
+        data: {
+          status: nextStatus,
+        },
+      });
+    });
+  }
+);
 
   // Delete only orders with no financial history or bill association.
   
@@ -655,6 +1208,15 @@ if (order.status !== "Cancelled") {
 if (order.billLink || order.payments.length > 0) {
   throw new Error(
     "This order has billing or payment history and cannot be deleted."
+  );
+}
+// A cancelled order should not have any outstanding frame reservations.
+const outstandingReservations =
+  await getOutstandingOrderReservations(tx, id);
+
+if (outstandingReservations.size > 0) {
+  throw new Error(
+    "This order still has reserved frame stock. Please resolve its inventory reservations before deleting it."
   );
 }
 

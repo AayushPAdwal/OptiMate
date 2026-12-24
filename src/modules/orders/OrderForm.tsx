@@ -41,9 +41,12 @@ type OrderFormProps = {
 type ItemForm = {
   id: string;
   prescriptionId: string;
+
+  frameVariantId: string;
   frameBrand: string;
   frameModel: string;
   frameColor: string;
+  frameSize: string;
   lensBrand: string;
   lensType: string;
   lensIndex: string;
@@ -68,9 +71,12 @@ type ItemForm = {
 const createEmptyItem = (): ItemForm => ({
   id: crypto.randomUUID(),
   prescriptionId: "",
+
+  frameVariantId: "",
   frameBrand: "",
   frameModel: "",
   frameColor: "",
+  frameSize: "",
   lensBrand: "",
   lensType: "",
   lensIndex: "",
@@ -115,6 +121,11 @@ function OrderForm({
 }: OrderFormProps) {
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [loadingPrescriptions, setLoadingPrescriptions] = useState(true);
+  const [frames, setFrames] = useState<
+  Awaited<ReturnType<typeof window.frameAPI.getAll>>
+>([]);
+
+const [loadingFrames, setLoadingFrames] = useState(true);
   const [items, setItems] = useState<ItemForm[]>([createEmptyItem()]);
   const getTodayLocalDate = (): string => {
   const today = new Date();
@@ -178,6 +189,39 @@ const [advanceTransactionReference, setAdvanceTransactionReference] =
     };
   }, [customerId]);
 
+  // Load frame inventory and available stock.
+useEffect(() => {
+  let active = true;
+
+  const loadFrames = async () => {
+    try {
+      const result = await window.frameAPI.getAll();
+
+      if (active) {
+        setFrames(result);
+      }
+    } catch (err) {
+      if (active) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load frame inventory."
+        );
+      }
+    } finally {
+      if (active) {
+        setLoadingFrames(false);
+      }
+    }
+  };
+
+  void loadFrames();
+
+  return () => {
+    active = false;
+  };
+}, []);
+
   // Load existing order details when editing.
   useEffect(() => {
     if (!order) {
@@ -207,10 +251,13 @@ setItems([createEmptyItem()]);
       order.items.length > 0
         ? order.items.map((item) => ({
             id: crypto.randomUUID(),
-            prescriptionId: item.prescriptionId ?? "",
-            frameBrand: item.frameBrand ?? "",
-            frameModel: item.frameModel ?? "",
-            frameColor: item.frameColor ?? "",
+prescriptionId: item.prescriptionId ?? "",
+
+frameVariantId: item.frameVariantId ?? "",
+frameBrand: item.frameBrand ?? "",
+frameModel: item.frameModel ?? "",
+frameColor: item.frameColor ?? "",
+frameSize: item.frameSize ?? "",
             lensBrand: item.lensBrand ?? "",
             lensType: item.lensType ?? "",
             lensIndex: item.lensIndex ?? "",
@@ -251,6 +298,44 @@ setItems([createEmptyItem()]);
       )
     );
   };
+
+  const selectFrameVariant = (
+  itemId: string,
+  variantId: string
+) => {
+  const selectedVariant = frames
+    .flatMap((frame) =>
+      (frame.variants ?? []).map((variant) => ({
+        ...variant,
+        brand: frame.brand,
+      }))
+    )
+    .find((variant) => variant.id === variantId);
+
+  setItems((current) =>
+    current.map((item) => {
+      if (item.id !== itemId) return item;
+
+      // Manual frame entry.
+      if (!selectedVariant) {
+        return {
+          ...item,
+          frameVariantId: "",
+        };
+      }
+
+      return {
+        ...item,
+        frameVariantId: selectedVariant.id,
+        frameBrand: selectedVariant.brand,
+        frameModel: selectedVariant.model,
+        frameColor: selectedVariant.color,
+        frameSize: selectedVariant.size,
+        frameUnitPrice: selectedVariant.sellingPrice,
+      };
+    })
+  );
+};
 
   const addItem = () => {
     setItems((current) => [...current, createEmptyItem()]);
@@ -411,6 +496,8 @@ const balanceDue = Math.max(0, totalAmount - paidAmount);
     const payloadItems: OrderItemInput[] = items.map((item) => ({
       id: item.id,
       prescriptionId: item.prescriptionId || null,
+      frameVariantId: item.frameVariantId || null,
+frameSize: item.frameSize || null,  
       frameBrand: item.frameBrand || null,
       frameModel: item.frameModel || null,
       frameColor: item.frameColor || null,
@@ -618,6 +705,55 @@ const balanceDue = Math.max(0, totalAmount - paidAmount);
           </div>
 
           <h5>Frame Details</h5>
+          <div className="order-form-grid">
+  <label className="order-field order-field-wide">
+    <span>Select Frame from Inventory</span>
+
+    <select
+      value={item.frameVariantId}
+      onChange={(event) =>
+        selectFrameVariant(item.id, event.target.value)
+      }
+      disabled={loadingFrames}
+    >
+      <option value="">
+        {loadingFrames
+          ? "Loading frame inventory..."
+          : "Manual Frame Entry — No Inventory Selection"}
+      </option>
+
+      {frames.flatMap((frame) =>
+        (frame.variants ?? []).map((variant) => (
+          <option
+            key={variant.id}
+            value={variant.id}
+            disabled={
+              !variant.isActive ||
+              (variant.availableQuantity <= 0 &&
+                item.frameVariantId !== variant.id)
+            }
+          >
+            {frame.brand} — {variant.model} — {variant.color} —{" "}
+            {variant.size} | Available: {variant.availableQuantity} | ₹
+            {variant.sellingPrice.toFixed(2)}
+            {!variant.isActive ? " (Inactive)" : ""}
+          </option>
+        ))
+      )}
+    </select>
+  </label>
+</div>
+
+{item.frameVariantId && (
+  <p className="order-payment-lock-notice">
+    Selected from frame inventory. Available stock:
+    {" "}
+    {frames
+      .flatMap((frame) => frame.variants ?? [])
+      .find((variant) => variant.id === item.frameVariantId)
+      ?.availableQuantity ?? 0}
+  </p>
+)}
 
           <div className="order-form-grid">
             <label className="order-field">

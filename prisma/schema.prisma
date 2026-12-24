@@ -23,9 +23,26 @@ model Customer {
   prescriptions   Prescription[]
   orders          SpectacleOrder[]
   bills           Bill[]
+  appointments    Appointment[]
+    registerReferences CustomerRegisterReference[]
 
   @@index([name])
   @@index([phone])
+}
+
+model CustomerRegisterReference {
+  id            String   @id
+  customerId    String
+  financialYear String
+  serialNo      Int
+  orderDate     DateTime
+  createdAt     DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([financialYear, serialNo])
+  @@index([customerId])
+  @@index([orderDate])
 }
 
 model EyeExamination {
@@ -151,6 +168,8 @@ model SpectacleOrder {
   customer Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
   items    OrderItem[]
   billLink BillOrder?
+  laboratoryJobs LaboratoryJob[]
+  lensPurchases LensPurchase[]
 
   payments Payment[] // ADD THIS
 
@@ -216,6 +235,9 @@ model OrderItem {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  laboratoryJobs LaboratoryJob[]
+  lensPurchases LensPurchase[]
+
   order        SpectacleOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
   prescription Prescription?  @relation(fields: [prescriptionId], references: [id], onDelete: SetNull)
   frameVariant FrameVariant?  @relation(fields: [frameVariantId], references: [id], onDelete: SetNull)
@@ -225,24 +247,28 @@ model OrderItem {
   @@index([frameVariantId])
 }
 
+
 model Frame {
   id        String   @id
   brand     String
-  model     String
+  frameType String   @default("SD")
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  variants FrameVariant[]
+  variants  FrameVariant[]
+  purchases FramePurchase[]
 
-  @@unique([brand, model])
   @@index([brand])
-  @@index([model])
+  @@index([frameType])
 }
+
+
 
 model FrameVariant {
   id      String @id
   frameId String
+  model   String
 
   color String
   size  String
@@ -250,9 +276,9 @@ model FrameVariant {
   purchasePrice Float @default(0)
   sellingPrice  Float @default(0)
 
-  physicalQuantity Int @default(0)
-  reservedQuantity Int @default(0)
-  reorderLevel     Int @default(2)
+  physicalQuantity  Int @default(0)
+  reservedQuantity  Int @default(0)
+  reorderLevel      Int @default(2)
 
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -262,12 +288,68 @@ model FrameVariant {
 
   movements  FrameStockMovement[]
   orderItems OrderItem[]
+  purchases  FramePurchase[]
 
-  @@unique([frameId, color, size])
+  @@unique([frameId, model, color, size])
   @@index([frameId])
+  @@index([model])
   @@index([color])
   @@index([size])
 }
+
+
+model FrameSupplier {
+  id            String   @id
+  name          String
+  contactPerson String?
+  phone         String?
+  email         String?
+  address       String?
+  gstin         String?
+  notes         String?
+  isActive      Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchases FramePurchase[]
+
+  @@index([name])
+  @@index([isActive])
+}
+
+
+model FramePurchase {
+  id String @id
+
+  purchaseNumber String @unique
+
+  frameId        String
+  frameVariantId String
+  supplierId     String
+
+  purchaseDate   DateTime @default(now())
+  invoiceNumber  String?
+
+  quantity       Int
+  unitCost       Float @default(0)
+  totalCost      Float @default(0)
+
+  notes String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  frame        Frame        @relation(fields: [frameId], references: [id], onDelete: Restrict)
+  frameVariant FrameVariant @relation(fields: [frameVariantId], references: [id], onDelete: Restrict)
+  supplier     FrameSupplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+
+  @@index([frameId])
+  @@index([frameVariantId])
+  @@index([supplierId])
+  @@index([purchaseDate])
+}
+
 
 model FrameStockMovement {
   id             String @id
@@ -383,4 +465,326 @@ model ShopProfile {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Appointment {
+  id                String   @id
+  appointmentNumber String   @unique
+
+  customerId String
+
+  appointmentDate DateTime
+  endDate         DateTime
+
+  // Eye Examination, Follow-up, Spectacle Collection, etc.
+  appointmentType String
+
+  // Scheduled, Confirmed, Completed, Cancelled, No Show
+  status String @default("Scheduled")
+
+  reason String?
+  notes  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@index([customerId])
+  @@index([appointmentDate])
+  @@index([status])
+  @@index([appointmentType])
+}
+
+
+model Laboratory {
+  id            String   @id
+  name          String
+  contactPerson String?
+  phone         String?
+  email         String?
+  address       String?
+  notes         String?
+  isActive      Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  jobs LaboratoryJob[]
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model LaboratoryJob {
+  id      String @id
+  jobNumber String @unique
+
+  orderId        String
+  orderItemId    String?
+  laboratoryId   String
+
+  sentDate           DateTime?
+  expectedReturnDate DateTime?
+  receivedDate       DateTime?
+
+  // Pending, Sent to Lab, In Progress, Received,
+  // Quality Check, Completed, Cancelled
+  status String @default("Pending")
+
+  labCharges       Float @default(0)
+  notes            String?
+  qualityCheckNotes String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order      SpectacleOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  orderItem  OrderItem?     @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+  laboratory Laboratory     @relation(fields: [laboratoryId], references: [id], onDelete: Restrict)
+
+  history LaboratoryJobHistory[]
+
+  @@index([orderId])
+  @@index([orderItemId])
+  @@index([laboratoryId])
+  @@index([status])
+  @@index([sentDate])
+  @@index([expectedReturnDate])
+}
+
+model LaboratoryJobHistory {
+  id             String @id
+  laboratoryJobId String
+
+  previousStatus String?
+  newStatus      String
+  remarks        String?
+
+  changedAt DateTime @default(now())
+
+  laboratoryJob LaboratoryJob @relation(fields: [laboratoryJobId], references: [id], onDelete: Cascade)
+
+  @@index([laboratoryJobId])
+  @@index([changedAt])
+}
+
+
+model LensSupplier {
+  id            String   @id
+  name          String
+  contactPerson String?
+  phone         String?
+  email         String?
+  address       String?
+  gstin         String?
+  notes         String?
+  isActive      Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchases LensPurchase[]
+  bills     LensSupplierBill[]
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model LensPurchase {
+  id String @id
+
+  purchaseNumber String @unique
+
+  orderId     String
+  orderItemId String
+  supplierId  String?
+
+  // Lens specification snapshots
+  lensBrand   String?
+  lensModel   String?
+  lensType    String?
+  lensIndex   String?
+  lensCoating String?
+
+  // Prescription snapshots
+  sphRight  Float?
+  cylRight  Float?
+  axisRight Int?
+  addRight  Float?
+
+  sphLeft  Float?
+  cylLeft  Float?
+  axisLeft Int?
+  addLeft  Float?
+
+  pdDistance Float?
+  pdNear     Float?
+
+  quantity Int @default(1)
+
+  unitCost  Float @default(0)
+  totalCost Float @default(0)
+
+  // Not Ordered, Ordered, Received,
+  // Sent to Lab, Completed, Cancelled
+  status String @default("Not Ordered")
+
+  orderDate           DateTime?
+  expectedArrivalDate DateTime?
+  receivedDate        DateTime?
+
+  notes String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order     SpectacleOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  orderItem OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  supplier  LensSupplier?  @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+
+  supplierBills LensSupplierBillPurchase[]
+
+  @@index([orderId])
+  @@index([orderItemId])
+  @@index([supplierId])
+  @@index([status])
+  @@index([orderDate])
+}
+
+model LensSupplierBill {
+  id String @id
+
+  billNumber   String
+  invoiceNumber String
+
+  supplierId String
+
+  billDate DateTime
+  dueDate  DateTime?
+
+  subtotal    Float @default(0)
+  taxAmount  Float @default(0)
+  totalAmount Float @default(0)
+
+  // Draft, Received, Cancelled
+  status String @default("Draft")
+
+  notes String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  supplier  LensSupplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  purchases LensSupplierBillPurchase[]
+  payments  LensSupplierPayment[]
+
+  @@unique([supplierId, invoiceNumber])
+  @@unique([billNumber])
+  @@index([supplierId])
+  @@index([billDate])
+  @@index([status])
+}
+
+model LensSupplierBillPurchase {
+  id String @id
+
+  billId     String
+  purchaseId String
+
+  // Cost snapshot for this invoice
+  quantity  Int
+  unitCost  Float
+  totalCost Float
+
+  bill LensSupplierBill @relation(fields: [billId], references: [id], onDelete: Cascade)
+  purchase LensPurchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+
+  @@unique([billId, purchaseId])
+  @@index([purchaseId])
+}
+
+model LensSupplierPayment {
+  id String @id
+
+  billId String
+
+  amount Float
+
+  // Cash, UPI, Card, Bank Transfer, Other
+  paymentMethod String
+
+  paymentDate DateTime @default(now())
+  transactionReference String?
+  notes String?
+
+  createdAt DateTime @default(now())
+
+  bill LensSupplierBill @relation(fields: [billId], references: [id], onDelete: Restrict)
+
+  @@index([billId])
+  @@index([paymentDate])
+}
+
+
+model InvoiceSettings {
+  id String @id @default("default")
+
+  // Invoice defaults
+  defaultGstRate       Float  @default(0)
+  defaultPaymentMethod String @default("Cash")
+  paperSize            String @default("A4")
+
+  // Invoice appearance
+  showPaymentHistory Boolean @default(true)
+  footerText         String  @default("Thank you for your visit!")
+  termsAndConditions String  @default("")
+
+  // Payment instructions
+  paymentInstructions String @default("")
+
+  // Bill numbering
+  billNumberPrefix String @default("BILL")
+  billNumberFormat String @default("SHORT")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+model GeneralSettings {
+  id                         String   @id @default("default")
+  dateFormat                 String   @default("DD/MM/YYYY")
+  appointmentDurationMinutes Int      @default(30)
+  lowStockThreshold          Int      @default(3)
+  dashboardDateRange         String   @default("THIS_MONTH")
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+}
+
+
+model Administrator {
+  id                String   @id @default("admin")
+  username          String   @unique
+  passwordHash      String
+  recoveryCodeHash  String?
+  passwordChangedAt DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model OrderNumberSettings {
+  id            String   @id @default("default")
+  prefix        String   @default("ORD")
+  numberDigits  Int      @default(4)
+  startingNumber Int     @default(1)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model OrderNumberSequence {
+  financialYear String   @id
+  nextNumber    Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }

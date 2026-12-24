@@ -37,6 +37,25 @@ const formatDate = (date: Date | string) =>
     year: "numeric",
   });
 
+const getRangeLabel = (range?: string) => {
+  switch (range) {
+    case "TODAY":
+      return "Today";
+
+    case "THIS_WEEK":
+      return "This Week";
+
+    case "THIS_MONTH":
+      return "This Month";
+
+    case "THIS_YEAR":
+      return "This Year";
+
+    default:
+      return "This Month";
+  }
+};
+
 function Dashboard({ onNavigate }: DashboardProps) {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -48,11 +67,19 @@ function Dashboard({ onNavigate }: DashboardProps) {
       setError("");
 
       const result = await window.dashboardAPI.getData();
-      setData(result);
+
+
+
+setData(result);
     } catch (err) {
-      console.error("Dashboard loading failed:", err);
-      setError("Unable to load dashboard data. Please try again.");
-    } finally {
+  console.error("Dashboard loading error:", err);
+
+  setError(
+    err instanceof Error
+      ? err.message
+      : "Unable to load dashboard data."
+  );
+} finally {
       setLoading(false);
     }
   };
@@ -61,38 +88,48 @@ function Dashboard({ onNavigate }: DashboardProps) {
     void loadDashboard();
   }, []);
 
- const stats = [
-  {
-    title: "Today's Sales",
-    value: formatCurrency(data?.summary.todaySales ?? 0),
-    note: "Payments received today",
-    icon: IndianRupee,
-  },
-  {
-    title: "Total Customers",
-    value: String(data?.summary.totalCustomers ?? 0),
-    note: "Registered customers",
-    icon: Users,
-  },
-  
-  {
-    title: "Pending Orders",
-    value: String(data?.summary.pendingOrders ?? 0),
-    note: "Orders to complete",
-    icon: Clock,
-  },
-  {
-    title: "Pending Bills",
-    value: formatCurrency(data?.summary.pendingBillBalance ?? 0),
-    note: `${data?.summary.pendingBillsCount ?? 0} bills with balance`,
-    icon: Wallet,
-  },
-];
+  const rangeLabel = getRangeLabel(data?.dashboardDateRange);
+
+  const stats = [
+    {
+      title: `Sales (${rangeLabel})`,
+      value: formatCurrency(data?.summary.selectedPeriodSales ?? 0),
+      note: `Payments received ${rangeLabel.toLowerCase()}`,
+      icon: IndianRupee,
+    },
+    {
+      title: "Total Customers",
+      value: String(data?.summary.totalCustomers ?? 0),
+      note: "Registered customers",
+      icon: Users,
+    },
+    {
+      title: "Pending Orders",
+      value: String(data?.summary.pendingOrders ?? 0),
+      note: "Orders to complete",
+      icon: Clock,
+    },
+    {
+      title: "Pending Bills",
+      value: formatCurrency(data?.summary.pendingBillBalance ?? 0),
+      note: `${data?.summary.pendingBillsCount ?? 0} bills with balance`,
+      icon: Wallet,
+    },
+  ];
 
   const maxSales = Math.max(
     ...(data?.salesOverview.map((day) => day.amount) ?? [0]),
     1
   );
+
+  const chartDescription =
+    data?.dashboardDateRange === "TODAY"
+      ? "Payments received today"
+      : data?.dashboardDateRange === "THIS_WEEK"
+        ? "Daily payments received this week"
+        : data?.dashboardDateRange === "THIS_YEAR"
+          ? "Monthly payments received this year"
+          : "Daily payments received this month";
 
   return (
     <section className="dashboard">
@@ -133,9 +170,7 @@ function Dashboard({ onNavigate }: DashboardProps) {
                 </div>
               </div>
 
-              <h2>
-                {loading ? "..." : stat.value}
-              </h2>
+              <h2>{loading ? "..." : stat.value}</h2>
 
               <p>{stat.note}</p>
             </div>
@@ -148,7 +183,7 @@ function Dashboard({ onNavigate }: DashboardProps) {
           <div className="panel-heading">
             <div>
               <h3>Sales Overview</h3>
-              <p>Payments received over the last 7 days</p>
+              <p>{chartDescription}</p>
             </div>
             <TrendingUp size={23} color="#16a085" />
           </div>

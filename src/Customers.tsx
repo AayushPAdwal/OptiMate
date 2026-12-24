@@ -28,6 +28,15 @@ import Orders from "./modules/orders/Orders";
 import Billing from "./modules/billing/Billing";
 import History from "./modules/history/History";
 
+type CustomerRegisterReference = {
+  id: string;
+  customerId: string;
+  financialYear: string;
+  serialNo: number;
+  orderDate: string;
+  createdAt: string;
+};
+
 type Customer = {
   id: string;
   name: string;
@@ -38,6 +47,7 @@ type Customer = {
   address: string;
   notes: string;
   createdAt: string;
+  registerReferences: CustomerRegisterReference[];
 };
 
 type CustomerInput = {
@@ -88,6 +98,12 @@ function Customers({ openCustomerId = null }: CustomersProps) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [showRegisterForm, setShowRegisterForm] = useState(false);
+const [registerSaving, setRegisterSaving] = useState(false);
+const [registerFinancialYear, setRegisterFinancialYear] =
+  useState("2025-26");
+const [registerSerialNo, setRegisterSerialNo] = useState("");
+const [registerOrderDate, setRegisterOrderDate] = useState("");
 
   const [selectedCustomer, setSelectedCustomer] =
     useState<Customer | null>(null);
@@ -106,7 +122,7 @@ function Customers({ openCustomerId = null }: CustomersProps) {
       setLoading(true);
       setError("");
 
-      const result = await api.getAll();
+      const result = (await api.getAll()) as Customer[];
 
       const normalizedCustomers: Customer[] = result.map((customer) => ({
         ...customer,
@@ -116,6 +132,7 @@ function Customers({ openCustomerId = null }: CustomersProps) {
         address: customer.address ?? "",
         notes: customer.notes ?? "",
         createdAt: customer.createdAt ?? "",
+        registerReferences: customer.registerReferences ?? [],
       }));
 
       setCustomers(normalizedCustomers);
@@ -146,15 +163,23 @@ function Customers({ openCustomerId = null }: CustomersProps) {
 }, [openCustomerId, customers, selectedCustomer]);
 
   const filteredCustomers = useMemo(() => {
-    const term = search.toLowerCase().trim();
+  const term = search.toLowerCase().trim();
 
-    return customers.filter(
-      (customer) =>
-        customer.name.toLowerCase().includes(term) ||
-        customer.phone.toLowerCase().includes(term) ||
-        customer.id.toLowerCase().includes(term)
+  return customers.filter((customer) => {
+    const matchesCustomer =
+      customer.name.toLowerCase().includes(term) ||
+      customer.phone.toLowerCase().includes(term) ||
+      customer.id.toLowerCase().includes(term);
+
+    const matchesRegister = customer.registerReferences.some(
+      (reference) =>
+        String(reference.serialNo).includes(term) ||
+        reference.financialYear.toLowerCase().includes(term)
     );
-  }, [customers, search]);
+
+    return matchesCustomer || matchesRegister;
+  });
+}, [customers, search]);
 
   function openAddForm() {
     setEditingId(null);
@@ -196,6 +221,62 @@ function Customers({ openCustomerId = null }: CustomersProps) {
     setShowExaminationForm(false);
     setEditingExamination(null);
   }
+
+  async function handleAddRegisterReference(
+  event: FormEvent<HTMLFormElement>
+) {
+  event.preventDefault();
+
+  if (!selectedCustomer) return;
+
+  const serialNo = Number(registerSerialNo);
+
+  if (!Number.isInteger(serialNo) || serialNo <= 0) {
+    alert("Enter a valid positive register serial number.");
+    return;
+  }
+
+  if (!registerOrderDate) {
+    alert("Please select the original order date.");
+    return;
+  }
+
+  try {
+    setRegisterSaving(true);
+
+    await api.addRegisterReference({
+      customerId: selectedCustomer.id,
+      financialYear: registerFinancialYear,
+      serialNo,
+      orderDate: registerOrderDate,
+    });
+
+    const updatedCustomers = await loadCustomers();
+
+    const updatedCustomer = updatedCustomers.find(
+      (customer) => customer.id === selectedCustomer.id
+    );
+
+    if (updatedCustomer) {
+      setSelectedCustomer(updatedCustomer);
+    }
+
+    setRegisterSerialNo("");
+    setRegisterOrderDate("");
+    setShowRegisterForm(false);
+
+    alert("Historical register reference added successfully.");
+  } catch (err) {
+    console.error("Failed to add register reference:", err);
+    alert(
+      err instanceof Error
+        ? err.message
+        : "Unable to add historical register reference."
+    );
+  } finally {
+    setRegisterSaving(false);
+  }
+}
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -262,6 +343,7 @@ function Customers({ openCustomerId = null }: CustomersProps) {
             address: customerData.address ?? "",
             notes: customerData.notes ?? "",
             createdAt: new Date().toISOString(),
+            registerReferences: [],
           });
         }
       }
@@ -379,6 +461,119 @@ function Customers({ openCustomerId = null }: CustomersProps) {
                 <strong>{selectedCustomer.notes || "No additional notes"}</strong>
               </div>
             </div>
+
+            <div className="profile-section-heading" style={{ marginTop: "30px" }}>
+  <div>
+    <h3>Historical Register References</h3>
+    <p>Original entries from your handwritten order registers</p>
+  </div>
+
+  <button
+    className="customer-primary-btn"
+    onClick={() => setShowRegisterForm((current) => !current)}
+    type="button"
+  >
+    <Plus size={17} />
+    Add Register Entry
+  </button>
+</div>
+
+{showRegisterForm && (
+  <form
+    onSubmit={handleAddRegisterReference}
+    className="customer-register-form"
+    style={{
+      display: "flex",
+      flexWrap: "wrap",
+      gap: "14px",
+      alignItems: "end",
+      padding: "18px",
+      marginBottom: "20px",
+      border: "1px solid #e2e8f0",
+      borderRadius: "10px",
+    }}
+  >
+    <label>
+      Financial Year
+      <select
+        value={registerFinancialYear}
+        onChange={(event) =>
+          setRegisterFinancialYear(event.target.value)
+        }
+        required
+      >
+        <option value="2025-26">2025–26</option>
+        <option value="2026-27">2026–27</option>
+      </select>
+    </label>
+
+    <label>
+      Register Serial Number
+      <input
+        type="number"
+        min="1"
+        required
+        value={registerSerialNo}
+        onChange={(event) => setRegisterSerialNo(event.target.value)}
+        placeholder="e.g. 25"
+      />
+    </label>
+
+    <label>
+      Original Order Date
+      <input
+        type="date"
+        required
+        value={registerOrderDate}
+        onChange={(event) => setRegisterOrderDate(event.target.value)}
+      />
+    </label>
+
+    <button
+      type="submit"
+      className="customer-primary-btn"
+      disabled={registerSaving}
+    >
+      {registerSaving ? "Saving..." : "Save Entry"}
+    </button>
+
+    <button
+      type="button"
+      className="customer-cancel-btn"
+      onClick={() => setShowRegisterForm(false)}
+      disabled={registerSaving}
+    >
+      Cancel
+    </button>
+  </form>
+)}
+
+{selectedCustomer.registerReferences.length > 0 ? (
+  <div className="customer-table-scroll">
+    <table className="customer-table">
+      <thead>
+        <tr>
+          <th>Financial Year</th>
+          <th>Register Serial No.</th>
+          <th>Original Order Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {selectedCustomer.registerReferences.map((reference) => (
+          <tr key={reference.id}>
+            <td>{reference.financialYear}</td>
+            <td><strong>#{reference.serialNo}</strong></td>
+            <td>{formatDate(reference.orderDate)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+) : (
+  <p style={{ color: "#64748b", padding: "16px 0" }}>
+    No historical register references have been added for this customer.
+  </p>
+)}
           </>
         );
 
@@ -628,7 +823,7 @@ function Customers({ openCustomerId = null }: CustomersProps) {
             <Search size={18} />
             <input
               type="text"
-              placeholder="Search name, phone or ID..."
+              placeholder="Search name, phone, ID or register serial..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -653,17 +848,18 @@ function Customers({ openCustomerId = null }: CustomersProps) {
             <thead>
               <tr>
                 <th>Customer</th>
-                <th>Customer ID</th>
-                <th>Phone</th>
-                <th>Email</th>
-                <th>Actions</th>
+<th>Customer ID</th>
+<th>Phone</th>
+<th>Email</th>
+<th>Historical Register References</th>
+<th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={5}>
+                  <td colSpan={6}>
                     <div className="customer-empty">
                       Loading customers...
                     </div>
@@ -683,11 +879,29 @@ function Customers({ openCustomerId = null }: CustomersProps) {
                       </td>
 
                       <td>{customer.id}</td>
-                      <td>{customer.phone}</td>
-                      <td>{customer.email || "—"}</td>
+<td>{customer.phone}</td>
+<td>{customer.email || "—"}</td>
 
-                      <td>
-                        <div className="customer-actions">
+<td>
+  {customer.registerReferences.length > 0 ? (
+    <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+      {customer.registerReferences.map((reference) => (
+        <span key={reference.id}>
+          <strong>#{reference.serialNo}</strong>
+          {" · "}
+          {reference.financialYear}
+          {" · "}
+          {formatDate(reference.orderDate)}
+        </span>
+      ))}
+    </div>
+  ) : (
+    "—"
+  )}
+</td>
+
+<td>
+  <div className="customer-actions">
                           <button
                             className="customer-view-btn"
                             title="View customer profile"
@@ -718,7 +932,7 @@ function Customers({ openCustomerId = null }: CustomersProps) {
 
                   {filteredCustomers.length === 0 && (
                     <tr>
-                      <td colSpan={5}>
+                      <td colSpan={6}>
                         <div className="customer-empty">
                           <Users size={38} />
                           <strong>

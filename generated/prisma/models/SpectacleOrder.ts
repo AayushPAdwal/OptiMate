@@ -307,6 +307,8 @@ export type SpectacleOrderWhereInput = {
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   items?: Prisma.OrderItemListRelationFilter
   billLink?: Prisma.XOR<Prisma.BillOrderNullableScalarRelationFilter, Prisma.BillOrderWhereInput> | null
+  laboratoryJobs?: Prisma.LaboratoryJobListRelationFilter
+  lensPurchases?: Prisma.LensPurchaseListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
 }
 
@@ -328,6 +330,8 @@ export type SpectacleOrderOrderByWithRelationInput = {
   customer?: Prisma.CustomerOrderByWithRelationInput
   items?: Prisma.OrderItemOrderByRelationAggregateInput
   billLink?: Prisma.BillOrderOrderByWithRelationInput
+  laboratoryJobs?: Prisma.LaboratoryJobOrderByRelationAggregateInput
+  lensPurchases?: Prisma.LensPurchaseOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
 }
 
@@ -352,6 +356,8 @@ export type SpectacleOrderWhereUniqueInput = Prisma.AtLeast<{
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   items?: Prisma.OrderItemListRelationFilter
   billLink?: Prisma.XOR<Prisma.BillOrderNullableScalarRelationFilter, Prisma.BillOrderWhereInput> | null
+  laboratoryJobs?: Prisma.LaboratoryJobListRelationFilter
+  lensPurchases?: Prisma.LensPurchaseListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
 }, "id" | "orderNumber">
 
@@ -414,6 +420,8 @@ export type SpectacleOrderCreateInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   billLink?: Prisma.BillOrderCreateNestedOneWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobCreateNestedManyWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
 }
 
@@ -434,6 +442,8 @@ export type SpectacleOrderUncheckedCreateInput = {
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
   billLink?: Prisma.BillOrderUncheckedCreateNestedOneWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedCreateNestedManyWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput
 }
 
@@ -454,6 +464,8 @@ export type SpectacleOrderUpdateInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   billLink?: Prisma.BillOrderUpdateOneWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUpdateManyWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
 }
 
@@ -474,6 +486,8 @@ export type SpectacleOrderUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
   billLink?: Prisma.BillOrderUncheckedUpdateOneWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedUpdateManyWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -708,6 +722,34 @@ export type SpectacleOrderUpdateOneWithoutPaymentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SpectacleOrderUpdateToOneWithWhereWithoutPaymentsInput, Prisma.SpectacleOrderUpdateWithoutPaymentsInput>, Prisma.SpectacleOrderUncheckedUpdateWithoutPaymentsInput>
 }
 
+export type SpectacleOrderCreateNestedOneWithoutLaboratoryJobsInput = {
+  create?: Prisma.XOR<Prisma.SpectacleOrderCreateWithoutLaboratoryJobsInput, Prisma.SpectacleOrderUncheckedCreateWithoutLaboratoryJobsInput>
+  connectOrCreate?: Prisma.SpectacleOrderCreateOrConnectWithoutLaboratoryJobsInput
+  connect?: Prisma.SpectacleOrderWhereUniqueInput
+}
+
+export type SpectacleOrderUpdateOneRequiredWithoutLaboratoryJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.SpectacleOrderCreateWithoutLaboratoryJobsInput, Prisma.SpectacleOrderUncheckedCreateWithoutLaboratoryJobsInput>
+  connectOrCreate?: Prisma.SpectacleOrderCreateOrConnectWithoutLaboratoryJobsInput
+  upsert?: Prisma.SpectacleOrderUpsertWithoutLaboratoryJobsInput
+  connect?: Prisma.SpectacleOrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpectacleOrderUpdateToOneWithWhereWithoutLaboratoryJobsInput, Prisma.SpectacleOrderUpdateWithoutLaboratoryJobsInput>, Prisma.SpectacleOrderUncheckedUpdateWithoutLaboratoryJobsInput>
+}
+
+export type SpectacleOrderCreateNestedOneWithoutLensPurchasesInput = {
+  create?: Prisma.XOR<Prisma.SpectacleOrderCreateWithoutLensPurchasesInput, Prisma.SpectacleOrderUncheckedCreateWithoutLensPurchasesInput>
+  connectOrCreate?: Prisma.SpectacleOrderCreateOrConnectWithoutLensPurchasesInput
+  connect?: Prisma.SpectacleOrderWhereUniqueInput
+}
+
+export type SpectacleOrderUpdateOneRequiredWithoutLensPurchasesNestedInput = {
+  create?: Prisma.XOR<Prisma.SpectacleOrderCreateWithoutLensPurchasesInput, Prisma.SpectacleOrderUncheckedCreateWithoutLensPurchasesInput>
+  connectOrCreate?: Prisma.SpectacleOrderCreateOrConnectWithoutLensPurchasesInput
+  upsert?: Prisma.SpectacleOrderUpsertWithoutLensPurchasesInput
+  connect?: Prisma.SpectacleOrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpectacleOrderUpdateToOneWithWhereWithoutLensPurchasesInput, Prisma.SpectacleOrderUpdateWithoutLensPurchasesInput>, Prisma.SpectacleOrderUncheckedUpdateWithoutLensPurchasesInput>
+}
+
 export type SpectacleOrderCreateWithoutCustomerInput = {
   id: string
   orderNumber: string
@@ -724,6 +766,8 @@ export type SpectacleOrderCreateWithoutCustomerInput = {
   updatedAt?: Date | string
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   billLink?: Prisma.BillOrderCreateNestedOneWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobCreateNestedManyWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
 }
 
@@ -743,6 +787,8 @@ export type SpectacleOrderUncheckedCreateWithoutCustomerInput = {
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
   billLink?: Prisma.BillOrderUncheckedCreateNestedOneWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedCreateNestedManyWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput
 }
 
@@ -807,6 +853,8 @@ export type SpectacleOrderCreateWithoutItemsInput = {
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
   billLink?: Prisma.BillOrderCreateNestedOneWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobCreateNestedManyWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
 }
 
@@ -826,6 +874,8 @@ export type SpectacleOrderUncheckedCreateWithoutItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   billLink?: Prisma.BillOrderUncheckedCreateNestedOneWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedCreateNestedManyWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput
 }
 
@@ -861,6 +911,8 @@ export type SpectacleOrderUpdateWithoutItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
   billLink?: Prisma.BillOrderUpdateOneWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUpdateManyWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
 }
 
@@ -880,6 +932,8 @@ export type SpectacleOrderUncheckedUpdateWithoutItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   billLink?: Prisma.BillOrderUncheckedUpdateOneWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedUpdateManyWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -899,6 +953,8 @@ export type SpectacleOrderCreateWithoutBillLinkInput = {
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobCreateNestedManyWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
 }
 
@@ -918,6 +974,8 @@ export type SpectacleOrderUncheckedCreateWithoutBillLinkInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedCreateNestedManyWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedCreateNestedManyWithoutOrderInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput
 }
 
@@ -953,6 +1011,8 @@ export type SpectacleOrderUpdateWithoutBillLinkInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUpdateManyWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
 }
 
@@ -972,6 +1032,8 @@ export type SpectacleOrderUncheckedUpdateWithoutBillLinkInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedUpdateManyWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -992,6 +1054,8 @@ export type SpectacleOrderCreateWithoutPaymentsInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   billLink?: Prisma.BillOrderCreateNestedOneWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobCreateNestedManyWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseCreateNestedManyWithoutOrderInput
 }
 
 export type SpectacleOrderUncheckedCreateWithoutPaymentsInput = {
@@ -1011,6 +1075,8 @@ export type SpectacleOrderUncheckedCreateWithoutPaymentsInput = {
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
   billLink?: Prisma.BillOrderUncheckedCreateNestedOneWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedCreateNestedManyWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type SpectacleOrderCreateOrConnectWithoutPaymentsInput = {
@@ -1046,6 +1112,8 @@ export type SpectacleOrderUpdateWithoutPaymentsInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   billLink?: Prisma.BillOrderUpdateOneWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUpdateManyWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUpdateManyWithoutOrderNestedInput
 }
 
 export type SpectacleOrderUncheckedUpdateWithoutPaymentsInput = {
@@ -1065,6 +1133,208 @@ export type SpectacleOrderUncheckedUpdateWithoutPaymentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
   billLink?: Prisma.BillOrderUncheckedUpdateOneWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedUpdateManyWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedUpdateManyWithoutOrderNestedInput
+}
+
+export type SpectacleOrderCreateWithoutLaboratoryJobsInput = {
+  id: string
+  orderNumber: string
+  orderDate?: Date | string
+  expectedDeliveryDate?: Date | string | null
+  status?: string
+  subtotal?: number
+  discount?: number
+  taxAmount?: number
+  totalAmount?: number
+  advanceAmount?: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
+  items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  billLink?: Prisma.BillOrderCreateNestedOneWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseCreateNestedManyWithoutOrderInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
+}
+
+export type SpectacleOrderUncheckedCreateWithoutLaboratoryJobsInput = {
+  id: string
+  orderNumber: string
+  customerId: string
+  orderDate?: Date | string
+  expectedDeliveryDate?: Date | string | null
+  status?: string
+  subtotal?: number
+  discount?: number
+  taxAmount?: number
+  totalAmount?: number
+  advanceAmount?: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  billLink?: Prisma.BillOrderUncheckedCreateNestedOneWithoutOrderInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedCreateNestedManyWithoutOrderInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput
+}
+
+export type SpectacleOrderCreateOrConnectWithoutLaboratoryJobsInput = {
+  where: Prisma.SpectacleOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpectacleOrderCreateWithoutLaboratoryJobsInput, Prisma.SpectacleOrderUncheckedCreateWithoutLaboratoryJobsInput>
+}
+
+export type SpectacleOrderUpsertWithoutLaboratoryJobsInput = {
+  update: Prisma.XOR<Prisma.SpectacleOrderUpdateWithoutLaboratoryJobsInput, Prisma.SpectacleOrderUncheckedUpdateWithoutLaboratoryJobsInput>
+  create: Prisma.XOR<Prisma.SpectacleOrderCreateWithoutLaboratoryJobsInput, Prisma.SpectacleOrderUncheckedCreateWithoutLaboratoryJobsInput>
+  where?: Prisma.SpectacleOrderWhereInput
+}
+
+export type SpectacleOrderUpdateToOneWithWhereWithoutLaboratoryJobsInput = {
+  where?: Prisma.SpectacleOrderWhereInput
+  data: Prisma.XOR<Prisma.SpectacleOrderUpdateWithoutLaboratoryJobsInput, Prisma.SpectacleOrderUncheckedUpdateWithoutLaboratoryJobsInput>
+}
+
+export type SpectacleOrderUpdateWithoutLaboratoryJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expectedDeliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  advanceAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
+  items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  billLink?: Prisma.BillOrderUpdateOneWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUpdateManyWithoutOrderNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
+}
+
+export type SpectacleOrderUncheckedUpdateWithoutLaboratoryJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expectedDeliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  advanceAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  billLink?: Prisma.BillOrderUncheckedUpdateOneWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedUpdateManyWithoutOrderNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput
+}
+
+export type SpectacleOrderCreateWithoutLensPurchasesInput = {
+  id: string
+  orderNumber: string
+  orderDate?: Date | string
+  expectedDeliveryDate?: Date | string | null
+  status?: string
+  subtotal?: number
+  discount?: number
+  taxAmount?: number
+  totalAmount?: number
+  advanceAmount?: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.CustomerCreateNestedOneWithoutOrdersInput
+  items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  billLink?: Prisma.BillOrderCreateNestedOneWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobCreateNestedManyWithoutOrderInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput
+}
+
+export type SpectacleOrderUncheckedCreateWithoutLensPurchasesInput = {
+  id: string
+  orderNumber: string
+  customerId: string
+  orderDate?: Date | string
+  expectedDeliveryDate?: Date | string | null
+  status?: string
+  subtotal?: number
+  discount?: number
+  taxAmount?: number
+  totalAmount?: number
+  advanceAmount?: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  billLink?: Prisma.BillOrderUncheckedCreateNestedOneWithoutOrderInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedCreateNestedManyWithoutOrderInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput
+}
+
+export type SpectacleOrderCreateOrConnectWithoutLensPurchasesInput = {
+  where: Prisma.SpectacleOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpectacleOrderCreateWithoutLensPurchasesInput, Prisma.SpectacleOrderUncheckedCreateWithoutLensPurchasesInput>
+}
+
+export type SpectacleOrderUpsertWithoutLensPurchasesInput = {
+  update: Prisma.XOR<Prisma.SpectacleOrderUpdateWithoutLensPurchasesInput, Prisma.SpectacleOrderUncheckedUpdateWithoutLensPurchasesInput>
+  create: Prisma.XOR<Prisma.SpectacleOrderCreateWithoutLensPurchasesInput, Prisma.SpectacleOrderUncheckedCreateWithoutLensPurchasesInput>
+  where?: Prisma.SpectacleOrderWhereInput
+}
+
+export type SpectacleOrderUpdateToOneWithWhereWithoutLensPurchasesInput = {
+  where?: Prisma.SpectacleOrderWhereInput
+  data: Prisma.XOR<Prisma.SpectacleOrderUpdateWithoutLensPurchasesInput, Prisma.SpectacleOrderUncheckedUpdateWithoutLensPurchasesInput>
+}
+
+export type SpectacleOrderUpdateWithoutLensPurchasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expectedDeliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  advanceAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutOrdersNestedInput
+  items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  billLink?: Prisma.BillOrderUpdateOneWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUpdateManyWithoutOrderNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
+}
+
+export type SpectacleOrderUncheckedUpdateWithoutLensPurchasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expectedDeliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  advanceAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  billLink?: Prisma.BillOrderUncheckedUpdateOneWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedUpdateManyWithoutOrderNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type SpectacleOrderCreateManyCustomerInput = {
@@ -1099,6 +1369,8 @@ export type SpectacleOrderUpdateWithoutCustomerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   billLink?: Prisma.BillOrderUpdateOneWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUpdateManyWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput
 }
 
@@ -1118,6 +1390,8 @@ export type SpectacleOrderUncheckedUpdateWithoutCustomerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
   billLink?: Prisma.BillOrderUncheckedUpdateOneWithoutOrderNestedInput
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedUpdateManyWithoutOrderNestedInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedUpdateManyWithoutOrderNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -1144,11 +1418,15 @@ export type SpectacleOrderUncheckedUpdateManyWithoutCustomerInput = {
 
 export type SpectacleOrderCountOutputType = {
   items: number
+  laboratoryJobs: number
+  lensPurchases: number
   payments: number
 }
 
 export type SpectacleOrderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   items?: boolean | SpectacleOrderCountOutputTypeCountItemsArgs
+  laboratoryJobs?: boolean | SpectacleOrderCountOutputTypeCountLaboratoryJobsArgs
+  lensPurchases?: boolean | SpectacleOrderCountOutputTypeCountLensPurchasesArgs
   payments?: boolean | SpectacleOrderCountOutputTypeCountPaymentsArgs
 }
 
@@ -1167,6 +1445,20 @@ export type SpectacleOrderCountOutputTypeDefaultArgs<ExtArgs extends runtime.Typ
  */
 export type SpectacleOrderCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.OrderItemWhereInput
+}
+
+/**
+ * SpectacleOrderCountOutputType without action
+ */
+export type SpectacleOrderCountOutputTypeCountLaboratoryJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LaboratoryJobWhereInput
+}
+
+/**
+ * SpectacleOrderCountOutputType without action
+ */
+export type SpectacleOrderCountOutputTypeCountLensPurchasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LensPurchaseWhereInput
 }
 
 /**
@@ -1195,6 +1487,8 @@ export type SpectacleOrderSelect<ExtArgs extends runtime.Types.Extensions.Intern
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   items?: boolean | Prisma.SpectacleOrder$itemsArgs<ExtArgs>
   billLink?: boolean | Prisma.SpectacleOrder$billLinkArgs<ExtArgs>
+  laboratoryJobs?: boolean | Prisma.SpectacleOrder$laboratoryJobsArgs<ExtArgs>
+  lensPurchases?: boolean | Prisma.SpectacleOrder$lensPurchasesArgs<ExtArgs>
   payments?: boolean | Prisma.SpectacleOrder$paymentsArgs<ExtArgs>
   _count?: boolean | Prisma.SpectacleOrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["spectacleOrder"]>
@@ -1257,6 +1551,8 @@ export type SpectacleOrderInclude<ExtArgs extends runtime.Types.Extensions.Inter
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   items?: boolean | Prisma.SpectacleOrder$itemsArgs<ExtArgs>
   billLink?: boolean | Prisma.SpectacleOrder$billLinkArgs<ExtArgs>
+  laboratoryJobs?: boolean | Prisma.SpectacleOrder$laboratoryJobsArgs<ExtArgs>
+  lensPurchases?: boolean | Prisma.SpectacleOrder$lensPurchasesArgs<ExtArgs>
   payments?: boolean | Prisma.SpectacleOrder$paymentsArgs<ExtArgs>
   _count?: boolean | Prisma.SpectacleOrderCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1273,6 +1569,8 @@ export type $SpectacleOrderPayload<ExtArgs extends runtime.Types.Extensions.Inte
     customer: Prisma.$CustomerPayload<ExtArgs>
     items: Prisma.$OrderItemPayload<ExtArgs>[]
     billLink: Prisma.$BillOrderPayload<ExtArgs> | null
+    laboratoryJobs: Prisma.$LaboratoryJobPayload<ExtArgs>[]
+    lensPurchases: Prisma.$LensPurchasePayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1687,6 +1985,8 @@ export interface Prisma__SpectacleOrderClient<T, Null = never, ExtArgs extends r
   customer<T extends Prisma.CustomerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerDefaultArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.SpectacleOrder$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpectacleOrder$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   billLink<T extends Prisma.SpectacleOrder$billLinkArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpectacleOrder$billLinkArgs<ExtArgs>>): Prisma.Prisma__BillOrderClient<runtime.Types.Result.GetResult<Prisma.$BillOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  laboratoryJobs<T extends Prisma.SpectacleOrder$laboratoryJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpectacleOrder$laboratoryJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LaboratoryJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lensPurchases<T extends Prisma.SpectacleOrder$lensPurchasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpectacleOrder$lensPurchasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LensPurchasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.SpectacleOrder$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpectacleOrder$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2170,6 +2470,54 @@ export type SpectacleOrder$billLinkArgs<ExtArgs extends runtime.Types.Extensions
    */
   include?: Prisma.BillOrderInclude<ExtArgs> | null
   where?: Prisma.BillOrderWhereInput
+}
+
+/**
+ * SpectacleOrder.laboratoryJobs
+ */
+export type SpectacleOrder$laboratoryJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LaboratoryJob
+   */
+  select?: Prisma.LaboratoryJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LaboratoryJob
+   */
+  omit?: Prisma.LaboratoryJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LaboratoryJobInclude<ExtArgs> | null
+  where?: Prisma.LaboratoryJobWhereInput
+  orderBy?: Prisma.LaboratoryJobOrderByWithRelationInput | Prisma.LaboratoryJobOrderByWithRelationInput[]
+  cursor?: Prisma.LaboratoryJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LaboratoryJobScalarFieldEnum | Prisma.LaboratoryJobScalarFieldEnum[]
+}
+
+/**
+ * SpectacleOrder.lensPurchases
+ */
+export type SpectacleOrder$lensPurchasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LensPurchase
+   */
+  select?: Prisma.LensPurchaseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LensPurchase
+   */
+  omit?: Prisma.LensPurchaseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LensPurchaseInclude<ExtArgs> | null
+  where?: Prisma.LensPurchaseWhereInput
+  orderBy?: Prisma.LensPurchaseOrderByWithRelationInput | Prisma.LensPurchaseOrderByWithRelationInput[]
+  cursor?: Prisma.LensPurchaseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LensPurchaseScalarFieldEnum | Prisma.LensPurchaseScalarFieldEnum[]
 }
 
 /**

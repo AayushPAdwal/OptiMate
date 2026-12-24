@@ -33,18 +33,7 @@ function convertDate(
   return date;
 }
 
-function generateBillNumber() {
-  const date = new Date()
-    .toISOString()
-    .slice(0, 10)
-    .replace(/-/g, "");
 
-  const uniquePart = randomUUID()
-    .slice(0, 8)
-    .toUpperCase();
-
-  return `BILL-${date}-${uniquePart}`;
-}
 
 function includeBillDetails() {
   return {
@@ -217,15 +206,73 @@ export function registerBillingHandlers(
           );
         }
 
-        const totals = calculateBillTotals(
-          orders.map((order) => order.totalAmount),
-          additionalDiscount
-        );
+        // Load invoice settings for this new bill.
+const invoiceSettings = await tx.invoiceSettings.findUnique({
+  where: { id: "default" },
+});
+
+const gstRate = invoiceSettings?.defaultGstRate ?? 0;
+const billNumberPrefix =
+  invoiceSettings?.billNumberPrefix?.trim() || "BILL";
+const billNumberFormat =
+  invoiceSettings?.billNumberFormat || "SHORT";
+
+// Calculate the new bill totals using the saved GST rate.
+const totals = calculateBillTotals(
+  orders.map((order) => ({
+    subtotal: order.subtotal,
+    discount: order.discount,
+    totalAmount: order.totalAmount,
+  })),
+  additionalDiscount,
+  gstRate
+);
+
+// Generate a unique sequential bill number.
+// Existing bill numbers are never changed.
+const datePart = new Date()
+  .toISOString()
+  .slice(0, 10)
+  .replace(/-/g, "");
+
+const numberBase =
+  billNumberFormat === "DATE"
+    ? `${billNumberPrefix}-${datePart}`
+    : billNumberPrefix;
+
+const existingNumbers = await tx.bill.findMany({
+  where: {
+    billNumber: {
+      startsWith: `${numberBase}-`,
+    },
+  },
+  select: {
+    billNumber: true,
+  },
+});
+
+let highestSequence = 0;
+
+for (const existing of existingNumbers) {
+  const suffix = existing.billNumber.slice(
+    numberBase.length + 1
+  );
+
+  if (/^\d+$/.test(suffix)) {
+    highestSequence = Math.max(
+      highestSequence,
+      Number(suffix)
+    );
+  }
+}
+
+const billNumber =
+  `${numberBase}-${String(highestSequence + 1).padStart(5, "0")}`;
 
         const bill = await tx.bill.create({
           data: {
             id: data.id,
-            billNumber: generateBillNumber(),
+            billNumber,
             customerId: data.customerId,
             billDate: new Date(),
             ...totals,

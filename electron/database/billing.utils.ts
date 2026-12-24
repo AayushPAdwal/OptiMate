@@ -11,38 +11,73 @@ export function validateMoney(value: number, field: string) {
   }
 }
 
+
 export function calculateBillTotals(
-  orderTotals: number[],
-  additionalDiscount: number
+  orders: Array<{
+    subtotal: number;
+    discount: number;
+    totalAmount: number;
+  }>,
+  additionalDiscount: number,
+  gstRate: number = 0
 ) {
   validateMoney(additionalDiscount, "Additional discount");
+  validateMoney(gstRate, "GST rate");
+
+  if (gstRate > 100) {
+    throw new Error("GST rate cannot exceed 100%.");
+  }
+
+  for (const order of orders) {
+    validateMoney(order.subtotal, "Order subtotal");
+    validateMoney(order.discount, "Order discount");
+    validateMoney(order.totalAmount, "Order total");
+
+    if (order.discount > order.subtotal) {
+      throw new Error("Order discount cannot exceed order subtotal.");
+    }
+  }
 
   const subtotal = roundMoney(
-    orderTotals.reduce((sum, amount) => sum + amount, 0)
+    orders.reduce((sum, order) => sum + order.subtotal, 0)
   );
 
-  if (additionalDiscount > subtotal) {
+  const orderDiscount = roundMoney(
+    orders.reduce((sum, order) => sum + order.discount, 0)
+  );
+
+  const discountedSubtotal = roundMoney(
+    subtotal - orderDiscount
+  );
+
+  if (additionalDiscount > discountedSubtotal) {
     throw new Error(
-      "Additional discount cannot exceed the bill subtotal."
+      "Additional discount cannot exceed the amount after order discounts."
     );
   }
 
-  const gstRate = 0;
-  const gstAmount = 0;
+  const taxableAmount = roundMoney(
+    discountedSubtotal - additionalDiscount
+  );
+
+  const gstAmount = roundMoney(
+    taxableAmount * (gstRate / 100)
+  );
 
   const totalAmount = roundMoney(
-    subtotal - additionalDiscount + gstAmount
+    taxableAmount + gstAmount
   );
 
   return {
     subtotal,
-    orderDiscount: 0,
+    orderDiscount,
     additionalDiscount: roundMoney(additionalDiscount),
     gstRate,
     gstAmount,
     totalAmount,
   };
 }
+
 
 export function getPaymentSummary(
   totalAmount: number,

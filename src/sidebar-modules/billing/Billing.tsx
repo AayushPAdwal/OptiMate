@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   Receipt,
@@ -26,6 +25,12 @@ type Bill = Awaited<
 type ShopProfile = NonNullable<
   Awaited<ReturnType<typeof window.shopProfileAPI.get>>
 >;
+
+type InvoiceSettings = Awaited<
+  ReturnType<typeof window.invoiceSettingsAPI.get>
+>;
+
+type InvoicePageSize = "A4" | "A5";
 
 type PaymentMethod = "Cash" | "UPI" | "Card" | "Bank Transfer" | "Other";
 
@@ -70,9 +75,12 @@ function escapeHtml(value: unknown) {
 }
 
 
+
 function createInvoiceHtml(
   bill: Bill,
-  shopProfile: ShopProfile | null
+  shopProfile: ShopProfile | null,
+  settings: InvoiceSettings,
+  pageSize: InvoicePageSize = "A4"
 ) {
   const customer = bill.customer;
 
@@ -92,46 +100,34 @@ function createInvoiceHtml(
   const logoHtml = shopProfile?.logoDataUrl
     ? `<img class="shop-logo" src="${escapeHtml(
         shopProfile.logoDataUrl
-      )}" alt="Shop Logo" />`
+      )}" alt="Ganesh Optician Logo" />`
     : "";
-
-  const shopDetailsHtml = `
-    ${shopAddress ? `<p><strong>Address:</strong> ${escapeHtml(shopAddress)}</p>` : ""}
-    ${mobileNumbers ? `<p><strong>Mobile:</strong> ${escapeHtml(mobileNumbers)}</p>` : ""}
-    ${whatsappNumbers ? `<p><strong>WhatsApp:</strong> ${escapeHtml(whatsappNumbers)}</p>` : ""}
-    ${shopProfile?.email ? `<p><strong>Email:</strong> ${escapeHtml(shopProfile.email)}</p>` : ""}
-    ${shopProfile?.gstin ? `<p><strong>GSTIN:</strong> ${escapeHtml(shopProfile.gstin)}</p>` : ""}
-  `;
 
   const orderRows = bill.orders
     .map((billOrder) => {
       const items = billOrder.order.items
         .map((item) => {
-          const description = [
+          const frameDescription = [
             item.frameBrand,
             item.frameModel,
             item.frameColor,
             item.frameSize ? `Size ${item.frameSize}` : null,
-          ]
-            .filter(Boolean)
-            .join(" ");
+          ].filter(Boolean).join(" ");
 
           const lensDescription = [
             item.lensBrand,
             item.lensType,
             item.lensIndex ? `Index ${item.lensIndex}` : null,
             item.lensCoating,
-          ]
-            .filter(Boolean)
-            .join(" ");
+          ].filter(Boolean).join(" ");
 
-          const frameRow = description
+          const frameRow = frameDescription
             ? `<tr>
                 <td>Frame</td>
-                <td>${escapeHtml(description)}</td>
-                <td>${item.quantity}</td>
-                <td>${formatCurrency(item.frameUnitPrice)}</td>
-                <td>${formatCurrency(item.frameTotal)}</td>
+                <td>${escapeHtml(frameDescription)}</td>
+                <td class="center">${item.quantity}</td>
+                <td class="amount">${formatCurrency(item.frameUnitPrice)}</td>
+                <td class="amount">${formatCurrency(item.frameTotal)}</td>
               </tr>`
             : "";
 
@@ -139,9 +135,9 @@ function createInvoiceHtml(
             ? `<tr>
                 <td>Lens</td>
                 <td>${escapeHtml(lensDescription)}</td>
-                <td>${item.quantity}</td>
-                <td>${formatCurrency(item.lensUnitPrice)}</td>
-                <td>${formatCurrency(item.lensTotal)}</td>
+                <td class="center">${item.quantity}</td>
+                <td class="amount">${formatCurrency(item.lensUnitPrice)}</td>
+                <td class="amount">${formatCurrency(item.lensTotal)}</td>
               </tr>`
             : "";
 
@@ -151,29 +147,204 @@ function createInvoiceHtml(
 
       return `
         <tr class="order-heading">
-          <td colspan="5">Order: ${escapeHtml(
-            billOrder.orderNumberSnapshot
-          )}</td>
+          <td colspan="5">
+            Order: ${escapeHtml(billOrder.orderNumberSnapshot)}
+          </td>
         </tr>
         ${items}
       `;
     })
     .join("");
 
+      // PRESCRIPTION DETAILS FOR EACH ORDER
+  const prescriptionHtml = bill.orders
+    .map((billOrder) => {
+      const prescriptionItems = billOrder.order.items.filter((item) =>
+        [
+          item.sphRight,
+          item.cylRight,
+          item.axisRight,
+          item.addRight,
+          item.sphLeft,
+          item.cylLeft,
+          item.axisLeft,
+          item.addLeft,
+          item.pdDistance,
+          item.pdNear,
+        ].some((value) => value !== null && value !== undefined)
+      );
+
+      if (prescriptionItems.length === 0) return "";
+
+      return prescriptionItems
+        .map((item, index) => `
+          <div class="prescription-block">
+            <p class="prescription-order">
+              
+              ${prescriptionItems.length > 1 ? ` · Item ${index + 1}` : ""}
+            </p>
+
+            <table class="prescription-table">
+              <thead>
+                <tr>
+                  <th>Eye</th>
+                  <th>SPH</th>
+                  <th>CYL</th>
+                  <th>AXIS</th>
+                  <th>ADD</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Right (OD)</strong></td>
+                  <td>${item.sphRight ?? "—"}</td>
+                  <td>${item.cylRight ?? "—"}</td>
+                  <td>${item.axisRight ?? "—"}</td>
+                  <td>${item.addRight ?? "—"}</td>
+                </tr>
+                <tr>
+                  <td><strong>Left (OS)</strong></td>
+                  <td>${item.sphLeft ?? "—"}</td>
+                  <td>${item.cylLeft ?? "—"}</td>
+                  <td>${item.axisLeft ?? "—"}</td>
+                  <td>${item.addLeft ?? "—"}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p class="prescription-pd">
+              <strong>PD Distance:</strong> ${item.pdDistance ?? "—"} mm
+              &nbsp;&nbsp;
+              <strong>PD Near:</strong> ${item.pdNear ?? "—"} mm
+            </p>
+          </div>
+        `)
+        .join("");
+    })
+    .join("");
+
+  const prescriptionSectionHtml = prescriptionHtml
+    ? `
+      
+      ${prescriptionHtml}
+    `
+    : "";
+
   const paymentRows = bill.payments.length
-    ? bill.payments
-        .map(
-          (payment) => `
-            <tr>
-              <td>${formatDate(payment.paymentDate)}</td>
-              <td>${escapeHtml(payment.paymentMethod)}</td>
-              <td>${escapeHtml(payment.transactionReference || "—")}</td>
-              <td>${formatCurrency(payment.amount)}</td>
-            </tr>
-          `
-        )
-        .join("")
-    : `<tr><td colspan="4">No payments recorded.</td></tr>`;
+    ? bill.payments.map((payment) => `
+        <tr>
+          <td>${formatDate(payment.paymentDate)}</td>
+          <td>${escapeHtml(payment.paymentMethod)}</td>
+          <td>${escapeHtml(payment.transactionReference || "—")}</td>
+          <td class="amount">${formatCurrency(payment.amount)}</td>
+        </tr>
+      `).join("")
+    : `<tr><td colspan="4" class="center">No payments recorded.</td></tr>`;
+
+      const formatSettingsText = (value: string) =>
+    escapeHtml(value).replace(/\r?\n/g, "<br>");
+
+  const paymentHistoryHtml = settings.showPaymentHistory
+    ? `
+      <h2 class="section-title">Payment History</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Payment Method</th>
+            <th>Transaction Reference</th>
+            <th class="amount">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${paymentRows}
+        </tbody>
+      </table>
+    `
+    : "";
+
+  const termsHtml = settings.termsAndConditions.trim()
+    ? `
+      <section class="invoice-extra-section">
+        <h2 class="section-title">Terms &amp; Conditions</h2>
+        <p>${formatSettingsText(settings.termsAndConditions)}</p>
+      </section>
+    `
+    : "";
+
+  const paymentInstructionsHtml = settings.paymentInstructions.trim()
+    ? `
+      <section class="invoice-extra-section">
+        <h2 class="section-title">Payment Instructions</h2>
+        <p>${formatSettingsText(settings.paymentInstructions)}</p>
+      </section>
+    `
+    : "";
+
+  const footerMessage = settings.footerText.trim()
+    ? formatSettingsText(settings.footerText)
+    : "";
+
+  const shopAddressHtml = shopAddress
+  ? `<p>${escapeHtml(shopAddress)}</p>`
+  : "";
+
+const shopOtherContactHtml = `
+  ${mobileNumbers ? `<p><strong>Mobile:</strong> ${escapeHtml(mobileNumbers)}</p>` : ""}
+  ${whatsappNumbers ? `<p><strong>WhatsApp:</strong> ${escapeHtml(whatsappNumbers)}</p>` : ""}
+  ${shopProfile?.email ? `<p><strong>Email:</strong> ${escapeHtml(shopProfile.email)}</p>` : ""}
+  ${shopProfile?.gstin ? `<p><strong>GSTIN:</strong> ${escapeHtml(shopProfile.gstin)}</p>` : ""}
+`;
+
+  const totalsRows = `
+    <tr>
+      <td>Subtotal</td>
+      <td>${formatCurrency(bill.subtotal)}</td>
+    </tr>
+
+    ${
+      bill.orderDiscount > 0
+        ? `<tr>
+            <td>Order Discounts</td>
+            <td>-${formatCurrency(bill.orderDiscount)}</td>
+          </tr>`
+        : ""
+    }
+
+    ${
+      bill.additionalDiscount > 0
+        ? `<tr>
+            <td>Additional Discount</td>
+            <td>-${formatCurrency(bill.additionalDiscount)}</td>
+          </tr>`
+        : ""
+    }
+
+    ${
+      bill.gstAmount > 0
+        ? `<tr>
+            <td>GST</td>
+            <td>${formatCurrency(bill.gstAmount)}</td>
+          </tr>`
+        : ""
+    }
+
+    <tr class="grand-total">
+      <td>Bill Total</td>
+      <td>${formatCurrency(bill.totalAmount)}</td>
+    </tr>
+
+    <tr>
+      <td>Amount Received</td>
+      <td>${formatCurrency(bill.paidAmount)}</td>
+    </tr>
+
+    <tr class="balance">
+      <td>Balance Due</td>
+      <td>${formatCurrency(bill.balanceAmount)}</td>
+    </tr>
+  `;
 
   return `
     <!DOCTYPE html>
@@ -181,267 +352,668 @@ function createInvoiceHtml(
     <head>
       <meta charset="UTF-8" />
       <title>${escapeHtml(bill.billNumber)}</title>
+
       <style>
-        * { box-sizing: border-box; }
+        * {
+          box-sizing: border-box;
+        }
 
         body {
-          font-family: Arial, sans-serif;
-          color: #222;
-          font-size: 12px;
           margin: 0;
+          padding: 0;
+          font-family: Arial, Helvetica, sans-serif;
+          color: #252525;
+          font-size: 12px;
+          line-height: 1.5;
+          background: #fff;
         }
 
-        h1 { margin: 0; font-size: 23px; }
-        h2 { font-size: 15px; margin: 25px 0 10px; }
-        p { margin: 5px 0; }
+        .invoice-page {
+          width: 100%;
+          max-width: 190mm;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+        }
 
-        .header {
+    
+
+   /* SHOP HEADER */
+
+.shop-header {
+  display: grid;
+  grid-template-columns: 145px minmax(0, 1fr) 195px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 3px 9px;
+  border-bottom: 2px solid #222;
+  min-height: 120px;
+}
+
+.shop-logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.shop-logo {
+  width: 145px;
+  height: 110px;
+  object-fit: contain;
+  object-position: left center;
+  display: block;
+}
+
+.shop-identity {
+  text-align: center;
+  min-width: 0;
+}
+
+.shop-name {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  line-height: 1.15;
+   color: #c62828;
+}
+
+.shop-address {
+  margin-top: 5px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #444;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.shop-address p {
+  margin: 0;
+}
+
+.shop-contact {
+  min-width: 0;
+  text-align: right;
+  align-self: center;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #444;
+  overflow-wrap: anywhere;
+}
+
+.shop-contact p {
+  margin: 1px 0;
+}
+        /* INVOICE TITLE */
+
+        .invoice-title-section {
+          text-align: center;
+          padding: 10px 0 8px;
+        }
+
+        .invoice-title {
+          display: inline-block;
+          margin: 0;
+          padding: 5px 32px;
+          font-size: 20px;
+          letter-spacing: 3px;
+          font-weight: 800;
+          border-top: 1px solid #333;
+          border-bottom: 1px solid #333;
+        }
+
+        .invoice-meta {
           display: flex;
           justify-content: space-between;
-          align-items: flex-start;
-          gap: 20px;
-          border-bottom: 2px solid #222;
-          padding-bottom: 15px;
-        }
-
-        .shop-brand {
-          display: flex;
-          align-items: flex-start;
-          gap: 14px;
-          min-width: 0;
-        }
-
-        .shop-logo {
-          width: 85px;
-          height: 85px;
-          object-fit: contain;
-        }
-
-        .shop-identity {
-          min-width: 0;
-        }
-
-                .shop-contact {
-          margin-top: 9px;
+          gap: 15px;
+          margin-top: 8px;
           font-size: 11.5px;
-          line-height: 1.5;
+        }
+
+        .invoice-meta div {
+          flex: 1;
+          padding: 8px 12px;
+          background: #f6f6f6;
+          border: 1px solid #e4e4e4;
+          border-radius: 4px;
+          text-align: center;
+        }
+
+        /* CUSTOMER INFORMATION */
+
+        .customer-section {
+          display: grid;
+          grid-template-columns: 1.4fr 1fr;
+          gap: 15px;
+          margin: 8px 0 10px;
+        }
+
+        .info-box {
+          border: 1px solid #ddd;
+          border-radius: 5px;
+          padding: 7px 10px;
+          min-width: 0;
+        }
+
+        .info-box h3 {
+          margin: 0 0 7px;
+          padding-bottom: 5px;
+          border-bottom: 1px solid #e5e5e5;
+          font-size: 12px;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .info-box p {
+          margin: 3px 0;
           overflow-wrap: anywhere;
         }
 
-        .shop-contact p {
-          margin: 4px 0;
+        /* SECTION HEADINGS */
+
+        .section-title {
+          font-size: 14px;
+          margin: 9px 0 5px;
+          font-weight: 700;
+          color: #222;
         }
 
-        .invoice-heading {
-          flex-shrink: 0;
-          text-align: right;
-        }
-
-        .invoice-heading h2 {
-          margin: 0 0 8px;
-        }
-
-        .muted { color: #666; }
-
-        .details {
-          display: flex;
-          justify-content: space-between;
-          gap: 20px;
-          margin: 20px 0;
-        }
+        /* TABLES */
 
         table {
           width: 100%;
           border-collapse: collapse;
-          margin-top: 10px;
+          margin-top: 7px;
+          font-size: 11.5px;
+        }
+
+        thead {
+          display: table-header-group;
+        }
+
+        tr {
+          page-break-inside: avoid;
+        }
+
+        th {
+          background: #eeeeee;
+          font-weight: 700;
+          color: #222;
         }
 
         th, td {
-          border: 1px solid #ddd;
-          padding: 9px 7px;
+          border: 1px solid #d8d8d8;
+          padding: 5px 6px;
           text-align: left;
+          vertical-align: middle;
         }
 
-        th { background: #f2f2f2; }
+        .center {
+          text-align: center;
+        }
+
+        .amount {
+          text-align: right;
+          white-space: nowrap;
+        }
 
         .order-heading td {
           background: #f5f5f5;
-          font-weight: bold;
+          font-weight: 700;
+          color: #333;
+        }
+
+        /* TOTALS */
+
+        .totals-wrapper {
+          display: flex;
+          justify-content: flex-end;
+          margin-top: 8px;
         }
 
         .totals {
-          width: 300px;
-          margin-left: auto;
-          margin-top: 18px;
+          width: 310px;
+          margin: 0;
         }
 
         .totals td {
           border: none;
-          padding: 5px;
+          padding: 5px 8px;
         }
 
-        .grand-total {
-          font-size: 15px;
-          font-weight: bold;
-          border-top: 2px solid #222;
+        .totals td:last-child {
+          text-align: right;
+          white-space: nowrap;
         }
 
-        .balance {
-          font-weight: bold;
+        .grand-total td {
+          border-top: 2px solid #333;
+          border-bottom: 1px solid #ddd;
+          padding-top: 9px;
+          padding-bottom: 9px;
           font-size: 14px;
+          font-weight: 800;
         }
 
-        .footer {
-          margin-top: 35px;
-          text-align: center;
-          color: #666;
+        .balance td {
+          font-weight: 800;
+          font-size: 13px;
+          color: #222;
           border-top: 1px solid #ddd;
-          padding-top: 12px;
         }
 
-        @page { size: A4; margin: 14mm; }
+        /* NOTES */
+
+        .invoice-notes {
+          margin-top: 15px;
+          padding: 9px 12px;
+          background: #f7f7f7;
+          border-left: 3px solid #777;
+        }
+
+        /* FOOTER */
+
+        .invoice-footer {
+          margin-top: 15px;
+          padding: 8px 10px 3px;
+          text-align: center;
+          border-top: 2px solid #333;
+          color: #555;
+        }
+
+        .footer-shop-name {
+          margin: 5px 0 2px;
+          font-size: 15px;
+          font-weight: 800;
+          letter-spacing: 1px;
+          color: #222;
+          text-transform: uppercase;
+        }
+
+        .footer-thanks {
+          margin: 3px 0;
+          font-size: 12px;
+          font-weight: 600;
+        }
+
+        .footer-message {
+          margin: 3px 0;
+          font-size: 10px;
+          @page
+        }
+
+                .invoice-extra-section {
+          margin-top: 14px;
+          line-height: 1.6;
+          overflow-wrap: anywhere;
+        }
+
+        .invoice-extra-section p {
+          margin: 4px 0;
+        }
+
+        @page {
+          size: A4;
+          margin: 1mm 10mm;
+        }
 
         @media print {
-          body { print-color-adjust: exact; }
+          body {
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+          }
+
+          .invoice-page {
+            max-width: none;
+          }
+
+          .invoice-footer {
+            break-inside: avoid;
+          }
         }
+
+
+${pageSize === "A5" ? `
+        /* A5 BILL-BOOK PRINT LAYOUT */
+
+        @page {
+          size: A5 portrait;
+          margin: 1mm;
+        }
+
+        body {
+          font-size: 10px;
+          line-height: 1.4;
+        }
+
+        .invoice-page {
+          width: 100%;
+          max-width: 134mm;
+          min-height: 196mm;
+        }
+
+        main {
+          flex: 1;
+        }
+
+        /* SHOP HEADER */
+
+        .shop-header {
+          grid-template-columns: 90px minmax(0, 1fr) 130px;
+          min-height: 82px;
+          gap: 5px;
+          padding: 4px 0 7px;
+        }
+
+        .shop-logo {
+          width: 86px;
+          height: 70px;
+        }
+
+        .shop-name {
+          font-size: 20px;
+          letter-spacing: 0.3px;
+          color: #c62828;
+        }
+
+        .shop-address,
+        .shop-contact {
+          font-size: 8.5px;
+          line-height: 1.4;
+        }
+
+        /* INVOICE TITLE */
+
+        .invoice-title-section {
+          padding: 8px 0 6px;
+        }
+
+        .invoice-title {
+          font-size: 17px;
+          padding: 4px 22px;
+          letter-spacing: 2px;
+        }
+
+        .invoice-meta {
+          font-size: 9.5px;
+          gap: 7px;
+          margin-top: 6px;
+        }
+
+        .invoice-meta div {
+          padding: 6px;
+        }
+
+        /* CUSTOMER INFORMATION */
+
+        .customer-section {
+          gap: 8px;
+          margin: 7px 0 8px;
+        }
+
+        .info-box {
+          padding: 6px 7px;
+        }
+
+        .info-box h3 {
+          font-size: 10px;
+          margin-bottom: 5px;
+          padding-bottom: 4px;
+        }
+
+        .info-box p {
+          font-size: 9px;
+          margin: 3px 0;
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-title {
+          font-size: 11.5px;
+          margin: 8px 0 4px;
+        }
+
+        /* ITEM AND PAYMENT TABLES */
+
+        table {
+          font-size: 9px;
+          margin-top: 5px;
+        }
+
+        th,
+        td {
+          padding: 4px 4px;
+        }
+
+        /* TOTALS */
+
+        .totals-wrapper {
+          margin-top: 7px;
+        }
+
+        .totals {
+          width: 245px;
+        }
+
+        .totals td {
+          padding: 4px 6px;
+        }
+
+        .grand-total td {
+          font-size: 11.5px;
+          padding-top: 6px;
+          padding-bottom: 6px;
+        }
+
+        .balance td {
+          font-size: 10px;
+        }
+
+        /* NOTES AND ADDITIONAL INFORMATION */
+
+        .invoice-notes {
+          margin-top: 9px;
+          padding: 6px 7px;
+        }
+
+        .invoice-extra-section {
+          margin-top: 9px;
+          font-size: 9px;
+          line-height: 1.5;
+        }
+
+        .invoice-extra-section p {
+          margin: 4px 0;
+        }
+
+        /* FOOTER */
+
+        .invoice-footer {
+          margin-top: auto;
+          padding: 8px 6px 5px;
+        }
+
+        .footer-shop-name {
+          font-size: 12px;
+          margin: 5px 0 3px;
+        }
+
+        .footer-thanks {
+          font-size: 10px;
+        }
+
+        .footer-message {
+          font-size: 8.5px;
+        }
+      ` : ""}
+/* PRESCRIPTION DETAILS */
+
+.prescription-block {
+  margin-top: 8px;
+  page-break-inside: avoid;
+}
+
+.prescription-order {
+  margin: 5px 0;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.prescription-table {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.prescription-table th,
+.prescription-table td {
+  text-align: center;
+  padding: 6px;
+}
+
+.prescription-pd {
+  margin: 5px 0;
+  font-size: 10.5px;
+}
+
       </style>
     </head>
 
     <body>
-      <div class="header">
-        <div class="shop-brand">
-          ${logoHtml}
+      <div class="invoice-page">
 
-          <div class="shop-identity">
-            <h1>${escapeHtml(shopName)}</h1>
-            <p class="muted">Optical Shop Invoice</p>
+     <header class="shop-header">
 
-            <div class="shop-contact">
-              ${shopDetailsHtml}
+  <div class="shop-logo-container">
+    ${logoHtml}
+  </div>
+
+  <div class="shop-identity">
+    <h1 class="shop-name">${escapeHtml(shopName)}</h1>
+
+    <div class="shop-address">
+      ${shopAddressHtml}
+    </div>
+  </div>
+
+  <div class="shop-contact">
+    ${shopOtherContactHtml}
+  </div>
+
+</header>
+
+        <main>
+          <section class="invoice-title-section">
+            
+
+            <div class="invoice-meta">
+              <div>
+                <strong>Bill Number</strong><br />
+                ${escapeHtml(bill.billNumber)}
+              </div>
+
+              <div>
+                <strong>Invoice Date</strong><br />
+                ${formatDate(bill.billDate)}
+              </div>
             </div>
-          </div>
-        </div>
+          </section>
 
-        <div class="invoice-heading">
-          <h2>INVOICE</h2>
-          <p><strong>Bill No:</strong> ${escapeHtml(bill.billNumber)}</p>
-          <p><strong>Date:</strong> ${formatDate(bill.billDate)}</p>
-        </div>
-      </div>
+          <section class="customer-section">
+            <div class="info-box">
+              <h3>Customer Details</h3>
+              <p>Mr/Mrs <strong>${escapeHtml(customer.name)}</strong></p>
+              <p>Mobile: ${escapeHtml(customer.phone || "—")}</p>
+              ${customer.email ? `<p>Email: ${escapeHtml(customer.email)}</p>` : ""}
+              ${customer.address ? `<p>Address: ${escapeHtml(customer.address)}</p>` : ""}
+            </div>
 
-      <div class="details">
-        <div>
-          <strong>Bill To</strong>
-          <p>${escapeHtml(customer.name)}</p>
-          <p>${escapeHtml(customer.phone)}</p>
-          <p>${escapeHtml(customer.email || "")}</p>
-          <p>${escapeHtml(customer.address || "")}</p>
-        </div>
+            <div class="info-box">
+  <h3>Bill Information</h3>
+  <p>Orders: ${bill.orders.length}</p>
+  ${bill.orders.map((billOrder) => `
+    <p>
+      Expected Delivery:
+      ${billOrder.order.expectedDeliveryDate
+        ? escapeHtml(formatDate(billOrder.order.expectedDeliveryDate))
+        : "Not specified"}
+    </p>
+  `).join("")}
+  <p>Payment Status: <strong>${escapeHtml(bill.status)}</strong></p>
+  <p>Payment Entries: ${bill.payments.length}</p>
+</div>
+          </section>
+          ${prescriptionSectionHtml}
+          <h2 class="section-title">Item Details</h2>
 
-        <div>
-          <strong>Bill Information</strong>
-          <p>Orders: ${bill.orders.length}</p>
-          <p>Payment status: ${escapeHtml(bill.status)}</p>
-        </div>
-      </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 13%">Type</th>
+                <th>Description</th>
+                <th style="width: 9%" class="center">Qty</th>
+                <th style="width: 19%" class="amount">Unit Price</th>
+                <th style="width: 19%" class="amount">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${orderRows}
+            </tbody>
+          </table>
 
-      <h2>Items</h2>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Type</th>
-            <th>Description</th>
-            <th>Qty</th>
-            <th>Unit Price</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>${orderRows}</tbody>
-      </table>
-
+          <div class="totals-wrapper">
             <table class="totals">
-        <tr>
-          <td>Subtotal</td>
-          <td>${formatCurrency(bill.subtotal)}</td>
-        </tr>
+              ${totalsRows}
+            </table>
+          </div>
 
-        ${
-          bill.orderDiscount > 0
-            ? `<tr>
-                <td>Order discounts</td>
-                <td>-${formatCurrency(bill.orderDiscount)}</td>
-              </tr>`
-            : ""
-        }
+          
 
-        ${
-          bill.additionalDiscount > 0
-            ? `<tr>
-                <td>Additional discount</td>
-                <td>-${formatCurrency(bill.additionalDiscount)}</td>
-              </tr>`
-            : ""
-        }
+         ${paymentHistoryHtml}
 
-        ${
-          bill.gstAmount > 0
-            ? `<tr>
-                <td>GST</td>
-                <td>${formatCurrency(bill.gstAmount)}</td>
-              </tr>`
-            : ""
-        }
+          ${
+            bill.notes
+              ? `<div class="invoice-notes">
+                  <strong>Notes:</strong> ${escapeHtml(bill.notes)}
+                </div>`
+              : ""
+          }
+          ${termsHtml}
+${paymentInstructionsHtml}
+        </main>
 
-        <tr class="grand-total">
-          <td>Bill Total</td>
-          <td>${formatCurrency(bill.totalAmount)}</td>
-        </tr>
+        <footer class="invoice-footer">
+          <p class="footer-thanks">${footerMessage}</p>
+          <p class="footer-shop-name">${escapeHtml(shopName)}</p>
+          <p class="footer-message">
+            We appreciate your trust. We look forward to serving you again.
+          </p>
+        </footer>
 
-        <tr>
-          <td>Amount Received</td>
-          <td>${formatCurrency(bill.paidAmount)}</td>
-        </tr>
-
-        <tr class="balance">
-          <td>Balance Due</td>
-          <td>${formatCurrency(bill.balanceAmount)}</td>
-        </tr>
-      </table>
-
-      <h2>Payment History</h2>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Method</th>
-            <th>Reference</th>
-            <th>Amount</th>
-          </tr>
-        </thead>
-        <tbody>${paymentRows}</tbody>
-      </table>
-
-      ${
-        bill.notes
-          ? `<p><strong>Notes:</strong> ${escapeHtml(bill.notes)}</p>`
-          : ""
-      }
-
-      <div class="footer">
-        Thank you for your visit!
       </div>
     </body>
     </html>
   `;
 }
 
-async function getInvoiceHtml(bill: Bill) {
-  const shopProfile = await window.shopProfileAPI.get();
 
-  return createInvoiceHtml(bill, shopProfile);
+async function getInvoiceHtml(
+  bill: Bill,
+  pageSize: InvoicePageSize = "A4"
+) {
+  const [shopProfile, settings] = await Promise.all([
+    window.shopProfileAPI.get(),
+    window.invoiceSettingsAPI.get(),
+  ]);
+
+  return createInvoiceHtml(
+    bill,
+    shopProfile,
+    settings,
+    pageSize
+  );
 }
+
 function Billing({ onOpenCustomer }: BillingProps) {
   const [bills, setBills] = useState<Bill[]>([]);
   const [loading, setLoading] = useState(true);
@@ -461,6 +1033,22 @@ function Billing({ onOpenCustomer }: BillingProps) {
     useState<PaymentMethod>("Cash");
   const [paymentReference, setPaymentReference] = useState("");
   const [paymentNotes, setPaymentNotes] = useState("");
+  const [invoiceSettings, setInvoiceSettings] =
+  useState<InvoiceSettings | null>(null);
+
+  async function loadInvoiceSettings() {
+  try {
+    const settings = await window.invoiceSettingsAPI.get();
+
+    setInvoiceSettings(settings);
+    setPaymentMethod(
+      settings.defaultPaymentMethod as PaymentMethod
+    );
+  } catch (err) {
+    console.error("Failed to load invoice settings:", err);
+    setError("Unable to load invoice settings.");
+  }
+}
 
   async function loadBills() {
     try {
@@ -482,6 +1070,10 @@ function Billing({ onOpenCustomer }: BillingProps) {
   useEffect(() => {
     void loadBills();
   }, []);
+
+  useEffect(() => {
+  void loadInvoiceSettings();
+}, []);
 
   const totalBilled = useMemo(
     () => bills.reduce((sum, bill) => sum + bill.totalAmount, 0),
@@ -545,7 +1137,9 @@ function Billing({ onOpenCustomer }: BillingProps) {
   function openPaymentForm(bill: Bill) {
     setPaymentBillId(bill.id);
     setPaymentAmount("");
-    setPaymentMethod("Cash");
+   setPaymentMethod(
+  (invoiceSettings?.defaultPaymentMethod || "Cash") as PaymentMethod
+);
     setPaymentReference("");
     setPaymentNotes("");
     setError("");
@@ -606,14 +1200,26 @@ function Billing({ onOpenCustomer }: BillingProps) {
     }
   }
 
+
 async function handlePrintBill(bill: Bill) {
   try {
     setSaving(true);
     setError("");
     setSuccess("");
 
-    const invoiceHtml = await getInvoiceHtml(bill);
-    await window.billingAPI.print(invoiceHtml);
+    // Read the latest saved invoice settings.
+    const settings = await window.invoiceSettingsAPI.get();
+
+    const pageSize: InvoicePageSize =
+      settings.paperSize === "A5" ? "A5" : "A4";
+
+    // Generate the invoice in the selected paper size.
+    const invoiceHtml = await getInvoiceHtml(bill, pageSize);
+
+    // Send invoice HTML and paper size to Electron.
+    await window.billingAPI.print(invoiceHtml, pageSize);
+
+    setSuccess(`Print dialog opened (${pageSize}).`);
   } catch (err) {
     console.error("Failed to print bill:", err);
     setError(
@@ -648,6 +1254,7 @@ async function handleDownloadPdf(bill: Bill) {
   }
 }
 
+
 async function handleSendWhatsAppBill(bill: Bill) {
   try {
     setSaving(true);
@@ -661,13 +1268,15 @@ async function handleSendWhatsAppBill(bill: Bill) {
       return;
     }
 
-    // Generate and save the invoice PDF first.
-    const pdfResult = await window.billingAPI.exportPdf({
+    // Generate the invoice PDF silently in the temporary folder.
+    const pdfResult = await window.billingAPI.generateWhatsAppPdf({
       html: await getInvoiceHtml(bill),
       fileName: bill.billNumber,
     });
 
-    if (pdfResult.canceled) return;
+    if (!pdfResult.success || !pdfResult.filePath) {
+      throw new Error("Unable to generate the invoice PDF.");
+    }
 
     const shopProfile = await window.shopProfileAPI.get();
     const shopName = shopProfile?.shopName || "Ganesh Optician";
@@ -684,25 +1293,40 @@ Balance Due: ${formatCurrency(bill.balanceAmount)}
 
 Thank you for choosing ${shopName}.`;
 
+    // Open the customer's WhatsApp chat with the prepared message.
     await window.billingAPI.openWhatsApp({
       phone,
       message,
     });
 
-    setSuccess(
-      `WhatsApp opened. Attach your saved invoice PDF${
-        pdfResult.filePath ? ` (${pdfResult.filePath})` : ""
-      } and send it to the customer.`
-    );
+    // Automatically attach the generated invoice PDF.
+const attachResult = await window.billingAPI.attachWhatsAppPdf(
+  pdfResult.filePath
+);
+
+if (!attachResult.success) {
+  throw new Error("Unable to attach the invoice PDF to WhatsApp.");
+}
+
+setSuccess(
+  "Invoice PDF attached to WhatsApp. Please review it and press Send."
+);
+
+   
+
   } catch (err) {
-    console.error("Failed to open WhatsApp:", err);
+    console.error("Failed to share bill through WhatsApp:", err);
+
     setError(
-      err instanceof Error ? err.message : "Unable to open WhatsApp."
+      err instanceof Error
+        ? err.message
+        : "Unable to prepare the WhatsApp invoice."
     );
   } finally {
     setSaving(false);
   }
 }
+
 
 
   if (loading) {

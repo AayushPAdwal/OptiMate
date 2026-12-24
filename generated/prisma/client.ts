@@ -47,6 +47,11 @@ export { Prisma }
  */
 export type Customer = Prisma.CustomerModel
 /**
+ * Model CustomerRegisterReference
+ * 
+ */
+export type CustomerRegisterReference = Prisma.CustomerRegisterReferenceModel
+/**
  * Model EyeExamination
  * 
  */
@@ -77,6 +82,16 @@ export type Frame = Prisma.FrameModel
  */
 export type FrameVariant = Prisma.FrameVariantModel
 /**
+ * Model FrameSupplier
+ * 
+ */
+export type FrameSupplier = Prisma.FrameSupplierModel
+/**
+ * Model FramePurchase
+ * 
+ */
+export type FramePurchase = Prisma.FramePurchaseModel
+/**
  * Model FrameStockMovement
  * 
  */
@@ -101,3 +116,73 @@ export type Payment = Prisma.PaymentModel
  * 
  */
 export type ShopProfile = Prisma.ShopProfileModel
+/**
+ * Model Appointment
+ * 
+ */
+export type Appointment = Prisma.AppointmentModel
+/**
+ * Model Laboratory
+ * 
+ */
+export type Laboratory = Prisma.LaboratoryModel
+/**
+ * Model LaboratoryJob
+ * 
+ */
+export type LaboratoryJob = Prisma.LaboratoryJobModel
+/**
+ * Model LaboratoryJobHistory
+ * 
+ */
+export type LaboratoryJobHistory = Prisma.LaboratoryJobHistoryModel
+/**
+ * Model LensSupplier
+ * 
+ */
+export type LensSupplier = Prisma.LensSupplierModel
+/**
+ * Model LensPurchase
+ * 
+ */
+export type LensPurchase = Prisma.LensPurchaseModel
+/**
+ * Model LensSupplierBill
+ * 
+ */
+export type LensSupplierBill = Prisma.LensSupplierBillModel
+/**
+ * Model LensSupplierBillPurchase
+ * 
+ */
+export type LensSupplierBillPurchase = Prisma.LensSupplierBillPurchaseModel
+/**
+ * Model LensSupplierPayment
+ * 
+ */
+export type LensSupplierPayment = Prisma.LensSupplierPaymentModel
+/**
+ * Model InvoiceSettings
+ * 
+ */
+export type InvoiceSettings = Prisma.InvoiceSettingsModel
+/**
+ * Model GeneralSettings
+ * 
+ */
+export type GeneralSettings = Prisma.GeneralSettingsModel
+/**
+ * Model Administrator
+ * 
+ */
+export type Administrator = Prisma.AdministratorModel
+/**
+ * Model OrderNumberSettings
+ * 
+ */
+export type OrderNumberSettings = Prisma.OrderNumberSettingsModel
+/**
+ * Model OrderNumberSequence
+ * 
+ */
+export type OrderNumberSequence = Prisma.OrderNumberSequenceModel

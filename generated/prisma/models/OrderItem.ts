@@ -508,6 +508,8 @@ export type OrderItemWhereInput = {
   notes?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobListRelationFilter
+  lensPurchases?: Prisma.LensPurchaseListRelationFilter
   order?: Prisma.XOR<Prisma.SpectacleOrderScalarRelationFilter, Prisma.SpectacleOrderWhereInput>
   prescription?: Prisma.XOR<Prisma.PrescriptionNullableScalarRelationFilter, Prisma.PrescriptionWhereInput> | null
   frameVariant?: Prisma.XOR<Prisma.FrameVariantNullableScalarRelationFilter, Prisma.FrameVariantWhereInput> | null
@@ -547,6 +549,8 @@ export type OrderItemOrderByWithRelationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  laboratoryJobs?: Prisma.LaboratoryJobOrderByRelationAggregateInput
+  lensPurchases?: Prisma.LensPurchaseOrderByRelationAggregateInput
   order?: Prisma.SpectacleOrderOrderByWithRelationInput
   prescription?: Prisma.PrescriptionOrderByWithRelationInput
   frameVariant?: Prisma.FrameVariantOrderByWithRelationInput
@@ -589,6 +593,8 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   notes?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobListRelationFilter
+  lensPurchases?: Prisma.LensPurchaseListRelationFilter
   order?: Prisma.XOR<Prisma.SpectacleOrderScalarRelationFilter, Prisma.SpectacleOrderWhereInput>
   prescription?: Prisma.XOR<Prisma.PrescriptionNullableScalarRelationFilter, Prisma.PrescriptionWhereInput> | null
   frameVariant?: Prisma.XOR<Prisma.FrameVariantNullableScalarRelationFilter, Prisma.FrameVariantWhereInput> | null
@@ -705,6 +711,8 @@ export type OrderItemCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobCreateNestedManyWithoutOrderItemInput
+  lensPurchases?: Prisma.LensPurchaseCreateNestedManyWithoutOrderItemInput
   order: Prisma.SpectacleOrderCreateNestedOneWithoutItemsInput
   prescription?: Prisma.PrescriptionCreateNestedOneWithoutOrderItemsInput
   frameVariant?: Prisma.FrameVariantCreateNestedOneWithoutOrderItemsInput
@@ -744,6 +752,8 @@ export type OrderItemUncheckedCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedCreateNestedManyWithoutOrderItemInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedCreateNestedManyWithoutOrderItemInput
 }
 
 export type OrderItemUpdateInput = {
@@ -777,6 +787,8 @@ export type OrderItemUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUpdateManyWithoutOrderItemNestedInput
+  lensPurchases?: Prisma.LensPurchaseUpdateManyWithoutOrderItemNestedInput
   order?: Prisma.SpectacleOrderUpdateOneRequiredWithoutItemsNestedInput
   prescription?: Prisma.PrescriptionUpdateOneWithoutOrderItemsNestedInput
   frameVariant?: Prisma.FrameVariantUpdateOneWithoutOrderItemsNestedInput
@@ -816,6 +828,8 @@ export type OrderItemUncheckedUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedUpdateManyWithoutOrderItemNestedInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedUpdateManyWithoutOrderItemNestedInput
 }
 
 export type OrderItemCreateManyInput = {
@@ -1083,6 +1097,16 @@ export type OrderItemSumOrderByAggregateInput = {
   pdNear?: Prisma.SortOrder
 }
 
+export type OrderItemNullableScalarRelationFilter = {
+  is?: Prisma.OrderItemWhereInput | null
+  isNot?: Prisma.OrderItemWhereInput | null
+}
+
+export type OrderItemScalarRelationFilter = {
+  is?: Prisma.OrderItemWhereInput
+  isNot?: Prisma.OrderItemWhereInput
+}
+
 export type OrderItemCreateNestedManyWithoutPrescriptionInput = {
   create?: Prisma.XOR<Prisma.OrderItemCreateWithoutPrescriptionInput, Prisma.OrderItemUncheckedCreateWithoutPrescriptionInput> | Prisma.OrderItemCreateWithoutPrescriptionInput[] | Prisma.OrderItemUncheckedCreateWithoutPrescriptionInput[]
   connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutPrescriptionInput | Prisma.OrderItemCreateOrConnectWithoutPrescriptionInput[]
@@ -1167,14 +1191,6 @@ export type OrderItemUncheckedUpdateManyWithoutOrderNestedInput = {
   deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type OrderItemCreateNestedManyWithoutFrameVariantInput = {
   create?: Prisma.XOR<Prisma.OrderItemCreateWithoutFrameVariantInput, Prisma.OrderItemUncheckedCreateWithoutFrameVariantInput> | Prisma.OrderItemCreateWithoutFrameVariantInput[] | Prisma.OrderItemUncheckedCreateWithoutFrameVariantInput[]
   connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutFrameVariantInput | Prisma.OrderItemCreateOrConnectWithoutFrameVariantInput[]
@@ -1217,6 +1233,36 @@ export type OrderItemUncheckedUpdateManyWithoutFrameVariantNestedInput = {
   deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
 }
 
+export type OrderItemCreateNestedOneWithoutLaboratoryJobsInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutLaboratoryJobsInput, Prisma.OrderItemUncheckedCreateWithoutLaboratoryJobsInput>
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutLaboratoryJobsInput
+  connect?: Prisma.OrderItemWhereUniqueInput
+}
+
+export type OrderItemUpdateOneWithoutLaboratoryJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutLaboratoryJobsInput, Prisma.OrderItemUncheckedCreateWithoutLaboratoryJobsInput>
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutLaboratoryJobsInput
+  upsert?: Prisma.OrderItemUpsertWithoutLaboratoryJobsInput
+  disconnect?: Prisma.OrderItemWhereInput | boolean
+  delete?: Prisma.OrderItemWhereInput | boolean
+  connect?: Prisma.OrderItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderItemUpdateToOneWithWhereWithoutLaboratoryJobsInput, Prisma.OrderItemUpdateWithoutLaboratoryJobsInput>, Prisma.OrderItemUncheckedUpdateWithoutLaboratoryJobsInput>
+}
+
+export type OrderItemCreateNestedOneWithoutLensPurchasesInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutLensPurchasesInput, Prisma.OrderItemUncheckedCreateWithoutLensPurchasesInput>
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutLensPurchasesInput
+  connect?: Prisma.OrderItemWhereUniqueInput
+}
+
+export type OrderItemUpdateOneRequiredWithoutLensPurchasesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutLensPurchasesInput, Prisma.OrderItemUncheckedCreateWithoutLensPurchasesInput>
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutLensPurchasesInput
+  upsert?: Prisma.OrderItemUpsertWithoutLensPurchasesInput
+  connect?: Prisma.OrderItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderItemUpdateToOneWithWhereWithoutLensPurchasesInput, Prisma.OrderItemUpdateWithoutLensPurchasesInput>, Prisma.OrderItemUncheckedUpdateWithoutLensPurchasesInput>
+}
+
 export type OrderItemCreateWithoutPrescriptionInput = {
   id: string
   frameBrand?: string | null
@@ -1248,6 +1294,8 @@ export type OrderItemCreateWithoutPrescriptionInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobCreateNestedManyWithoutOrderItemInput
+  lensPurchases?: Prisma.LensPurchaseCreateNestedManyWithoutOrderItemInput
   order: Prisma.SpectacleOrderCreateNestedOneWithoutItemsInput
   frameVariant?: Prisma.FrameVariantCreateNestedOneWithoutOrderItemsInput
 }
@@ -1285,6 +1333,8 @@ export type OrderItemUncheckedCreateWithoutPrescriptionInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedCreateNestedManyWithoutOrderItemInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedCreateNestedManyWithoutOrderItemInput
 }
 
 export type OrderItemCreateOrConnectWithoutPrescriptionInput = {
@@ -1382,6 +1432,8 @@ export type OrderItemCreateWithoutOrderInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobCreateNestedManyWithoutOrderItemInput
+  lensPurchases?: Prisma.LensPurchaseCreateNestedManyWithoutOrderItemInput
   prescription?: Prisma.PrescriptionCreateNestedOneWithoutOrderItemsInput
   frameVariant?: Prisma.FrameVariantCreateNestedOneWithoutOrderItemsInput
 }
@@ -1419,6 +1471,8 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedCreateNestedManyWithoutOrderItemInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedCreateNestedManyWithoutOrderItemInput
 }
 
 export type OrderItemCreateOrConnectWithoutOrderInput = {
@@ -1477,6 +1531,8 @@ export type OrderItemCreateWithoutFrameVariantInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobCreateNestedManyWithoutOrderItemInput
+  lensPurchases?: Prisma.LensPurchaseCreateNestedManyWithoutOrderItemInput
   order: Prisma.SpectacleOrderCreateNestedOneWithoutItemsInput
   prescription?: Prisma.PrescriptionCreateNestedOneWithoutOrderItemsInput
 }
@@ -1514,6 +1570,8 @@ export type OrderItemUncheckedCreateWithoutFrameVariantInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedCreateNestedManyWithoutOrderItemInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedCreateNestedManyWithoutOrderItemInput
 }
 
 export type OrderItemCreateOrConnectWithoutFrameVariantInput = {
@@ -1539,6 +1597,334 @@ export type OrderItemUpdateWithWhereUniqueWithoutFrameVariantInput = {
 export type OrderItemUpdateManyWithWhereWithoutFrameVariantInput = {
   where: Prisma.OrderItemScalarWhereInput
   data: Prisma.XOR<Prisma.OrderItemUpdateManyMutationInput, Prisma.OrderItemUncheckedUpdateManyWithoutFrameVariantInput>
+}
+
+export type OrderItemCreateWithoutLaboratoryJobsInput = {
+  id: string
+  frameBrand?: string | null
+  frameModel?: string | null
+  frameColor?: string | null
+  frameSize?: string | null
+  lensBrand?: string | null
+  lensType?: string | null
+  lensIndex?: string | null
+  lensCoating?: string | null
+  quantity?: number
+  frameUnitPrice?: number
+  lensUnitPrice?: number
+  frameTotal?: number
+  lensTotal?: number
+  discount?: number
+  totalPrice?: number
+  unitPrice?: number
+  sphRight?: number | null
+  cylRight?: number | null
+  axisRight?: number | null
+  addRight?: number | null
+  sphLeft?: number | null
+  cylLeft?: number | null
+  axisLeft?: number | null
+  addLeft?: number | null
+  pdDistance?: number | null
+  pdNear?: number | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lensPurchases?: Prisma.LensPurchaseCreateNestedManyWithoutOrderItemInput
+  order: Prisma.SpectacleOrderCreateNestedOneWithoutItemsInput
+  prescription?: Prisma.PrescriptionCreateNestedOneWithoutOrderItemsInput
+  frameVariant?: Prisma.FrameVariantCreateNestedOneWithoutOrderItemsInput
+}
+
+export type OrderItemUncheckedCreateWithoutLaboratoryJobsInput = {
+  id: string
+  orderId: string
+  prescriptionId?: string | null
+  frameBrand?: string | null
+  frameModel?: string | null
+  frameColor?: string | null
+  frameSize?: string | null
+  frameVariantId?: string | null
+  lensBrand?: string | null
+  lensType?: string | null
+  lensIndex?: string | null
+  lensCoating?: string | null
+  quantity?: number
+  frameUnitPrice?: number
+  lensUnitPrice?: number
+  frameTotal?: number
+  lensTotal?: number
+  discount?: number
+  totalPrice?: number
+  unitPrice?: number
+  sphRight?: number | null
+  cylRight?: number | null
+  axisRight?: number | null
+  addRight?: number | null
+  sphLeft?: number | null
+  cylLeft?: number | null
+  axisLeft?: number | null
+  addLeft?: number | null
+  pdDistance?: number | null
+  pdNear?: number | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lensPurchases?: Prisma.LensPurchaseUncheckedCreateNestedManyWithoutOrderItemInput
+}
+
+export type OrderItemCreateOrConnectWithoutLaboratoryJobsInput = {
+  where: Prisma.OrderItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutLaboratoryJobsInput, Prisma.OrderItemUncheckedCreateWithoutLaboratoryJobsInput>
+}
+
+export type OrderItemUpsertWithoutLaboratoryJobsInput = {
+  update: Prisma.XOR<Prisma.OrderItemUpdateWithoutLaboratoryJobsInput, Prisma.OrderItemUncheckedUpdateWithoutLaboratoryJobsInput>
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutLaboratoryJobsInput, Prisma.OrderItemUncheckedCreateWithoutLaboratoryJobsInput>
+  where?: Prisma.OrderItemWhereInput
+}
+
+export type OrderItemUpdateToOneWithWhereWithoutLaboratoryJobsInput = {
+  where?: Prisma.OrderItemWhereInput
+  data: Prisma.XOR<Prisma.OrderItemUpdateWithoutLaboratoryJobsInput, Prisma.OrderItemUncheckedUpdateWithoutLaboratoryJobsInput>
+}
+
+export type OrderItemUpdateWithoutLaboratoryJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameSize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensIndex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensCoating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  frameUnitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  lensUnitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  frameTotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  lensTotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  sphRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lensPurchases?: Prisma.LensPurchaseUpdateManyWithoutOrderItemNestedInput
+  order?: Prisma.SpectacleOrderUpdateOneRequiredWithoutItemsNestedInput
+  prescription?: Prisma.PrescriptionUpdateOneWithoutOrderItemsNestedInput
+  frameVariant?: Prisma.FrameVariantUpdateOneWithoutOrderItemsNestedInput
+}
+
+export type OrderItemUncheckedUpdateWithoutLaboratoryJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  prescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameSize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameVariantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensIndex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensCoating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  frameUnitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  lensUnitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  frameTotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  lensTotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  sphRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lensPurchases?: Prisma.LensPurchaseUncheckedUpdateManyWithoutOrderItemNestedInput
+}
+
+export type OrderItemCreateWithoutLensPurchasesInput = {
+  id: string
+  frameBrand?: string | null
+  frameModel?: string | null
+  frameColor?: string | null
+  frameSize?: string | null
+  lensBrand?: string | null
+  lensType?: string | null
+  lensIndex?: string | null
+  lensCoating?: string | null
+  quantity?: number
+  frameUnitPrice?: number
+  lensUnitPrice?: number
+  frameTotal?: number
+  lensTotal?: number
+  discount?: number
+  totalPrice?: number
+  unitPrice?: number
+  sphRight?: number | null
+  cylRight?: number | null
+  axisRight?: number | null
+  addRight?: number | null
+  sphLeft?: number | null
+  cylLeft?: number | null
+  axisLeft?: number | null
+  addLeft?: number | null
+  pdDistance?: number | null
+  pdNear?: number | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobCreateNestedManyWithoutOrderItemInput
+  order: Prisma.SpectacleOrderCreateNestedOneWithoutItemsInput
+  prescription?: Prisma.PrescriptionCreateNestedOneWithoutOrderItemsInput
+  frameVariant?: Prisma.FrameVariantCreateNestedOneWithoutOrderItemsInput
+}
+
+export type OrderItemUncheckedCreateWithoutLensPurchasesInput = {
+  id: string
+  orderId: string
+  prescriptionId?: string | null
+  frameBrand?: string | null
+  frameModel?: string | null
+  frameColor?: string | null
+  frameSize?: string | null
+  frameVariantId?: string | null
+  lensBrand?: string | null
+  lensType?: string | null
+  lensIndex?: string | null
+  lensCoating?: string | null
+  quantity?: number
+  frameUnitPrice?: number
+  lensUnitPrice?: number
+  frameTotal?: number
+  lensTotal?: number
+  discount?: number
+  totalPrice?: number
+  unitPrice?: number
+  sphRight?: number | null
+  cylRight?: number | null
+  axisRight?: number | null
+  addRight?: number | null
+  sphLeft?: number | null
+  cylLeft?: number | null
+  axisLeft?: number | null
+  addLeft?: number | null
+  pdDistance?: number | null
+  pdNear?: number | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedCreateNestedManyWithoutOrderItemInput
+}
+
+export type OrderItemCreateOrConnectWithoutLensPurchasesInput = {
+  where: Prisma.OrderItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutLensPurchasesInput, Prisma.OrderItemUncheckedCreateWithoutLensPurchasesInput>
+}
+
+export type OrderItemUpsertWithoutLensPurchasesInput = {
+  update: Prisma.XOR<Prisma.OrderItemUpdateWithoutLensPurchasesInput, Prisma.OrderItemUncheckedUpdateWithoutLensPurchasesInput>
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutLensPurchasesInput, Prisma.OrderItemUncheckedCreateWithoutLensPurchasesInput>
+  where?: Prisma.OrderItemWhereInput
+}
+
+export type OrderItemUpdateToOneWithWhereWithoutLensPurchasesInput = {
+  where?: Prisma.OrderItemWhereInput
+  data: Prisma.XOR<Prisma.OrderItemUpdateWithoutLensPurchasesInput, Prisma.OrderItemUncheckedUpdateWithoutLensPurchasesInput>
+}
+
+export type OrderItemUpdateWithoutLensPurchasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameSize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensIndex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensCoating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  frameUnitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  lensUnitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  frameTotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  lensTotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  sphRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUpdateManyWithoutOrderItemNestedInput
+  order?: Prisma.SpectacleOrderUpdateOneRequiredWithoutItemsNestedInput
+  prescription?: Prisma.PrescriptionUpdateOneWithoutOrderItemsNestedInput
+  frameVariant?: Prisma.FrameVariantUpdateOneWithoutOrderItemsNestedInput
+}
+
+export type OrderItemUncheckedUpdateWithoutLensPurchasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  prescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameSize?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameVariantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensIndex?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lensCoating?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  frameUnitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  lensUnitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  frameTotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  lensTotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  sphRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedUpdateManyWithoutOrderItemNestedInput
 }
 
 export type OrderItemCreateManyPrescriptionInput = {
@@ -1607,6 +1993,8 @@ export type OrderItemUpdateWithoutPrescriptionInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUpdateManyWithoutOrderItemNestedInput
+  lensPurchases?: Prisma.LensPurchaseUpdateManyWithoutOrderItemNestedInput
   order?: Prisma.SpectacleOrderUpdateOneRequiredWithoutItemsNestedInput
   frameVariant?: Prisma.FrameVariantUpdateOneWithoutOrderItemsNestedInput
 }
@@ -1644,6 +2032,8 @@ export type OrderItemUncheckedUpdateWithoutPrescriptionInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedUpdateManyWithoutOrderItemNestedInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedUpdateManyWithoutOrderItemNestedInput
 }
 
 export type OrderItemUncheckedUpdateManyWithoutPrescriptionInput = {
@@ -1747,6 +2137,8 @@ export type OrderItemUpdateWithoutOrderInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUpdateManyWithoutOrderItemNestedInput
+  lensPurchases?: Prisma.LensPurchaseUpdateManyWithoutOrderItemNestedInput
   prescription?: Prisma.PrescriptionUpdateOneWithoutOrderItemsNestedInput
   frameVariant?: Prisma.FrameVariantUpdateOneWithoutOrderItemsNestedInput
 }
@@ -1784,6 +2176,8 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedUpdateManyWithoutOrderItemNestedInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedUpdateManyWithoutOrderItemNestedInput
 }
 
 export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
@@ -1887,6 +2281,8 @@ export type OrderItemUpdateWithoutFrameVariantInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUpdateManyWithoutOrderItemNestedInput
+  lensPurchases?: Prisma.LensPurchaseUpdateManyWithoutOrderItemNestedInput
   order?: Prisma.SpectacleOrderUpdateOneRequiredWithoutItemsNestedInput
   prescription?: Prisma.PrescriptionUpdateOneWithoutOrderItemsNestedInput
 }
@@ -1924,6 +2320,8 @@ export type OrderItemUncheckedUpdateWithoutFrameVariantInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  laboratoryJobs?: Prisma.LaboratoryJobUncheckedUpdateManyWithoutOrderItemNestedInput
+  lensPurchases?: Prisma.LensPurchaseUncheckedUpdateManyWithoutOrderItemNestedInput
 }
 
 export type OrderItemUncheckedUpdateManyWithoutFrameVariantInput = {
@@ -1962,6 +2360,44 @@ export type OrderItemUncheckedUpdateManyWithoutFrameVariantInput = {
 }
 
 
+/**
+ * Count Type OrderItemCountOutputType
+ */
+
+export type OrderItemCountOutputType = {
+  laboratoryJobs: number
+  lensPurchases: number
+}
+
+export type OrderItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  laboratoryJobs?: boolean | OrderItemCountOutputTypeCountLaboratoryJobsArgs
+  lensPurchases?: boolean | OrderItemCountOutputTypeCountLensPurchasesArgs
+}
+
+/**
+ * OrderItemCountOutputType without action
+ */
+export type OrderItemCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrderItemCountOutputType
+   */
+  select?: Prisma.OrderItemCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * OrderItemCountOutputType without action
+ */
+export type OrderItemCountOutputTypeCountLaboratoryJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LaboratoryJobWhereInput
+}
+
+/**
+ * OrderItemCountOutputType without action
+ */
+export type OrderItemCountOutputTypeCountLensPurchasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LensPurchaseWhereInput
+}
+
 
 export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1997,9 +2433,12 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  laboratoryJobs?: boolean | Prisma.OrderItem$laboratoryJobsArgs<ExtArgs>
+  lensPurchases?: boolean | Prisma.OrderItem$lensPurchasesArgs<ExtArgs>
   order?: boolean | Prisma.SpectacleOrderDefaultArgs<ExtArgs>
   prescription?: boolean | Prisma.OrderItem$prescriptionArgs<ExtArgs>
   frameVariant?: boolean | Prisma.OrderItem$frameVariantArgs<ExtArgs>
+  _count?: boolean | Prisma.OrderItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["orderItem"]>
 
 export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2118,9 +2557,12 @@ export type OrderItemSelectScalar = {
 
 export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "prescriptionId" | "frameBrand" | "frameModel" | "frameColor" | "frameSize" | "frameVariantId" | "lensBrand" | "lensType" | "lensIndex" | "lensCoating" | "quantity" | "frameUnitPrice" | "lensUnitPrice" | "frameTotal" | "lensTotal" | "discount" | "totalPrice" | "unitPrice" | "sphRight" | "cylRight" | "axisRight" | "addRight" | "sphLeft" | "cylLeft" | "axisLeft" | "addLeft" | "pdDistance" | "pdNear" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["orderItem"]>
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  laboratoryJobs?: boolean | Prisma.OrderItem$laboratoryJobsArgs<ExtArgs>
+  lensPurchases?: boolean | Prisma.OrderItem$lensPurchasesArgs<ExtArgs>
   order?: boolean | Prisma.SpectacleOrderDefaultArgs<ExtArgs>
   prescription?: boolean | Prisma.OrderItem$prescriptionArgs<ExtArgs>
   frameVariant?: boolean | Prisma.OrderItem$frameVariantArgs<ExtArgs>
+  _count?: boolean | Prisma.OrderItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrderItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.SpectacleOrderDefaultArgs<ExtArgs>
@@ -2136,6 +2578,8 @@ export type OrderItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
 export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "OrderItem"
   objects: {
+    laboratoryJobs: Prisma.$LaboratoryJobPayload<ExtArgs>[]
+    lensPurchases: Prisma.$LensPurchasePayload<ExtArgs>[]
     order: Prisma.$SpectacleOrderPayload<ExtArgs>
     prescription: Prisma.$PrescriptionPayload<ExtArgs> | null
     frameVariant: Prisma.$FrameVariantPayload<ExtArgs> | null
@@ -2568,6 +3012,8 @@ readonly fields: OrderItemFieldRefs;
  */
 export interface Prisma__OrderItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  laboratoryJobs<T extends Prisma.OrderItem$laboratoryJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderItem$laboratoryJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LaboratoryJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lensPurchases<T extends Prisma.OrderItem$lensPurchasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderItem$lensPurchasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LensPurchasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   order<T extends Prisma.SpectacleOrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpectacleOrderDefaultArgs<ExtArgs>>): Prisma.Prisma__SpectacleOrderClient<runtime.Types.Result.GetResult<Prisma.$SpectacleOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   prescription<T extends Prisma.OrderItem$prescriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderItem$prescriptionArgs<ExtArgs>>): Prisma.Prisma__PrescriptionClient<runtime.Types.Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   frameVariant<T extends Prisma.OrderItem$frameVariantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderItem$frameVariantArgs<ExtArgs>>): Prisma.Prisma__FrameVariantClient<runtime.Types.Result.GetResult<Prisma.$FrameVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -3029,6 +3475,54 @@ export type OrderItemDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many OrderItems to delete.
    */
   limit?: number
+}
+
+/**
+ * OrderItem.laboratoryJobs
+ */
+export type OrderItem$laboratoryJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LaboratoryJob
+   */
+  select?: Prisma.LaboratoryJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LaboratoryJob
+   */
+  omit?: Prisma.LaboratoryJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LaboratoryJobInclude<ExtArgs> | null
+  where?: Prisma.LaboratoryJobWhereInput
+  orderBy?: Prisma.LaboratoryJobOrderByWithRelationInput | Prisma.LaboratoryJobOrderByWithRelationInput[]
+  cursor?: Prisma.LaboratoryJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LaboratoryJobScalarFieldEnum | Prisma.LaboratoryJobScalarFieldEnum[]
+}
+
+/**
+ * OrderItem.lensPurchases
+ */
+export type OrderItem$lensPurchasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LensPurchase
+   */
+  select?: Prisma.LensPurchaseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LensPurchase
+   */
+  omit?: Prisma.LensPurchaseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LensPurchaseInclude<ExtArgs> | null
+  where?: Prisma.LensPurchaseWhereInput
+  orderBy?: Prisma.LensPurchaseOrderByWithRelationInput | Prisma.LensPurchaseOrderByWithRelationInput[]
+  cursor?: Prisma.LensPurchaseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LensPurchaseScalarFieldEnum | Prisma.LensPurchaseScalarFieldEnum[]
 }
 
 /**

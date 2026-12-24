@@ -45,6 +45,7 @@ export type FrameVariantSumAggregateOutputType = {
 export type FrameVariantMinAggregateOutputType = {
   id: string | null
   frameId: string | null
+  model: string | null
   color: string | null
   size: string | null
   purchasePrice: number | null
@@ -60,6 +61,7 @@ export type FrameVariantMinAggregateOutputType = {
 export type FrameVariantMaxAggregateOutputType = {
   id: string | null
   frameId: string | null
+  model: string | null
   color: string | null
   size: string | null
   purchasePrice: number | null
@@ -75,6 +77,7 @@ export type FrameVariantMaxAggregateOutputType = {
 export type FrameVariantCountAggregateOutputType = {
   id: number
   frameId: number
+  model: number
   color: number
   size: number
   purchasePrice: number
@@ -108,6 +111,7 @@ export type FrameVariantSumAggregateInputType = {
 export type FrameVariantMinAggregateInputType = {
   id?: true
   frameId?: true
+  model?: true
   color?: true
   size?: true
   purchasePrice?: true
@@ -123,6 +127,7 @@ export type FrameVariantMinAggregateInputType = {
 export type FrameVariantMaxAggregateInputType = {
   id?: true
   frameId?: true
+  model?: true
   color?: true
   size?: true
   purchasePrice?: true
@@ -138,6 +143,7 @@ export type FrameVariantMaxAggregateInputType = {
 export type FrameVariantCountAggregateInputType = {
   id?: true
   frameId?: true
+  model?: true
   color?: true
   size?: true
   purchasePrice?: true
@@ -240,6 +246,7 @@ export type FrameVariantGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 export type FrameVariantGroupByOutputType = {
   id: string
   frameId: string
+  model: string
   color: string
   size: string
   purchasePrice: number
@@ -278,6 +285,7 @@ export type FrameVariantWhereInput = {
   NOT?: Prisma.FrameVariantWhereInput | Prisma.FrameVariantWhereInput[]
   id?: Prisma.StringFilter<"FrameVariant"> | string
   frameId?: Prisma.StringFilter<"FrameVariant"> | string
+  model?: Prisma.StringFilter<"FrameVariant"> | string
   color?: Prisma.StringFilter<"FrameVariant"> | string
   size?: Prisma.StringFilter<"FrameVariant"> | string
   purchasePrice?: Prisma.FloatFilter<"FrameVariant"> | number
@@ -291,11 +299,13 @@ export type FrameVariantWhereInput = {
   frame?: Prisma.XOR<Prisma.FrameScalarRelationFilter, Prisma.FrameWhereInput>
   movements?: Prisma.FrameStockMovementListRelationFilter
   orderItems?: Prisma.OrderItemListRelationFilter
+  purchases?: Prisma.FramePurchaseListRelationFilter
 }
 
 export type FrameVariantOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   frameId?: Prisma.SortOrder
+  model?: Prisma.SortOrder
   color?: Prisma.SortOrder
   size?: Prisma.SortOrder
   purchasePrice?: Prisma.SortOrder
@@ -309,15 +319,17 @@ export type FrameVariantOrderByWithRelationInput = {
   frame?: Prisma.FrameOrderByWithRelationInput
   movements?: Prisma.FrameStockMovementOrderByRelationAggregateInput
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
+  purchases?: Prisma.FramePurchaseOrderByRelationAggregateInput
 }
 
 export type FrameVariantWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  frameId_color_size?: Prisma.FrameVariantFrameIdColorSizeCompoundUniqueInput
+  frameId_model_color_size?: Prisma.FrameVariantFrameIdModelColorSizeCompoundUniqueInput
   AND?: Prisma.FrameVariantWhereInput | Prisma.FrameVariantWhereInput[]
   OR?: Prisma.FrameVariantWhereInput[]
   NOT?: Prisma.FrameVariantWhereInput | Prisma.FrameVariantWhereInput[]
   frameId?: Prisma.StringFilter<"FrameVariant"> | string
+  model?: Prisma.StringFilter<"FrameVariant"> | string
   color?: Prisma.StringFilter<"FrameVariant"> | string
   size?: Prisma.StringFilter<"FrameVariant"> | string
   purchasePrice?: Prisma.FloatFilter<"FrameVariant"> | number
@@ -331,11 +343,13 @@ export type FrameVariantWhereUniqueInput = Prisma.AtLeast<{
   frame?: Prisma.XOR<Prisma.FrameScalarRelationFilter, Prisma.FrameWhereInput>
   movements?: Prisma.FrameStockMovementListRelationFilter
   orderItems?: Prisma.OrderItemListRelationFilter
-}, "id" | "frameId_color_size">
+  purchases?: Prisma.FramePurchaseListRelationFilter
+}, "id" | "frameId_model_color_size">
 
 export type FrameVariantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   frameId?: Prisma.SortOrder
+  model?: Prisma.SortOrder
   color?: Prisma.SortOrder
   size?: Prisma.SortOrder
   purchasePrice?: Prisma.SortOrder
@@ -359,6 +373,7 @@ export type FrameVariantScalarWhereWithAggregatesInput = {
   NOT?: Prisma.FrameVariantScalarWhereWithAggregatesInput | Prisma.FrameVariantScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"FrameVariant"> | string
   frameId?: Prisma.StringWithAggregatesFilter<"FrameVariant"> | string
+  model?: Prisma.StringWithAggregatesFilter<"FrameVariant"> | string
   color?: Prisma.StringWithAggregatesFilter<"FrameVariant"> | string
   size?: Prisma.StringWithAggregatesFilter<"FrameVariant"> | string
   purchasePrice?: Prisma.FloatWithAggregatesFilter<"FrameVariant"> | number
@@ -373,6 +388,7 @@ export type FrameVariantScalarWhereWithAggregatesInput = {
 
 export type FrameVariantCreateInput = {
   id: string
+  model: string
   color: string
   size: string
   purchasePrice?: number
@@ -386,11 +402,13 @@ export type FrameVariantCreateInput = {
   frame: Prisma.FrameCreateNestedOneWithoutVariantsInput
   movements?: Prisma.FrameStockMovementCreateNestedManyWithoutFrameVariantInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutFrameVariantInput
+  purchases?: Prisma.FramePurchaseCreateNestedManyWithoutFrameVariantInput
 }
 
 export type FrameVariantUncheckedCreateInput = {
   id: string
   frameId: string
+  model: string
   color: string
   size: string
   purchasePrice?: number
@@ -403,10 +421,12 @@ export type FrameVariantUncheckedCreateInput = {
   updatedAt?: Date | string
   movements?: Prisma.FrameStockMovementUncheckedCreateNestedManyWithoutFrameVariantInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutFrameVariantInput
+  purchases?: Prisma.FramePurchaseUncheckedCreateNestedManyWithoutFrameVariantInput
 }
 
 export type FrameVariantUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.StringFieldUpdateOperationsInput | string
   purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -420,11 +440,13 @@ export type FrameVariantUpdateInput = {
   frame?: Prisma.FrameUpdateOneRequiredWithoutVariantsNestedInput
   movements?: Prisma.FrameStockMovementUpdateManyWithoutFrameVariantNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutFrameVariantNestedInput
+  purchases?: Prisma.FramePurchaseUpdateManyWithoutFrameVariantNestedInput
 }
 
 export type FrameVariantUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   frameId?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.StringFieldUpdateOperationsInput | string
   purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -437,11 +459,13 @@ export type FrameVariantUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movements?: Prisma.FrameStockMovementUncheckedUpdateManyWithoutFrameVariantNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutFrameVariantNestedInput
+  purchases?: Prisma.FramePurchaseUncheckedUpdateManyWithoutFrameVariantNestedInput
 }
 
 export type FrameVariantCreateManyInput = {
   id: string
   frameId: string
+  model: string
   color: string
   size: string
   purchasePrice?: number
@@ -456,6 +480,7 @@ export type FrameVariantCreateManyInput = {
 
 export type FrameVariantUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.StringFieldUpdateOperationsInput | string
   purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -471,6 +496,7 @@ export type FrameVariantUpdateManyMutationInput = {
 export type FrameVariantUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   frameId?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.StringFieldUpdateOperationsInput | string
   purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -498,8 +524,9 @@ export type FrameVariantOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type FrameVariantFrameIdColorSizeCompoundUniqueInput = {
+export type FrameVariantFrameIdModelColorSizeCompoundUniqueInput = {
   frameId: string
+  model: string
   color: string
   size: string
 }
@@ -507,6 +534,7 @@ export type FrameVariantFrameIdColorSizeCompoundUniqueInput = {
 export type FrameVariantCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   frameId?: Prisma.SortOrder
+  model?: Prisma.SortOrder
   color?: Prisma.SortOrder
   size?: Prisma.SortOrder
   purchasePrice?: Prisma.SortOrder
@@ -530,6 +558,7 @@ export type FrameVariantAvgOrderByAggregateInput = {
 export type FrameVariantMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   frameId?: Prisma.SortOrder
+  model?: Prisma.SortOrder
   color?: Prisma.SortOrder
   size?: Prisma.SortOrder
   purchasePrice?: Prisma.SortOrder
@@ -545,6 +574,7 @@ export type FrameVariantMaxOrderByAggregateInput = {
 export type FrameVariantMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   frameId?: Prisma.SortOrder
+  model?: Prisma.SortOrder
   color?: Prisma.SortOrder
   size?: Prisma.SortOrder
   purchasePrice?: Prisma.SortOrder
@@ -628,6 +658,20 @@ export type FrameVariantUncheckedUpdateManyWithoutFrameNestedInput = {
   deleteMany?: Prisma.FrameVariantScalarWhereInput | Prisma.FrameVariantScalarWhereInput[]
 }
 
+export type FrameVariantCreateNestedOneWithoutPurchasesInput = {
+  create?: Prisma.XOR<Prisma.FrameVariantCreateWithoutPurchasesInput, Prisma.FrameVariantUncheckedCreateWithoutPurchasesInput>
+  connectOrCreate?: Prisma.FrameVariantCreateOrConnectWithoutPurchasesInput
+  connect?: Prisma.FrameVariantWhereUniqueInput
+}
+
+export type FrameVariantUpdateOneRequiredWithoutPurchasesNestedInput = {
+  create?: Prisma.XOR<Prisma.FrameVariantCreateWithoutPurchasesInput, Prisma.FrameVariantUncheckedCreateWithoutPurchasesInput>
+  connectOrCreate?: Prisma.FrameVariantCreateOrConnectWithoutPurchasesInput
+  upsert?: Prisma.FrameVariantUpsertWithoutPurchasesInput
+  connect?: Prisma.FrameVariantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FrameVariantUpdateToOneWithWhereWithoutPurchasesInput, Prisma.FrameVariantUpdateWithoutPurchasesInput>, Prisma.FrameVariantUncheckedUpdateWithoutPurchasesInput>
+}
+
 export type FrameVariantCreateNestedOneWithoutMovementsInput = {
   create?: Prisma.XOR<Prisma.FrameVariantCreateWithoutMovementsInput, Prisma.FrameVariantUncheckedCreateWithoutMovementsInput>
   connectOrCreate?: Prisma.FrameVariantCreateOrConnectWithoutMovementsInput
@@ -644,6 +688,7 @@ export type FrameVariantUpdateOneRequiredWithoutMovementsNestedInput = {
 
 export type FrameVariantCreateWithoutOrderItemsInput = {
   id: string
+  model: string
   color: string
   size: string
   purchasePrice?: number
@@ -656,11 +701,13 @@ export type FrameVariantCreateWithoutOrderItemsInput = {
   updatedAt?: Date | string
   frame: Prisma.FrameCreateNestedOneWithoutVariantsInput
   movements?: Prisma.FrameStockMovementCreateNestedManyWithoutFrameVariantInput
+  purchases?: Prisma.FramePurchaseCreateNestedManyWithoutFrameVariantInput
 }
 
 export type FrameVariantUncheckedCreateWithoutOrderItemsInput = {
   id: string
   frameId: string
+  model: string
   color: string
   size: string
   purchasePrice?: number
@@ -672,6 +719,7 @@ export type FrameVariantUncheckedCreateWithoutOrderItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   movements?: Prisma.FrameStockMovementUncheckedCreateNestedManyWithoutFrameVariantInput
+  purchases?: Prisma.FramePurchaseUncheckedCreateNestedManyWithoutFrameVariantInput
 }
 
 export type FrameVariantCreateOrConnectWithoutOrderItemsInput = {
@@ -692,6 +740,7 @@ export type FrameVariantUpdateToOneWithWhereWithoutOrderItemsInput = {
 
 export type FrameVariantUpdateWithoutOrderItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.StringFieldUpdateOperationsInput | string
   purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -704,11 +753,13 @@ export type FrameVariantUpdateWithoutOrderItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   frame?: Prisma.FrameUpdateOneRequiredWithoutVariantsNestedInput
   movements?: Prisma.FrameStockMovementUpdateManyWithoutFrameVariantNestedInput
+  purchases?: Prisma.FramePurchaseUpdateManyWithoutFrameVariantNestedInput
 }
 
 export type FrameVariantUncheckedUpdateWithoutOrderItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   frameId?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.StringFieldUpdateOperationsInput | string
   purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -720,10 +771,12 @@ export type FrameVariantUncheckedUpdateWithoutOrderItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movements?: Prisma.FrameStockMovementUncheckedUpdateManyWithoutFrameVariantNestedInput
+  purchases?: Prisma.FramePurchaseUncheckedUpdateManyWithoutFrameVariantNestedInput
 }
 
 export type FrameVariantCreateWithoutFrameInput = {
   id: string
+  model: string
   color: string
   size: string
   purchasePrice?: number
@@ -736,10 +789,12 @@ export type FrameVariantCreateWithoutFrameInput = {
   updatedAt?: Date | string
   movements?: Prisma.FrameStockMovementCreateNestedManyWithoutFrameVariantInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutFrameVariantInput
+  purchases?: Prisma.FramePurchaseCreateNestedManyWithoutFrameVariantInput
 }
 
 export type FrameVariantUncheckedCreateWithoutFrameInput = {
   id: string
+  model: string
   color: string
   size: string
   purchasePrice?: number
@@ -752,6 +807,7 @@ export type FrameVariantUncheckedCreateWithoutFrameInput = {
   updatedAt?: Date | string
   movements?: Prisma.FrameStockMovementUncheckedCreateNestedManyWithoutFrameVariantInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutFrameVariantInput
+  purchases?: Prisma.FramePurchaseUncheckedCreateNestedManyWithoutFrameVariantInput
 }
 
 export type FrameVariantCreateOrConnectWithoutFrameInput = {
@@ -785,6 +841,7 @@ export type FrameVariantScalarWhereInput = {
   NOT?: Prisma.FrameVariantScalarWhereInput | Prisma.FrameVariantScalarWhereInput[]
   id?: Prisma.StringFilter<"FrameVariant"> | string
   frameId?: Prisma.StringFilter<"FrameVariant"> | string
+  model?: Prisma.StringFilter<"FrameVariant"> | string
   color?: Prisma.StringFilter<"FrameVariant"> | string
   size?: Prisma.StringFilter<"FrameVariant"> | string
   purchasePrice?: Prisma.FloatFilter<"FrameVariant"> | number
@@ -797,8 +854,97 @@ export type FrameVariantScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"FrameVariant"> | Date | string
 }
 
+export type FrameVariantCreateWithoutPurchasesInput = {
+  id: string
+  model: string
+  color: string
+  size: string
+  purchasePrice?: number
+  sellingPrice?: number
+  physicalQuantity?: number
+  reservedQuantity?: number
+  reorderLevel?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  frame: Prisma.FrameCreateNestedOneWithoutVariantsInput
+  movements?: Prisma.FrameStockMovementCreateNestedManyWithoutFrameVariantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutFrameVariantInput
+}
+
+export type FrameVariantUncheckedCreateWithoutPurchasesInput = {
+  id: string
+  frameId: string
+  model: string
+  color: string
+  size: string
+  purchasePrice?: number
+  sellingPrice?: number
+  physicalQuantity?: number
+  reservedQuantity?: number
+  reorderLevel?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  movements?: Prisma.FrameStockMovementUncheckedCreateNestedManyWithoutFrameVariantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutFrameVariantInput
+}
+
+export type FrameVariantCreateOrConnectWithoutPurchasesInput = {
+  where: Prisma.FrameVariantWhereUniqueInput
+  create: Prisma.XOR<Prisma.FrameVariantCreateWithoutPurchasesInput, Prisma.FrameVariantUncheckedCreateWithoutPurchasesInput>
+}
+
+export type FrameVariantUpsertWithoutPurchasesInput = {
+  update: Prisma.XOR<Prisma.FrameVariantUpdateWithoutPurchasesInput, Prisma.FrameVariantUncheckedUpdateWithoutPurchasesInput>
+  create: Prisma.XOR<Prisma.FrameVariantCreateWithoutPurchasesInput, Prisma.FrameVariantUncheckedCreateWithoutPurchasesInput>
+  where?: Prisma.FrameVariantWhereInput
+}
+
+export type FrameVariantUpdateToOneWithWhereWithoutPurchasesInput = {
+  where?: Prisma.FrameVariantWhereInput
+  data: Prisma.XOR<Prisma.FrameVariantUpdateWithoutPurchasesInput, Prisma.FrameVariantUncheckedUpdateWithoutPurchasesInput>
+}
+
+export type FrameVariantUpdateWithoutPurchasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.StringFieldUpdateOperationsInput | string
+  purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  sellingPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  physicalQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  reservedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  reorderLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frame?: Prisma.FrameUpdateOneRequiredWithoutVariantsNestedInput
+  movements?: Prisma.FrameStockMovementUpdateManyWithoutFrameVariantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutFrameVariantNestedInput
+}
+
+export type FrameVariantUncheckedUpdateWithoutPurchasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  frameId?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.StringFieldUpdateOperationsInput | string
+  purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  sellingPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  physicalQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  reservedQuantity?: Prisma.IntFieldUpdateOperationsInput | number
+  reorderLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  movements?: Prisma.FrameStockMovementUncheckedUpdateManyWithoutFrameVariantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutFrameVariantNestedInput
+}
+
 export type FrameVariantCreateWithoutMovementsInput = {
   id: string
+  model: string
   color: string
   size: string
   purchasePrice?: number
@@ -811,11 +957,13 @@ export type FrameVariantCreateWithoutMovementsInput = {
   updatedAt?: Date | string
   frame: Prisma.FrameCreateNestedOneWithoutVariantsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutFrameVariantInput
+  purchases?: Prisma.FramePurchaseCreateNestedManyWithoutFrameVariantInput
 }
 
 export type FrameVariantUncheckedCreateWithoutMovementsInput = {
   id: string
   frameId: string
+  model: string
   color: string
   size: string
   purchasePrice?: number
@@ -827,6 +975,7 @@ export type FrameVariantUncheckedCreateWithoutMovementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutFrameVariantInput
+  purchases?: Prisma.FramePurchaseUncheckedCreateNestedManyWithoutFrameVariantInput
 }
 
 export type FrameVariantCreateOrConnectWithoutMovementsInput = {
@@ -847,6 +996,7 @@ export type FrameVariantUpdateToOneWithWhereWithoutMovementsInput = {
 
 export type FrameVariantUpdateWithoutMovementsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.StringFieldUpdateOperationsInput | string
   purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -859,11 +1009,13 @@ export type FrameVariantUpdateWithoutMovementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   frame?: Prisma.FrameUpdateOneRequiredWithoutVariantsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutFrameVariantNestedInput
+  purchases?: Prisma.FramePurchaseUpdateManyWithoutFrameVariantNestedInput
 }
 
 export type FrameVariantUncheckedUpdateWithoutMovementsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   frameId?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.StringFieldUpdateOperationsInput | string
   purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -875,10 +1027,12 @@ export type FrameVariantUncheckedUpdateWithoutMovementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutFrameVariantNestedInput
+  purchases?: Prisma.FramePurchaseUncheckedUpdateManyWithoutFrameVariantNestedInput
 }
 
 export type FrameVariantCreateManyFrameInput = {
   id: string
+  model: string
   color: string
   size: string
   purchasePrice?: number
@@ -893,6 +1047,7 @@ export type FrameVariantCreateManyFrameInput = {
 
 export type FrameVariantUpdateWithoutFrameInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.StringFieldUpdateOperationsInput | string
   purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -905,10 +1060,12 @@ export type FrameVariantUpdateWithoutFrameInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movements?: Prisma.FrameStockMovementUpdateManyWithoutFrameVariantNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutFrameVariantNestedInput
+  purchases?: Prisma.FramePurchaseUpdateManyWithoutFrameVariantNestedInput
 }
 
 export type FrameVariantUncheckedUpdateWithoutFrameInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.StringFieldUpdateOperationsInput | string
   purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -921,10 +1078,12 @@ export type FrameVariantUncheckedUpdateWithoutFrameInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   movements?: Prisma.FrameStockMovementUncheckedUpdateManyWithoutFrameVariantNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutFrameVariantNestedInput
+  purchases?: Prisma.FramePurchaseUncheckedUpdateManyWithoutFrameVariantNestedInput
 }
 
 export type FrameVariantUncheckedUpdateManyWithoutFrameInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.StringFieldUpdateOperationsInput | string
   purchasePrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -945,11 +1104,13 @@ export type FrameVariantUncheckedUpdateManyWithoutFrameInput = {
 export type FrameVariantCountOutputType = {
   movements: number
   orderItems: number
+  purchases: number
 }
 
 export type FrameVariantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   movements?: boolean | FrameVariantCountOutputTypeCountMovementsArgs
   orderItems?: boolean | FrameVariantCountOutputTypeCountOrderItemsArgs
+  purchases?: boolean | FrameVariantCountOutputTypeCountPurchasesArgs
 }
 
 /**
@@ -976,10 +1137,18 @@ export type FrameVariantCountOutputTypeCountOrderItemsArgs<ExtArgs extends runti
   where?: Prisma.OrderItemWhereInput
 }
 
+/**
+ * FrameVariantCountOutputType without action
+ */
+export type FrameVariantCountOutputTypeCountPurchasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FramePurchaseWhereInput
+}
+
 
 export type FrameVariantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   frameId?: boolean
+  model?: boolean
   color?: boolean
   size?: boolean
   purchasePrice?: boolean
@@ -993,12 +1162,14 @@ export type FrameVariantSelect<ExtArgs extends runtime.Types.Extensions.Internal
   frame?: boolean | Prisma.FrameDefaultArgs<ExtArgs>
   movements?: boolean | Prisma.FrameVariant$movementsArgs<ExtArgs>
   orderItems?: boolean | Prisma.FrameVariant$orderItemsArgs<ExtArgs>
+  purchases?: boolean | Prisma.FrameVariant$purchasesArgs<ExtArgs>
   _count?: boolean | Prisma.FrameVariantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["frameVariant"]>
 
 export type FrameVariantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   frameId?: boolean
+  model?: boolean
   color?: boolean
   size?: boolean
   purchasePrice?: boolean
@@ -1015,6 +1186,7 @@ export type FrameVariantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
 export type FrameVariantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   frameId?: boolean
+  model?: boolean
   color?: boolean
   size?: boolean
   purchasePrice?: boolean
@@ -1031,6 +1203,7 @@ export type FrameVariantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type FrameVariantSelectScalar = {
   id?: boolean
   frameId?: boolean
+  model?: boolean
   color?: boolean
   size?: boolean
   purchasePrice?: boolean
@@ -1043,11 +1216,12 @@ export type FrameVariantSelectScalar = {
   updatedAt?: boolean
 }
 
-export type FrameVariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "frameId" | "color" | "size" | "purchasePrice" | "sellingPrice" | "physicalQuantity" | "reservedQuantity" | "reorderLevel" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["frameVariant"]>
+export type FrameVariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "frameId" | "model" | "color" | "size" | "purchasePrice" | "sellingPrice" | "physicalQuantity" | "reservedQuantity" | "reorderLevel" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["frameVariant"]>
 export type FrameVariantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   frame?: boolean | Prisma.FrameDefaultArgs<ExtArgs>
   movements?: boolean | Prisma.FrameVariant$movementsArgs<ExtArgs>
   orderItems?: boolean | Prisma.FrameVariant$orderItemsArgs<ExtArgs>
+  purchases?: boolean | Prisma.FrameVariant$purchasesArgs<ExtArgs>
   _count?: boolean | Prisma.FrameVariantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FrameVariantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1063,10 +1237,12 @@ export type $FrameVariantPayload<ExtArgs extends runtime.Types.Extensions.Intern
     frame: Prisma.$FramePayload<ExtArgs>
     movements: Prisma.$FrameStockMovementPayload<ExtArgs>[]
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
+    purchases: Prisma.$FramePurchasePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     frameId: string
+    model: string
     color: string
     size: string
     purchasePrice: number
@@ -1474,6 +1650,7 @@ export interface Prisma__FrameVariantClient<T, Null = never, ExtArgs extends run
   frame<T extends Prisma.FrameDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FrameDefaultArgs<ExtArgs>>): Prisma.Prisma__FrameClient<runtime.Types.Result.GetResult<Prisma.$FramePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   movements<T extends Prisma.FrameVariant$movementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FrameVariant$movementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FrameStockMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orderItems<T extends Prisma.FrameVariant$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FrameVariant$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  purchases<T extends Prisma.FrameVariant$purchasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FrameVariant$purchasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FramePurchasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1505,6 +1682,7 @@ export interface Prisma__FrameVariantClient<T, Null = never, ExtArgs extends run
 export interface FrameVariantFieldRefs {
   readonly id: Prisma.FieldRef<"FrameVariant", 'String'>
   readonly frameId: Prisma.FieldRef<"FrameVariant", 'String'>
+  readonly model: Prisma.FieldRef<"FrameVariant", 'String'>
   readonly color: Prisma.FieldRef<"FrameVariant", 'String'>
   readonly size: Prisma.FieldRef<"FrameVariant", 'String'>
   readonly purchasePrice: Prisma.FieldRef<"FrameVariant", 'Float'>
@@ -1959,6 +2137,30 @@ export type FrameVariant$orderItemsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.OrderItemScalarFieldEnum | Prisma.OrderItemScalarFieldEnum[]
+}
+
+/**
+ * FrameVariant.purchases
+ */
+export type FrameVariant$purchasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FramePurchase
+   */
+  select?: Prisma.FramePurchaseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FramePurchase
+   */
+  omit?: Prisma.FramePurchaseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FramePurchaseInclude<ExtArgs> | null
+  where?: Prisma.FramePurchaseWhereInput
+  orderBy?: Prisma.FramePurchaseOrderByWithRelationInput | Prisma.FramePurchaseOrderByWithRelationInput[]
+  cursor?: Prisma.FramePurchaseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FramePurchaseScalarFieldEnum | Prisma.FramePurchaseScalarFieldEnum[]
 }
 
 /**

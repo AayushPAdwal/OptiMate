@@ -2,6 +2,12 @@
 import type { IpcMain } from "electron";
 import type { PrismaClient } from "../../generated/prisma/client";
 
+type DashboardDateRange =
+  | "TODAY"
+  | "THIS_WEEK"
+  | "THIS_MONTH"
+  | "THIS_YEAR";
+
 function getStartOfDay(date: Date) {
   const result = new Date(date);
   result.setHours(0, 0, 0, 0);
@@ -16,6 +22,45 @@ function getDateKey(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
+function getMonthKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+
+  return `${year}-${month}`;
+}
+
+function getDashboardPeriod(range: DashboardDateRange, today: Date) {
+  const start = getStartOfDay(today);
+  const end = new Date(start);
+  const useMonthlyBuckets = range === "THIS_YEAR";
+
+  switch (range) {
+    case "TODAY":
+      end.setDate(end.getDate() + 1);
+      break;
+
+    case "THIS_WEEK": {
+      const daysSinceMonday = (start.getDay() + 6) % 7;
+      start.setDate(start.getDate() - daysSinceMonday);
+      end.setTime(start.getTime());
+      end.setDate(end.getDate() + 7);
+      break;
+    }
+
+    case "THIS_MONTH":
+      start.setDate(1);
+      end.setFullYear(start.getFullYear(), start.getMonth() + 1, 1);
+      break;
+
+    case "THIS_YEAR":
+      start.setMonth(0, 1);
+      end.setFullYear(start.getFullYear() + 1, 0, 1);
+      break;
+  }
+
+  return { start, end, useMonthlyBuckets };
+}
+
 export function registerDashboardHandlers(
   ipcMain: IpcMain,
   prisma: PrismaClient
@@ -27,9 +72,38 @@ export function registerDashboardHandlers(
     const tomorrowStart = new Date(todayStart);
     tomorrowStart.setDate(tomorrowStart.getDate() + 1);
 
-    // Last 7 calendar days, including today.
-    const sevenDaysStart = new Date(todayStart);
-    sevenDaysStart.setDate(sevenDaysStart.getDate() - 6);
+    // Read the saved Dashboard date-range preference.
+    const savedSettings = await prisma.generalSettings.findUnique({
+      where: { id: "default" },
+      select: { dashboardDateRange: true },
+    });
+
+    const allowedRanges: DashboardDateRange[] = [
+      "TODAY",
+      "THIS_WEEK",
+      "THIS_MONTH",
+      "THIS_YEAR",
+    ];
+
+    const savedRange = savedSettings?.dashboardDateRange;
+
+    const dashboardDateRange: DashboardDateRange =
+      allowedRanges.includes(savedRange as DashboardDateRange)
+        ? (savedRange as DashboardDateRange)
+        : "THIS_MONTH";
+
+    const period = getDashboardPeriod(dashboardDateRange, today);
+
+    const allPaymentDates = await prisma.payment.findMany({
+  select: {
+    amount: true,
+    paymentDate: true,
+  },
+  orderBy: {
+    paymentDate: "desc",
+  },
+});
+
 
     const [
       totalCustomers,
@@ -63,12 +137,12 @@ export function registerDashboardHandlers(
         },
       }),
 
-      // Payments received during the last 7 days
+      // Payments received during the selected Dashboard period
       prisma.payment.findMany({
         where: {
           paymentDate: {
-            gte: sevenDaysStart,
-            lt: tomorrowStart,
+            gte: period.start,
+            lt: period.end,
           },
         },
         select: {
@@ -94,22 +168,21 @@ export function registerDashboardHandlers(
       }),
 
       // Active frame variants
-      prisma.frameVariant.findMany({
-        where: {
-          isActive: true,
-          frame: {
-            isActive: true,
-          },
-        },
-        include: {
-          frame: {
-            select: {
-              brand: true,
-              model: true,
-            },
-          },
-        },
-      }),
+prisma.frameVariant.findMany({
+  where: {
+    isActive: true,
+    frame: {
+      isActive: true,
+    },
+  },
+  include: {
+    frame: {
+      select: {
+        brand: true,
+      },
+    },
+  },
+}),
 
       // Total spectacle orders
       prisma.spectacleOrder.count(),
@@ -151,63 +224,79 @@ export function registerDashboardHandlers(
       (balance) => balance > 0
     ).length;
 
-    // Calculate today's sales from actual payments
-    const todaySales = payments
-      .filter(
-        (payment) =>
-          payment.paymentDate >= todayStart &&
-          payment.paymentDate < tomorrowStart
-      )
-      .reduce((total, payment) => total + payment.amount, 0);
+    // Calculate sales during the selected period
+    const selectedPeriodSales = payments.reduce(
+      (total, payment) => total + payment.amount,
+      0
+    );
+    
 
-    // Prepare the last 7 days of sales data
-    const salesByDay = new Map<string, number>();
+    // Prepare the selected period's sales chart buckets
+    const salesByPeriod = new Map<string, number>();
 
-    for (let i = 0; i < 7; i++) {
-      const date = new Date(sevenDaysStart);
-      date.setDate(date.getDate() + i);
+    const currentBucket = new Date(period.start);
 
-      salesByDay.set(getDateKey(date), 0);
+    while (currentBucket < period.end) {
+      const key = period.useMonthlyBuckets
+        ? getMonthKey(currentBucket)
+        : getDateKey(currentBucket);
+
+      salesByPeriod.set(key, 0);
+
+      if (period.useMonthlyBuckets) {
+        currentBucket.setMonth(currentBucket.getMonth() + 1);
+      } else {
+        currentBucket.setDate(currentBucket.getDate() + 1);
+      }
     }
 
+    // Add received payments to their corresponding buckets
     for (const payment of payments) {
-      const key = getDateKey(payment.paymentDate);
+      const key = period.useMonthlyBuckets
+        ? getMonthKey(payment.paymentDate)
+        : getDateKey(payment.paymentDate);
 
-      if (salesByDay.has(key)) {
-        salesByDay.set(
+      if (salesByPeriod.has(key)) {
+        salesByPeriod.set(
           key,
-          (salesByDay.get(key) ?? 0) + payment.amount
+          (salesByPeriod.get(key) ?? 0) + payment.amount
         );
       }
     }
 
     const salesOverview = Array.from(
-      salesByDay.entries()
+      salesByPeriod.entries()
     ).map(([date, amount]) => {
-      const parsedDate = new Date(`${date}T00:00:00`);
+      const parsedDate = period.useMonthlyBuckets
+        ? new Date(`${date}-01T00:00:00`)
+        : new Date(`${date}T00:00:00`);
 
       return {
         date,
-        label: parsedDate.toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-        }),
+        label: period.useMonthlyBuckets
+          ? parsedDate.toLocaleDateString("en-IN", {
+              month: "short",
+            })
+          : parsedDate.toLocaleDateString("en-IN", {
+              day: "2-digit",
+              month: "short",
+            }),
         amount: Math.round(amount * 100) / 100,
       };
     });
 
     // Find frames that have reached their reorder level
     const lowStockFrames = frameVariants
-      .map((variant) => ({
-        id: variant.id,
-        brand: variant.frame.brand,
-        model: variant.frame.model,
-        color: variant.color,
-        size: variant.size,
-        availableQuantity:
-          variant.physicalQuantity - variant.reservedQuantity,
-        reorderLevel: variant.reorderLevel,
-      }))
+  .map((variant) => ({
+    id: variant.id,
+    brand: variant.frame.brand,
+    model: variant.model,
+    color: variant.color,
+    size: variant.size,
+    availableQuantity:
+      variant.physicalQuantity - variant.reservedQuantity,
+    reorderLevel: variant.reorderLevel,
+  }))
       .filter(
         (variant) =>
           variant.availableQuantity <= variant.reorderLevel
@@ -220,7 +309,8 @@ export function registerDashboardHandlers(
 
     return {
       summary: {
-        todaySales: Math.round(todaySales * 100) / 100,
+        selectedPeriodSales:
+          Math.round(selectedPeriodSales * 100) / 100,
         totalCustomers,
         todayExaminations,
         pendingOrders,
@@ -230,6 +320,7 @@ export function registerDashboardHandlers(
         pendingBillsCount,
       },
 
+      dashboardDateRange,
       salesOverview,
       recentOrders,
       lowStockFrames,
