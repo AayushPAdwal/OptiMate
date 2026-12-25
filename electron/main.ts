@@ -45,7 +45,7 @@ mkdirSync(dirname(databasePath), { recursive: true });
 const normalizedDatabasePath = databasePath.replace(/\\/g, "/");
 const execFileAsync = promisify(execFile);
 
-let prisma: PrismaClient;
+let prisma!: PrismaClient;
 
 // AUTHENTICATION
 const scryptAsync = promisify(scrypt);
