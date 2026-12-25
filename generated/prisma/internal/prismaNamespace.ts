@@ -3097,6 +3097,7 @@ export const InvoiceSettingsScalarFieldEnum = {
   defaultPaymentMethod: 'defaultPaymentMethod',
   paperSize: 'paperSize',
   showPaymentHistory: 'showPaymentHistory',
+  showPrescriptionPrint: 'showPrescriptionPrint',
   footerText: 'footerText',
   termsAndConditions: 'termsAndConditions',
   paymentInstructions: 'paymentInstructions',

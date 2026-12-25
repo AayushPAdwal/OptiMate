@@ -737,6 +737,7 @@ model InvoiceSettings {
 
   // Invoice appearance
   showPaymentHistory Boolean @default(true)
+  showPrescriptionPrint Boolean @default(true)
   footerText         String  @default("Thank you for your visit!")
   termsAndConditions String  @default("")
 

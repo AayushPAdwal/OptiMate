@@ -1080,7 +1080,7 @@ dashboardAPI: {
   getData: () => Promise<{
     summary: {
       selectedPeriodSales: number;
-      totalCustomers: number;
+      newCustomers: number;
       todayExaminations: number;
       pendingOrders: number;
       totalOrders: number;
@@ -1362,6 +1362,7 @@ type InvoiceSettingsInput = {
   defaultPaymentMethod: string;
   paperSize: string;
   showPaymentHistory: boolean;
+  showPrescriptionPrint: boolean;
   footerText: string;
   termsAndConditions: string;
   paymentInstructions: string;

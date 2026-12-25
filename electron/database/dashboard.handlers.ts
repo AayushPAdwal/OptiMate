@@ -106,7 +106,7 @@ export function registerDashboardHandlers(
 
 
     const [
-      totalCustomers,
+      newCustomers,
       todayExaminations,
       pendingOrders,
       payments,
@@ -115,8 +115,15 @@ export function registerDashboardHandlers(
       totalOrders,
       bills,
     ] = await Promise.all([
-      // Total registered customers
-      prisma.customer.count(),
+      // New customers created during the selected Dashboard period
+prisma.customer.count({
+  where: {
+    createdAt: {
+      gte: period.start,
+      lt: period.end,
+    },
+  },
+}),
 
       // Today's eye examinations
       prisma.eyeExamination.count({
@@ -311,7 +318,7 @@ prisma.frameVariant.findMany({
       summary: {
         selectedPeriodSales:
           Math.round(selectedPeriodSales * 100) / 100,
-        totalCustomers,
+        newCustomers,
         todayExaminations,
         pendingOrders,
         totalOrders,

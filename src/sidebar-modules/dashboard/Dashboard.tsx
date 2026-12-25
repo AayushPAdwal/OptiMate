@@ -98,11 +98,11 @@ setData(result);
       icon: IndianRupee,
     },
     {
-      title: "Total Customers",
-      value: String(data?.summary.totalCustomers ?? 0),
-      note: "Registered customers",
-      icon: Users,
-    },
+  title: `New Customers (${rangeLabel})`,
+  value: String(data?.summary.newCustomers ?? 0),
+  note: `Customers added ${rangeLabel.toLowerCase()}`,
+  icon: Users,
+},
     {
       title: "Pending Orders",
       value: String(data?.summary.pendingOrders ?? 0),

@@ -9,6 +9,7 @@ export type InvoiceSettingsInput = {
   defaultPaymentMethod: string;
   paperSize: string;
   showPaymentHistory: boolean;
+  showPrescriptionPrint: boolean;
   footerText: string;
   termsAndConditions: string;
   paymentInstructions: string;
@@ -21,6 +22,7 @@ const DEFAULT_SETTINGS: InvoiceSettingsInput = {
   defaultPaymentMethod: "Cash",
   paperSize: "A4",
   showPaymentHistory: true,
+  showPrescriptionPrint: true,
   footerText: "Thank you for your visit!",
   termsAndConditions: "",
   paymentInstructions: "",
@@ -52,6 +54,10 @@ function validateSettings(data: InvoiceSettingsInput) {
   if (typeof data.showPaymentHistory !== "boolean") {
     throw new Error("Invalid payment history setting.");
   }
+
+  if (typeof data.showPrescriptionPrint !== "boolean") {
+  throw new Error("Invalid prescription print setting.");
+}
 
   if (
     typeof data.footerText !== "string" ||

@@ -802,15 +802,7 @@ const [registerOrderDate, setRegisterOrderDate] = useState("");
         </button>
       </div>
 
-      <div className="customer-summary">
-        <div className="customer-summary-icon">
-          <Users size={24} />
-        </div>
-        <div>
-          <span>Total Customers</span>
-          <h2>{customers.length}</h2>
-        </div>
-      </div>
+    
 
       <div className="customer-table-panel">
         <div className="customer-table-heading">

@@ -40,6 +40,7 @@ export type InvoiceSettingsMinAggregateOutputType = {
   defaultPaymentMethod: string | null
   paperSize: string | null
   showPaymentHistory: boolean | null
+  showPrescriptionPrint: boolean | null
   footerText: string | null
   termsAndConditions: string | null
   paymentInstructions: string | null
@@ -55,6 +56,7 @@ export type InvoiceSettingsMaxAggregateOutputType = {
   defaultPaymentMethod: string | null
   paperSize: string | null
   showPaymentHistory: boolean | null
+  showPrescriptionPrint: boolean | null
   footerText: string | null
   termsAndConditions: string | null
   paymentInstructions: string | null
@@ -70,6 +72,7 @@ export type InvoiceSettingsCountAggregateOutputType = {
   defaultPaymentMethod: number
   paperSize: number
   showPaymentHistory: number
+  showPrescriptionPrint: number
   footerText: number
   termsAndConditions: number
   paymentInstructions: number
@@ -95,6 +98,7 @@ export type InvoiceSettingsMinAggregateInputType = {
   defaultPaymentMethod?: true
   paperSize?: true
   showPaymentHistory?: true
+  showPrescriptionPrint?: true
   footerText?: true
   termsAndConditions?: true
   paymentInstructions?: true
@@ -110,6 +114,7 @@ export type InvoiceSettingsMaxAggregateInputType = {
   defaultPaymentMethod?: true
   paperSize?: true
   showPaymentHistory?: true
+  showPrescriptionPrint?: true
   footerText?: true
   termsAndConditions?: true
   paymentInstructions?: true
@@ -125,6 +130,7 @@ export type InvoiceSettingsCountAggregateInputType = {
   defaultPaymentMethod?: true
   paperSize?: true
   showPaymentHistory?: true
+  showPrescriptionPrint?: true
   footerText?: true
   termsAndConditions?: true
   paymentInstructions?: true
@@ -227,6 +233,7 @@ export type InvoiceSettingsGroupByOutputType = {
   defaultPaymentMethod: string
   paperSize: string
   showPaymentHistory: boolean
+  showPrescriptionPrint: boolean
   footerText: string
   termsAndConditions: string
   paymentInstructions: string
@@ -265,6 +272,7 @@ export type InvoiceSettingsWhereInput = {
   defaultPaymentMethod?: Prisma.StringFilter<"InvoiceSettings"> | string
   paperSize?: Prisma.StringFilter<"InvoiceSettings"> | string
   showPaymentHistory?: Prisma.BoolFilter<"InvoiceSettings"> | boolean
+  showPrescriptionPrint?: Prisma.BoolFilter<"InvoiceSettings"> | boolean
   footerText?: Prisma.StringFilter<"InvoiceSettings"> | string
   termsAndConditions?: Prisma.StringFilter<"InvoiceSettings"> | string
   paymentInstructions?: Prisma.StringFilter<"InvoiceSettings"> | string
@@ -280,6 +288,7 @@ export type InvoiceSettingsOrderByWithRelationInput = {
   defaultPaymentMethod?: Prisma.SortOrder
   paperSize?: Prisma.SortOrder
   showPaymentHistory?: Prisma.SortOrder
+  showPrescriptionPrint?: Prisma.SortOrder
   footerText?: Prisma.SortOrder
   termsAndConditions?: Prisma.SortOrder
   paymentInstructions?: Prisma.SortOrder
@@ -298,6 +307,7 @@ export type InvoiceSettingsWhereUniqueInput = Prisma.AtLeast<{
   defaultPaymentMethod?: Prisma.StringFilter<"InvoiceSettings"> | string
   paperSize?: Prisma.StringFilter<"InvoiceSettings"> | string
   showPaymentHistory?: Prisma.BoolFilter<"InvoiceSettings"> | boolean
+  showPrescriptionPrint?: Prisma.BoolFilter<"InvoiceSettings"> | boolean
   footerText?: Prisma.StringFilter<"InvoiceSettings"> | string
   termsAndConditions?: Prisma.StringFilter<"InvoiceSettings"> | string
   paymentInstructions?: Prisma.StringFilter<"InvoiceSettings"> | string
@@ -313,6 +323,7 @@ export type InvoiceSettingsOrderByWithAggregationInput = {
   defaultPaymentMethod?: Prisma.SortOrder
   paperSize?: Prisma.SortOrder
   showPaymentHistory?: Prisma.SortOrder
+  showPrescriptionPrint?: Prisma.SortOrder
   footerText?: Prisma.SortOrder
   termsAndConditions?: Prisma.SortOrder
   paymentInstructions?: Prisma.SortOrder
@@ -336,6 +347,7 @@ export type InvoiceSettingsScalarWhereWithAggregatesInput = {
   defaultPaymentMethod?: Prisma.StringWithAggregatesFilter<"InvoiceSettings"> | string
   paperSize?: Prisma.StringWithAggregatesFilter<"InvoiceSettings"> | string
   showPaymentHistory?: Prisma.BoolWithAggregatesFilter<"InvoiceSettings"> | boolean
+  showPrescriptionPrint?: Prisma.BoolWithAggregatesFilter<"InvoiceSettings"> | boolean
   footerText?: Prisma.StringWithAggregatesFilter<"InvoiceSettings"> | string
   termsAndConditions?: Prisma.StringWithAggregatesFilter<"InvoiceSettings"> | string
   paymentInstructions?: Prisma.StringWithAggregatesFilter<"InvoiceSettings"> | string
@@ -351,6 +363,7 @@ export type InvoiceSettingsCreateInput = {
   defaultPaymentMethod?: string
   paperSize?: string
   showPaymentHistory?: boolean
+  showPrescriptionPrint?: boolean
   footerText?: string
   termsAndConditions?: string
   paymentInstructions?: string
@@ -366,6 +379,7 @@ export type InvoiceSettingsUncheckedCreateInput = {
   defaultPaymentMethod?: string
   paperSize?: string
   showPaymentHistory?: boolean
+  showPrescriptionPrint?: boolean
   footerText?: string
   termsAndConditions?: string
   paymentInstructions?: string
@@ -381,6 +395,7 @@ export type InvoiceSettingsUpdateInput = {
   defaultPaymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
   paperSize?: Prisma.StringFieldUpdateOperationsInput | string
   showPaymentHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPrescriptionPrint?: Prisma.BoolFieldUpdateOperationsInput | boolean
   footerText?: Prisma.StringFieldUpdateOperationsInput | string
   termsAndConditions?: Prisma.StringFieldUpdateOperationsInput | string
   paymentInstructions?: Prisma.StringFieldUpdateOperationsInput | string
@@ -396,6 +411,7 @@ export type InvoiceSettingsUncheckedUpdateInput = {
   defaultPaymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
   paperSize?: Prisma.StringFieldUpdateOperationsInput | string
   showPaymentHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPrescriptionPrint?: Prisma.BoolFieldUpdateOperationsInput | boolean
   footerText?: Prisma.StringFieldUpdateOperationsInput | string
   termsAndConditions?: Prisma.StringFieldUpdateOperationsInput | string
   paymentInstructions?: Prisma.StringFieldUpdateOperationsInput | string
@@ -411,6 +427,7 @@ export type InvoiceSettingsCreateManyInput = {
   defaultPaymentMethod?: string
   paperSize?: string
   showPaymentHistory?: boolean
+  showPrescriptionPrint?: boolean
   footerText?: string
   termsAndConditions?: string
   paymentInstructions?: string
@@ -426,6 +443,7 @@ export type InvoiceSettingsUpdateManyMutationInput = {
   defaultPaymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
   paperSize?: Prisma.StringFieldUpdateOperationsInput | string
   showPaymentHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPrescriptionPrint?: Prisma.BoolFieldUpdateOperationsInput | boolean
   footerText?: Prisma.StringFieldUpdateOperationsInput | string
   termsAndConditions?: Prisma.StringFieldUpdateOperationsInput | string
   paymentInstructions?: Prisma.StringFieldUpdateOperationsInput | string
@@ -441,6 +459,7 @@ export type InvoiceSettingsUncheckedUpdateManyInput = {
   defaultPaymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
   paperSize?: Prisma.StringFieldUpdateOperationsInput | string
   showPaymentHistory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showPrescriptionPrint?: Prisma.BoolFieldUpdateOperationsInput | boolean
   footerText?: Prisma.StringFieldUpdateOperationsInput | string
   termsAndConditions?: Prisma.StringFieldUpdateOperationsInput | string
   paymentInstructions?: Prisma.StringFieldUpdateOperationsInput | string
@@ -456,6 +475,7 @@ export type InvoiceSettingsCountOrderByAggregateInput = {
   defaultPaymentMethod?: Prisma.SortOrder
   paperSize?: Prisma.SortOrder
   showPaymentHistory?: Prisma.SortOrder
+  showPrescriptionPrint?: Prisma.SortOrder
   footerText?: Prisma.SortOrder
   termsAndConditions?: Prisma.SortOrder
   paymentInstructions?: Prisma.SortOrder
@@ -475,6 +495,7 @@ export type InvoiceSettingsMaxOrderByAggregateInput = {
   defaultPaymentMethod?: Prisma.SortOrder
   paperSize?: Prisma.SortOrder
   showPaymentHistory?: Prisma.SortOrder
+  showPrescriptionPrint?: Prisma.SortOrder
   footerText?: Prisma.SortOrder
   termsAndConditions?: Prisma.SortOrder
   paymentInstructions?: Prisma.SortOrder
@@ -490,6 +511,7 @@ export type InvoiceSettingsMinOrderByAggregateInput = {
   defaultPaymentMethod?: Prisma.SortOrder
   paperSize?: Prisma.SortOrder
   showPaymentHistory?: Prisma.SortOrder
+  showPrescriptionPrint?: Prisma.SortOrder
   footerText?: Prisma.SortOrder
   termsAndConditions?: Prisma.SortOrder
   paymentInstructions?: Prisma.SortOrder
@@ -511,6 +533,7 @@ export type InvoiceSettingsSelect<ExtArgs extends runtime.Types.Extensions.Inter
   defaultPaymentMethod?: boolean
   paperSize?: boolean
   showPaymentHistory?: boolean
+  showPrescriptionPrint?: boolean
   footerText?: boolean
   termsAndConditions?: boolean
   paymentInstructions?: boolean
@@ -526,6 +549,7 @@ export type InvoiceSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   defaultPaymentMethod?: boolean
   paperSize?: boolean
   showPaymentHistory?: boolean
+  showPrescriptionPrint?: boolean
   footerText?: boolean
   termsAndConditions?: boolean
   paymentInstructions?: boolean
@@ -541,6 +565,7 @@ export type InvoiceSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   defaultPaymentMethod?: boolean
   paperSize?: boolean
   showPaymentHistory?: boolean
+  showPrescriptionPrint?: boolean
   footerText?: boolean
   termsAndConditions?: boolean
   paymentInstructions?: boolean
@@ -556,6 +581,7 @@ export type InvoiceSettingsSelectScalar = {
   defaultPaymentMethod?: boolean
   paperSize?: boolean
   showPaymentHistory?: boolean
+  showPrescriptionPrint?: boolean
   footerText?: boolean
   termsAndConditions?: boolean
   paymentInstructions?: boolean
@@ -565,7 +591,7 @@ export type InvoiceSettingsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type InvoiceSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "defaultGstRate" | "defaultPaymentMethod" | "paperSize" | "showPaymentHistory" | "footerText" | "termsAndConditions" | "paymentInstructions" | "billNumberPrefix" | "billNumberFormat" | "createdAt" | "updatedAt", ExtArgs["result"]["invoiceSettings"]>
+export type InvoiceSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "defaultGstRate" | "defaultPaymentMethod" | "paperSize" | "showPaymentHistory" | "showPrescriptionPrint" | "footerText" | "termsAndConditions" | "paymentInstructions" | "billNumberPrefix" | "billNumberFormat" | "createdAt" | "updatedAt", ExtArgs["result"]["invoiceSettings"]>
 
 export type $InvoiceSettingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "InvoiceSettings"
@@ -576,6 +602,7 @@ export type $InvoiceSettingsPayload<ExtArgs extends runtime.Types.Extensions.Int
     defaultPaymentMethod: string
     paperSize: string
     showPaymentHistory: boolean
+    showPrescriptionPrint: boolean
     footerText: string
     termsAndConditions: string
     paymentInstructions: string
@@ -1011,6 +1038,7 @@ export interface InvoiceSettingsFieldRefs {
   readonly defaultPaymentMethod: Prisma.FieldRef<"InvoiceSettings", 'String'>
   readonly paperSize: Prisma.FieldRef<"InvoiceSettings", 'String'>
   readonly showPaymentHistory: Prisma.FieldRef<"InvoiceSettings", 'Boolean'>
+  readonly showPrescriptionPrint: Prisma.FieldRef<"InvoiceSettings", 'Boolean'>
   readonly footerText: Prisma.FieldRef<"InvoiceSettings", 'String'>
   readonly termsAndConditions: Prisma.FieldRef<"InvoiceSettings", 'String'>
   readonly paymentInstructions: Prisma.FieldRef<"InvoiceSettings", 'String'>

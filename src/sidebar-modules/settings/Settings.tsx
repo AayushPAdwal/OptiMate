@@ -70,6 +70,7 @@ type InvoiceSettingsForm = {
   defaultPaymentMethod: string;
   paperSize: string;
   showPaymentHistory: boolean;
+  showPrescriptionPrint: boolean;
   footerText: string;
   termsAndConditions: string;
   paymentInstructions: string;
@@ -94,6 +95,7 @@ const defaultInvoiceSettings: InvoiceSettingsForm = {
   defaultPaymentMethod: "Cash",
   paperSize: "A4",
   showPaymentHistory: true,
+  showPrescriptionPrint: true,
   footerText: "Thank you for your visit!",
   termsAndConditions: "",
   paymentInstructions: "",
@@ -654,6 +656,7 @@ useEffect(() => {
       defaultPaymentMethod: settings.defaultPaymentMethod,
       paperSize: settings.paperSize,
       showPaymentHistory: settings.showPaymentHistory,
+      showPrescriptionPrint: settings.showPrescriptionPrint,
       footerText: settings.footerText,
       termsAndConditions: settings.termsAndConditions,
       paymentInstructions: settings.paymentInstructions,
@@ -798,6 +801,7 @@ const handleSaveInvoiceSettings = async (
       defaultPaymentMethod: savedSettings.defaultPaymentMethod,
       paperSize: savedSettings.paperSize,
       showPaymentHistory: savedSettings.showPaymentHistory,
+      showPrescriptionPrint: savedSettings.showPrescriptionPrint,
       footerText: savedSettings.footerText,
       termsAndConditions: savedSettings.termsAndConditions,
       paymentInstructions: savedSettings.paymentInstructions,
@@ -1294,6 +1298,27 @@ const handleChangeAdminPassword = async (
           </span>
         </label>
 
+<label className="invoice-checkbox-row">
+  <input
+    type="checkbox"
+    checked={invoiceForm.showPrescriptionPrint}
+    onChange={(e) =>
+      setInvoiceForm((prev) => ({
+        ...prev,
+        showPrescriptionPrint: e.target.checked,
+      }))
+    }
+  />
+
+  <span>
+    <strong>Show Prescription Print Option</strong>
+    <small>
+      Allow printing prescriptions from bills. Disabling this
+      hides the prescription print option without deleting
+      prescription records.
+    </small>
+  </span>
+</label>
         <div className="settings-divider" />
 
         <div className="settings-form-grid">

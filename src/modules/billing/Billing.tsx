@@ -162,6 +162,80 @@ function createInvoiceHtml(
     })
     .join("");
 
+      // PRESCRIPTION DETAILS FOR EACH ORDER
+  const prescriptionHtml = bill.orders
+    .map((billOrder) => {
+      const prescriptionItems = billOrder.order.items.filter((item) =>
+        [
+          item.sphRight,
+          item.cylRight,
+          item.axisRight,
+          item.addRight,
+          item.sphLeft,
+          item.cylLeft,
+          item.axisLeft,
+          item.addLeft,
+          item.pdDistance,
+          item.pdNear,
+        ].some((value) => value !== null && value !== undefined)
+      );
+
+      if (prescriptionItems.length === 0) return "";
+
+      return prescriptionItems
+        .map((item, index) => `
+          <div class="prescription-block">
+            <p class="prescription-order">
+              
+              ${prescriptionItems.length > 1 ? ` · Item ${index + 1}` : ""}
+            </p>
+
+            <table class="prescription-table">
+              <thead>
+                <tr>
+                  <th>Eye</th>
+                  <th>SPH</th>
+                  <th>CYL</th>
+                  <th>AXIS</th>
+                  <th>ADD</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Right (OD)</strong></td>
+                  <td>${item.sphRight ?? "—"}</td>
+                  <td>${item.cylRight ?? "—"}</td>
+                  <td>${item.axisRight ?? "—"}</td>
+                  <td>${item.addRight ?? "—"}</td>
+                </tr>
+                <tr>
+                  <td><strong>Left (OS)</strong></td>
+                  <td>${item.sphLeft ?? "—"}</td>
+                  <td>${item.cylLeft ?? "—"}</td>
+                  <td>${item.axisLeft ?? "—"}</td>
+                  <td>${item.addLeft ?? "—"}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p class="prescription-pd">
+              <strong>PD Distance:</strong> ${item.pdDistance ?? "—"} mm
+              &nbsp;&nbsp;
+              <strong>PD Near:</strong> ${item.pdNear ?? "—"} mm
+            </p>
+          </div>
+        `)
+        .join("");
+    })
+    .join("");
+
+  const prescriptionSectionHtml =
+    settings.showPrescriptionPrint && prescriptionHtml
+      ? `
+          ${prescriptionHtml}
+        `
+      : "";
+
   const paymentRows = bill.payments.length
     ? bill.payments.map((payment) => `
         <tr>
@@ -278,6 +352,24 @@ const shopOtherContactHtml = `
     </tr>
   `;
 
+    const paidAmount = Number(bill.paidAmount || 0);
+  const balanceAmount = Number(bill.balanceAmount || 0);
+  const totalAmount = Number(bill.totalAmount || 0);
+
+  const displayPaymentStatus =
+    totalAmount > 0 && (balanceAmount <= 0.01 || paidAmount >= totalAmount - 0.01)
+      ? "Paid"
+      : paidAmount > 0
+        ? "Partially Paid"
+        : "Unpaid";
+
+  const paymentStatusStyle =
+    displayPaymentStatus === "Paid"
+      ? "color: #188038; background-color: #e6f4ea;"
+      : displayPaymentStatus === "Partially Paid"
+        ? "color: #9a6700; background-color: #fff4ce;"
+        : "color: #c5221f; background-color: #fce8e6;";
+
   return `
     <!DOCTYPE html>
     <html>
@@ -343,11 +435,12 @@ const shopOtherContactHtml = `
 
 .shop-name {
   margin: 0;
-  font-size: 27px;
+  font-size: 30px;
   font-weight: 900;
   letter-spacing: 0.8px;
   text-transform: uppercase;
   line-height: 1.15;
+   color: #c62828;
 }
 
 .shop-address {
@@ -571,7 +664,7 @@ const shopOtherContactHtml = `
         .footer-message {
           margin: 3px 0;
           font-size: 10px;
-          color: #777;
+          @page
         }
 
                 .invoice-extra-section {
@@ -586,7 +679,7 @@ const shopOtherContactHtml = `
 
         @page {
           size: A4;
-          margin: 12mm 14mm;
+          margin: 1mm 10mm;
         }
 
         @media print {
@@ -604,147 +697,208 @@ const shopOtherContactHtml = `
           }
         }
 
+
 ${pageSize === "A5" ? `
         /* A5 BILL-BOOK PRINT LAYOUT */
 
         @page {
           size: A5 portrait;
-          margin: 7mm;
+          margin: 1mm;
         }
 
         body {
-          font-size: 9px;
-          line-height: 1.3;
+          font-size: 10px;
+          line-height: 1.4;
         }
 
         .invoice-page {
+          width: 100%;
           max-width: 134mm;
+          min-height: 196mm;
         }
 
+        main {
+          flex: 1;
+        }
+
+        /* SHOP HEADER */
+
         .shop-header {
-          grid-template-columns: 85px minmax(0, 1fr) 125px;
-          min-height: 72px;
-          gap: 4px;
-          padding: 3px 0 5px;
+          grid-template-columns: 90px minmax(0, 1fr) 130px;
+          min-height: 82px;
+          gap: 5px;
+          padding: 4px 0 7px;
         }
 
         .shop-logo {
-          width: 82px;
-          height: 65px;
+          width: 86px;
+          height: 70px;
         }
 
         .shop-name {
-          font-size: 17px;
+          font-size: 20px;
           letter-spacing: 0.3px;
+          color: #c62828;
         }
 
         .shop-address,
         .shop-contact {
-          font-size: 7px;
+          font-size: 8.5px;
+          line-height: 1.4;
         }
 
+        /* INVOICE TITLE */
+
         .invoice-title-section {
-          padding: 5px 0;
+          padding: 8px 0 6px;
         }
 
         .invoice-title {
-          font-size: 15px;
-          padding: 3px 20px;
+          font-size: 17px;
+          padding: 4px 22px;
+          letter-spacing: 2px;
         }
 
         .invoice-meta {
-          font-size: 8px;
-          gap: 5px;
-          margin-top: 5px;
+          font-size: 9.5px;
+          gap: 7px;
+          margin-top: 6px;
         }
 
         .invoice-meta div {
-          padding: 4px;
+          padding: 6px;
         }
 
+        /* CUSTOMER INFORMATION */
+
         .customer-section {
-          gap: 6px;
-          margin: 5px 0;
+          gap: 8px;
+          margin: 7px 0 8px;
         }
 
         .info-box {
-          padding: 5px;
+          padding: 6px 7px;
         }
 
         .info-box h3 {
-          font-size: 9px;
-          margin-bottom: 4px;
-          padding-bottom: 3px;
+          font-size: 10px;
+          margin-bottom: 5px;
+          padding-bottom: 4px;
         }
 
         .info-box p {
-          font-size: 8px;
-          margin: 2px 0;
+          font-size: 9px;
+          margin: 3px 0;
         }
+
+        /* SECTION HEADINGS */
 
         .section-title {
-          font-size: 10px;
-          margin: 6px 0 3px;
+          font-size: 11.5px;
+          margin: 8px 0 4px;
         }
+
+        /* ITEM AND PAYMENT TABLES */
 
         table {
-          font-size: 8px;
-          margin-top: 4px;
-        }
-
-        th, td {
-          padding: 3px;
-        }
-
-        .totals-wrapper {
+          font-size: 9px;
           margin-top: 5px;
         }
 
+        th,
+        td {
+          padding: 4px 4px;
+        }
+
+        /* TOTALS */
+
+        .totals-wrapper {
+          margin-top: 7px;
+        }
+
         .totals {
-          width: 230px;
+          width: 245px;
         }
 
         .totals td {
-          padding: 3px 5px;
+          padding: 4px 6px;
         }
 
         .grand-total td {
-          font-size: 10px;
-          padding-top: 5px;
-          padding-bottom: 5px;
+          font-size: 11.5px;
+          padding-top: 6px;
+          padding-bottom: 6px;
         }
 
         .balance td {
-          font-size: 9px;
+          font-size: 10px;
         }
 
+        /* NOTES AND ADDITIONAL INFORMATION */
+
         .invoice-notes {
-          margin-top: 7px;
-          padding: 5px;
+          margin-top: 9px;
+          padding: 6px 7px;
         }
 
         .invoice-extra-section {
-          margin-top: 7px;
-          font-size: 8px;
+          margin-top: 9px;
+          font-size: 9px;
+          line-height: 1.5;
         }
 
+        .invoice-extra-section p {
+          margin: 4px 0;
+        }
+
+        /* FOOTER */
+
         .invoice-footer {
-          margin-top: 8px;
-          padding: 5px;
+          margin-top: auto;
+          padding: 8px 6px 5px;
         }
 
         .footer-shop-name {
-          font-size: 11px;
+          font-size: 12px;
+          margin: 5px 0 3px;
         }
 
         .footer-thanks {
-          font-size: 9px;
+          font-size: 10px;
         }
 
         .footer-message {
-          font-size: 8px;
+          font-size: 8.5px;
         }
       ` : ""}
+/* PRESCRIPTION DETAILS */
+
+.prescription-block {
+  margin-top: 8px;
+  page-break-inside: avoid;
+}
+
+.prescription-order {
+  margin: 5px 0;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.prescription-table {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.prescription-table th,
+.prescription-table td {
+  text-align: center;
+  padding: 6px;
+}
+
+.prescription-pd {
+  margin: 5px 0;
+  font-size: 10.5px;
+}
 
       </style>
     </head>
@@ -774,7 +928,7 @@ ${pageSize === "A5" ? `
 
         <main>
           <section class="invoice-title-section">
-            <h2 class="invoice-title">INVOICE</h2>
+            
 
             <div class="invoice-meta">
               <div>
@@ -798,7 +952,7 @@ ${pageSize === "A5" ? `
               ${customer.address ? `<p>Address: ${escapeHtml(customer.address)}</p>` : ""}
             </div>
 
-           <div class="info-box">
+            <div class="info-box">
   <h3>Bill Information</h3>
   <p>Orders: ${bill.orders.length}</p>
   ${bill.orders.map((billOrder) => `
@@ -809,11 +963,16 @@ ${pageSize === "A5" ? `
         : "Not specified"}
     </p>
   `).join("")}
-  <p>Payment Status: <strong>${escapeHtml(bill.status)}</strong></p>
-  <p>Payment Entries: ${bill.payments.length}</p>
+  <p>
+  Payment Status:
+  <strong style="${paymentStatusStyle} display: inline-block; padding: 3px 8px; border-radius: 4px; margin-left: 4px; font-size: 8px; font-weight: 700;">
+    ${displayPaymentStatus}
+  </strong>
+</p>
+  
 </div>
           </section>
-
+          ${prescriptionSectionHtml}
           <h2 class="section-title">Item Details</h2>
 
           <table>
@@ -861,6 +1020,238 @@ ${paymentInstructionsHtml}
         </footer>
 
       </div>
+    </body>
+    </html>
+  `;
+}
+
+function hasPrescriptionData(bill: Bill) {
+  return bill.orders.some((billOrder) =>
+    billOrder.order.items.some((item) =>
+      [
+        item.sphRight,
+        item.cylRight,
+        item.axisRight,
+        item.addRight,
+        item.sphLeft,
+        item.cylLeft,
+        item.axisLeft,
+        item.addLeft,
+        item.pdDistance,
+        item.pdNear,
+      ].some((value) => value !== null && value !== undefined)
+    )
+  );
+}
+
+function createPrescriptionHtml(
+  bill: Bill,
+  pageSize: InvoicePageSize = "A4"
+) {
+  const prescriptionSections = bill.orders
+    .map((billOrder) => {
+      const prescriptionItems = billOrder.order.items.filter((item) =>
+        [
+          item.sphRight,
+          item.cylRight,
+          item.axisRight,
+          item.addRight,
+          item.sphLeft,
+          item.cylLeft,
+          item.axisLeft,
+          item.addLeft,
+          item.pdDistance,
+          item.pdNear,
+        ].some((value) => value !== null && value !== undefined)
+      );
+
+      if (prescriptionItems.length === 0) return "";
+
+      return prescriptionItems
+        .map(
+          (item, index) => `
+            <section class="prescription-card">
+              <h3>
+                Order: ${escapeHtml(billOrder.orderNumberSnapshot)}
+                ${prescriptionItems.length > 1 ? ` · Item ${index + 1}` : ""}
+              </h3>
+
+              <table>
+                <thead>
+                  <tr>
+                    <th>Eye</th>
+                    <th>SPH</th>
+                    <th>CYL</th>
+                    <th>AXIS</th>
+                    <th>ADD</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Right (OD)</strong></td>
+                    <td>${escapeHtml(item.sphRight ?? "—")}</td>
+                    <td>${escapeHtml(item.cylRight ?? "—")}</td>
+                    <td>${escapeHtml(item.axisRight ?? "—")}</td>
+                    <td>${escapeHtml(item.addRight ?? "—")}</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Left (OS)</strong></td>
+                    <td>${escapeHtml(item.sphLeft ?? "—")}</td>
+                    <td>${escapeHtml(item.cylLeft ?? "—")}</td>
+                    <td>${escapeHtml(item.axisLeft ?? "—")}</td>
+                    <td>${escapeHtml(item.addLeft ?? "—")}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <p>
+                <strong>PD Distance:</strong>
+                ${escapeHtml(item.pdDistance ?? "—")} mm
+                &nbsp;&nbsp;
+                <strong>PD Near:</strong>
+                ${escapeHtml(item.pdNear ?? "—")} mm
+              </p>
+            </section>
+          `
+        )
+        .join("");
+    })
+    .join("");
+
+  return `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8" />
+      <title>Prescription - ${escapeHtml(bill.billNumber)}</title>
+
+      <style>
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: Arial, Helvetica, sans-serif;
+          color: #222;
+          font-size: 12px;
+          margin: 0;
+          padding: 15px;
+        }
+
+        .prescription-page {
+          width: 100%;
+          max-width: 190mm;
+          margin: 0 auto;
+        }
+
+        h1 {
+          text-align: center;
+          font-size: 22px;
+          margin: 0 0 15px;
+          padding-bottom: 10px;
+          border-bottom: 2px solid #222;
+        }
+
+        .customer-info {
+          border: 1px solid #ddd;
+          padding: 10px;
+          margin-bottom: 15px;
+          line-height: 1.8;
+        }
+
+        .prescription-card {
+          margin-top: 15px;
+          page-break-inside: avoid;
+          break-inside: avoid;
+        }
+
+        .prescription-card h3 {
+          background: #f1f1f1;
+          padding: 8px;
+          font-size: 12px;
+          margin-bottom: 5px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 5px;
+        }
+
+        th, td {
+          border: 1px solid #ccc;
+          padding: 9px 6px;
+          text-align: center;
+        }
+
+        th {
+          background: #eee;
+        }
+
+        .prescription-card p {
+          margin-top: 9px;
+        }
+
+        @page {
+          size: ${pageSize};
+          margin: 10mm;
+        }
+
+        @media print {
+          body {
+            padding: 0;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+          }
+        }
+          .payment-status {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.payment-status.paid {
+  color: #188038;
+  background: #e6f4ea;
+}
+
+.payment-status.unpaid {
+  color: #c5221f;
+  background: #fce8e6;
+}
+
+.payment-status.partial {
+  color: #9a6700;
+  background: #fff4ce;
+}
+      </style>
+    </head>
+
+    <body>
+      <main class="prescription-page">
+        <h1>Prescription</h1>
+
+        <div class="customer-info">
+          <strong>Customer:</strong>
+          ${escapeHtml(bill.customer.name)}
+          <br />
+
+          <strong>Mobile:</strong>
+          ${escapeHtml(bill.customer.phone || "—")}
+          <br />
+
+          <strong>Bill Number:</strong>
+          ${escapeHtml(bill.billNumber)}
+          <br />
+
+          <strong>Date:</strong>
+          ${escapeHtml(formatDate(bill.billDate))}
+        </div>
+
+        ${prescriptionSections}
+      </main>
     </body>
     </html>
   `;
@@ -1183,6 +1574,56 @@ const billTotal = Math.round(
     setSaving(false);
   }
 }
+
+
+async function handlePrintPrescription(bill: Bill) {
+  try {
+    setSaving(true);
+    setError("");
+    setSuccess("");
+
+    // Always read the latest saved invoice settings.
+    const settings = await window.invoiceSettingsAPI.get();
+
+    if (!settings.showPrescriptionPrint) {
+      setError(
+        "Prescription printing is disabled in Settings → Invoice & Billing."
+      );
+      return;
+    }
+
+    if (!hasPrescriptionData(bill)) {
+      setError("No prescription details are available for this bill.");
+      return;
+    }
+
+    const pageSize: InvoicePageSize =
+      settings.paperSize === "A5" ? "A5" : "A4";
+
+    const prescriptionHtml = createPrescriptionHtml(
+      bill,
+      pageSize
+    );
+
+    await window.billingAPI.print(
+      prescriptionHtml,
+      pageSize
+    );
+
+    setSuccess(`Prescription print dialog opened (${pageSize}).`);
+  } catch (err) {
+    console.error("Failed to print prescription:", err);
+
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to print prescription."
+    );
+  } finally {
+    setSaving(false);
+  }
+}
+
 
   async function handleDownloadPdf(bill: Bill) {
     try {
@@ -1651,6 +2092,21 @@ async function loadInvoiceSettings() {
     <Receipt size={16} />
     Print Bill
   </button>
+
+
+{invoiceSettings?.showPrescriptionPrint &&
+  hasPrescriptionData(bill) && (
+    <button
+      type="button"
+      className="billing-secondary-btn"
+      onClick={() => void handlePrintPrescription(bill)}
+      disabled={saving || invoiceSettingsLoading}
+    >
+      <Receipt size={16} />
+      Print Prescription
+    </button>
+  )}
+
 <button
   type="button"
   className="billing-secondary-btn"
