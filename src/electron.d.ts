@@ -991,7 +991,6 @@ frameAPI: {
 
 
     billingAPI: {
-
       generateWhatsAppPdf: (data: {
   html: string;
   fileName: string;

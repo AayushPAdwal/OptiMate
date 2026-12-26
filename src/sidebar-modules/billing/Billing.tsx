@@ -706,10 +706,10 @@ ${pageSize === "A5" ? `
         }
 
         .invoice-page {
-          width: 100%;
-          max-width: 134mm;
-          min-height: 196mm;
-        }
+  min-height: 0;
+  max-width: 138mm;
+  width: 100%;
+}
 
         main {
           flex: 1;
@@ -2152,3 +2152,4 @@ setSuccess(
 }
 
 export default Billing;
+

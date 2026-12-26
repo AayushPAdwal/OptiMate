@@ -1,147 +1,128 @@
-import { contextBridge, ipcRenderer } from "electron";
-// electron/preload.ts
-contextBridge.exposeInMainWorld("authAPI", {
-	getStatus: () => ipcRenderer.invoke("auth:getStatus"),
-	getSecurityOverview: () => ipcRenderer.invoke("auth:getSecurityOverview"),
-	setup: (data) => ipcRenderer.invoke("auth:setup", data),
-	login: (data) => ipcRenderer.invoke("auth:login", data),
-	logout: () => ipcRenderer.invoke("auth:logout"),
-	changePassword: (data) => ipcRenderer.invoke("auth:changePassword", data),
-	generateRecoveryCode: () => ipcRenderer.invoke("auth:generateRecoveryCode"),
-	forgotUsername: (data) => ipcRenderer.invoke("auth:forgotUsername", data),
-	resetPassword: (data) => ipcRenderer.invoke("auth:resetPassword", data)
-});
-contextBridge.exposeInMainWorld("customerAPI", {
-	getAll: () => ipcRenderer.invoke("customers:getAll"),
-	addRegisterReference: (data) => ipcRenderer.invoke("customers:addRegisterReference", data),
-	create: (data) => ipcRenderer.invoke("customers:create", data),
-	update: (data) => ipcRenderer.invoke("customers:update", data),
-	delete: (id) => ipcRenderer.invoke("customers:delete", id)
-});
-contextBridge.exposeInMainWorld("historicalRegisterAPI", {
-	selectAndPreview: (financialYear) => ipcRenderer.invoke("historicalRegister:selectAndPreview", financialYear),
-	import: (data) => ipcRenderer.invoke("historicalRegister:import", data)
-});
-contextBridge.exposeInMainWorld("eyeExaminationAPI", {
-	getByCustomer: (customerId) => ipcRenderer.invoke("examinations:getByCustomer", customerId),
-	getById: (id) => ipcRenderer.invoke("examinations:getById", id),
-	create: (data) => ipcRenderer.invoke("examinations:create", data),
-	update: (data) => ipcRenderer.invoke("examinations:update", data)
-});
-contextBridge.exposeInMainWorld("prescriptionAPI", {
-	getByCustomer: (customerId) => ipcRenderer.invoke("prescriptions:getByCustomer", customerId),
-	getById: (id) => ipcRenderer.invoke("prescriptions:getById", id),
-	create: (data) => ipcRenderer.invoke("prescriptions:create", data),
-	update: (data) => ipcRenderer.invoke("prescriptions:update", data),
-	delete: (id) => ipcRenderer.invoke("prescriptions:delete", id)
-});
-contextBridge.exposeInMainWorld("orderAPI", {
-	getByCustomer: (customerId) => ipcRenderer.invoke("orders:getByCustomer", customerId),
-	getAll: () => ipcRenderer.invoke("orders:getAll"),
-	getById: (id) => ipcRenderer.invoke("orders:getById", id),
-	create: (data) => ipcRenderer.invoke("orders:create", data),
-	update: (data) => ipcRenderer.invoke("orders:update", data),
-	addPayment: (data) => ipcRenderer.invoke("orders:addPayment", data),
-	updateStatus: (data) => ipcRenderer.invoke("orders:updateStatus", data),
-	delete: (id) => ipcRenderer.invoke("orders:delete", id)
-});
-contextBridge.exposeInMainWorld("frameAPI", {
-	getAll: () => ipcRenderer.invoke("frames:getAll"),
-	getById: (id) => ipcRenderer.invoke("frames:getById", id),
-	create: (data) => ipcRenderer.invoke("frames:create", data),
-	update: (data) => ipcRenderer.invoke("frames:update", data),
-	createVariant: (data) => ipcRenderer.invoke("frames:createVariant", data),
-	updateVariant: (data) => ipcRenderer.invoke("frames:updateVariant", data),
-	addOpeningStock: (data) => ipcRenderer.invoke("frames:addOpeningStock", data),
-	adjustStock: (data) => ipcRenderer.invoke("frames:adjustStock", data),
-	getStockHistory: (frameVariantId) => ipcRenderer.invoke("frames:getStockHistory", frameVariantId),
-	getSuppliers: (activeOnly = false) => ipcRenderer.invoke("frames:getSuppliers", activeOnly),
-	createSupplier: (data) => ipcRenderer.invoke("frames:createSupplier", data),
-	updateSupplier: (data) => ipcRenderer.invoke("frames:updateSupplier", data),
-	createPurchase: (data) => ipcRenderer.invoke("frames:createPurchase", data),
-	getPurchases: (filters) => ipcRenderer.invoke("frames:getPurchases", filters),
-	getPurchaseById: (id) => ipcRenderer.invoke("frames:getPurchaseById", id),
-	getSalesHistory: (filters) => ipcRenderer.invoke("frames:getSalesHistory", filters)
-});
-contextBridge.exposeInMainWorld("billingAPI", {
-	generateWhatsAppPdf: (data) => ipcRenderer.invoke("billing:generateWhatsAppPdf", data),
-	attachWhatsAppPdf: (filePath) => ipcRenderer.invoke("billing:attachWhatsAppPdf", filePath),
-	getAll: () => ipcRenderer.invoke("billing:getAll"),
-	getByCustomer: (customerId) => ipcRenderer.invoke("billing:getByCustomer", customerId),
-	getById: (id) => ipcRenderer.invoke("billing:getById", id),
-	print: (html, pageSize) => ipcRenderer.invoke("billing:print", html, pageSize),
-	create: (data) => ipcRenderer.invoke("billing:create", data),
-	addPayment: (data) => ipcRenderer.invoke("billing:addPayment", data),
-	exportPdf: (data) => ipcRenderer.invoke("billing:exportPdf", data),
-	openWhatsApp: (data) => ipcRenderer.invoke("billing:openWhatsApp", data)
-});
-contextBridge.exposeInMainWorld("shopProfileAPI", {
-	get: () => ipcRenderer.invoke("shopProfile:get"),
-	save: (data) => ipcRenderer.invoke("shopProfile:save", data),
-	uploadLogo: () => ipcRenderer.invoke("shopProfile:uploadLogo")
-});
-contextBridge.exposeInMainWorld("invoiceSettingsAPI", {
-	get: () => ipcRenderer.invoke("invoiceSettings:get"),
-	save: (data) => ipcRenderer.invoke("invoiceSettings:save", data)
-});
-contextBridge.exposeInMainWorld("orderNumberSettingsAPI", {
-	get: () => ipcRenderer.invoke("orderNumberSettings:get"),
-	save: (data) => ipcRenderer.invoke("orderNumberSettings:save", data)
-});
-contextBridge.exposeInMainWorld("generalSettingsAPI", {
-	get: () => ipcRenderer.invoke("generalSettings:get"),
-	save: (data) => ipcRenderer.invoke("generalSettings:save", data)
-});
-contextBridge.exposeInMainWorld("historyAPI", { getByCustomer: (customerId) => ipcRenderer.invoke("history:getByCustomer", customerId) });
-contextBridge.exposeInMainWorld("dashboardAPI", { getData: () => ipcRenderer.invoke("dashboard:getData") });
-contextBridge.exposeInMainWorld("appointmentAPI", {
-	getAll: () => ipcRenderer.invoke("appointments:getAll"),
-	getByCustomer: (customerId) => ipcRenderer.invoke("appointments:getByCustomer", customerId),
-	getById: (id) => ipcRenderer.invoke("appointments:getById", id),
-	create: (data) => ipcRenderer.invoke("appointments:create", data),
-	update: (data) => ipcRenderer.invoke("appointments:update", data),
-	updateStatus: (data) => ipcRenderer.invoke("appointments:updateStatus", data),
-	delete: (id) => ipcRenderer.invoke("appointments:delete", id)
-});
-contextBridge.exposeInMainWorld("laboratoryAPI", {
-	getAllLaboratories: () => ipcRenderer.invoke("laboratories:getAll"),
-	getActiveLaboratories: () => ipcRenderer.invoke("laboratories:getActive"),
-	createLaboratory: (data) => ipcRenderer.invoke("laboratories:create", data),
-	updateLaboratory: (data) => ipcRenderer.invoke("laboratories:update", data),
-	updateLaboratoryStatus: (data) => ipcRenderer.invoke("laboratories:updateStatus", data),
-	getAllJobs: () => ipcRenderer.invoke("laboratoryJobs:getAll"),
-	getJobsByOrder: (orderId) => ipcRenderer.invoke("laboratoryJobs:getByOrder", orderId),
-	getJobById: (id) => ipcRenderer.invoke("laboratoryJobs:getById", id),
-	createJob: (data) => ipcRenderer.invoke("laboratoryJobs:create", data),
-	updateJob: (data) => ipcRenderer.invoke("laboratoryJobs:update", data),
-	updateJobStatus: (data) => ipcRenderer.invoke("laboratoryJobs:updateStatus", data),
-	deleteJob: (id) => ipcRenderer.invoke("laboratoryJobs:delete", id)
-});
-contextBridge.exposeInMainWorld("lensPurchaseAPI", {
-	getAllSuppliers: () => ipcRenderer.invoke("lensSuppliers:getAll"),
-	getActiveSuppliers: () => ipcRenderer.invoke("lensSuppliers:getActive"),
-	createSupplier: (data) => ipcRenderer.invoke("lensSuppliers:create", data),
-	updateSupplier: (data) => ipcRenderer.invoke("lensSuppliers:update", data),
-	updateSupplierStatus: (data) => ipcRenderer.invoke("lensSuppliers:updateStatus", data),
-	getAllPurchases: () => ipcRenderer.invoke("lensPurchases:getAll"),
-	getPurchasesByOrder: (orderId) => ipcRenderer.invoke("lensPurchases:getByOrder", orderId),
-	getPurchaseById: (id) => ipcRenderer.invoke("lensPurchases:getById", id),
-	createPurchase: (data) => ipcRenderer.invoke("lensPurchases:create", data),
-	updatePurchase: (data) => ipcRenderer.invoke("lensPurchases:update", data),
-	updatePurchaseStatus: (data) => ipcRenderer.invoke("lensPurchases:updateStatus", data),
-	getAllSupplierBills: () => ipcRenderer.invoke("lensSupplierBills:getAll"),
-	getSupplierBillsBySupplier: (supplierId) => ipcRenderer.invoke("lensSupplierBills:getBySupplier", supplierId),
-	getSupplierBillById: (id) => ipcRenderer.invoke("lensSupplierBills:getById", id),
-	createSupplierBill: (data) => ipcRenderer.invoke("lensSupplierBills:create", data),
-	updateSupplierBillStatus: (data) => ipcRenderer.invoke("lensSupplierBills:updateStatus", data),
-	getSupplierPaymentsByBill: (billId) => ipcRenderer.invoke("lensSupplierPayments:getByBill", billId),
-	createSupplierPayment: (data) => ipcRenderer.invoke("lensSupplierPayments:create", data),
-	deleteSupplierPayment: (id) => ipcRenderer.invoke("lensSupplierPayments:delete", id)
-});
-contextBridge.exposeInMainWorld("reportsAPI", { exportPdf: (data) => ipcRenderer.invoke("reports:exportPdf", data) });
-contextBridge.exposeInMainWorld("dataManagementAPI", {
-	createBackup: () => ipcRenderer.invoke("dataManagement:createBackup"),
-	restoreBackup: () => ipcRenderer.invoke("dataManagement:restoreBackup"),
-	checkIntegrity: () => ipcRenderer.invoke("dataManagement:checkIntegrity")
+import { contextBridge as e, ipcRenderer as t } from "electron";
+e.exposeInMainWorld("authAPI", {
+	getStatus: () => t.invoke("auth:getStatus"),
+	getSecurityOverview: () => t.invoke("auth:getSecurityOverview"),
+	setup: (e) => t.invoke("auth:setup", e),
+	login: (e) => t.invoke("auth:login", e),
+	logout: () => t.invoke("auth:logout"),
+	changePassword: (e) => t.invoke("auth:changePassword", e),
+	generateRecoveryCode: () => t.invoke("auth:generateRecoveryCode"),
+	forgotUsername: (e) => t.invoke("auth:forgotUsername", e),
+	resetPassword: (e) => t.invoke("auth:resetPassword", e)
+}), e.exposeInMainWorld("customerAPI", {
+	getAll: () => t.invoke("customers:getAll"),
+	addRegisterReference: (e) => t.invoke("customers:addRegisterReference", e),
+	create: (e) => t.invoke("customers:create", e),
+	update: (e) => t.invoke("customers:update", e),
+	delete: (e) => t.invoke("customers:delete", e)
+}), e.exposeInMainWorld("historicalRegisterAPI", {
+	selectAndPreview: (e) => t.invoke("historicalRegister:selectAndPreview", e),
+	import: (e) => t.invoke("historicalRegister:import", e)
+}), e.exposeInMainWorld("eyeExaminationAPI", {
+	getByCustomer: (e) => t.invoke("examinations:getByCustomer", e),
+	getById: (e) => t.invoke("examinations:getById", e),
+	create: (e) => t.invoke("examinations:create", e),
+	update: (e) => t.invoke("examinations:update", e)
+}), e.exposeInMainWorld("prescriptionAPI", {
+	getByCustomer: (e) => t.invoke("prescriptions:getByCustomer", e),
+	getById: (e) => t.invoke("prescriptions:getById", e),
+	create: (e) => t.invoke("prescriptions:create", e),
+	update: (e) => t.invoke("prescriptions:update", e),
+	delete: (e) => t.invoke("prescriptions:delete", e)
+}), e.exposeInMainWorld("orderAPI", {
+	getByCustomer: (e) => t.invoke("orders:getByCustomer", e),
+	getAll: () => t.invoke("orders:getAll"),
+	getById: (e) => t.invoke("orders:getById", e),
+	create: (e) => t.invoke("orders:create", e),
+	update: (e) => t.invoke("orders:update", e),
+	addPayment: (e) => t.invoke("orders:addPayment", e),
+	updateStatus: (e) => t.invoke("orders:updateStatus", e),
+	delete: (e) => t.invoke("orders:delete", e)
+}), e.exposeInMainWorld("frameAPI", {
+	getAll: () => t.invoke("frames:getAll"),
+	getById: (e) => t.invoke("frames:getById", e),
+	create: (e) => t.invoke("frames:create", e),
+	update: (e) => t.invoke("frames:update", e),
+	createVariant: (e) => t.invoke("frames:createVariant", e),
+	updateVariant: (e) => t.invoke("frames:updateVariant", e),
+	addOpeningStock: (e) => t.invoke("frames:addOpeningStock", e),
+	adjustStock: (e) => t.invoke("frames:adjustStock", e),
+	getStockHistory: (e) => t.invoke("frames:getStockHistory", e),
+	getSuppliers: (e = !1) => t.invoke("frames:getSuppliers", e),
+	createSupplier: (e) => t.invoke("frames:createSupplier", e),
+	updateSupplier: (e) => t.invoke("frames:updateSupplier", e),
+	createPurchase: (e) => t.invoke("frames:createPurchase", e),
+	getPurchases: (e) => t.invoke("frames:getPurchases", e),
+	getPurchaseById: (e) => t.invoke("frames:getPurchaseById", e),
+	getSalesHistory: (e) => t.invoke("frames:getSalesHistory", e)
+}), e.exposeInMainWorld("billingAPI", {
+	generateWhatsAppPdf: (e) => t.invoke("billing:generateWhatsAppPdf", e),
+	attachWhatsAppPdf: (e) => t.invoke("billing:attachWhatsAppPdf", e),
+	getAll: () => t.invoke("billing:getAll"),
+	getByCustomer: (e) => t.invoke("billing:getByCustomer", e),
+	getById: (e) => t.invoke("billing:getById", e),
+	print: (e, n) => t.invoke("billing:print", e, n),
+	create: (e) => t.invoke("billing:create", e),
+	addPayment: (e) => t.invoke("billing:addPayment", e),
+	exportPdf: (e) => t.invoke("billing:exportPdf", e),
+	openWhatsApp: (e) => t.invoke("billing:openWhatsApp", e)
+}), e.exposeInMainWorld("shopProfileAPI", {
+	get: () => t.invoke("shopProfile:get"),
+	save: (e) => t.invoke("shopProfile:save", e),
+	uploadLogo: () => t.invoke("shopProfile:uploadLogo")
+}), e.exposeInMainWorld("invoiceSettingsAPI", {
+	get: () => t.invoke("invoiceSettings:get"),
+	save: (e) => t.invoke("invoiceSettings:save", e)
+}), e.exposeInMainWorld("orderNumberSettingsAPI", {
+	get: () => t.invoke("orderNumberSettings:get"),
+	save: (e) => t.invoke("orderNumberSettings:save", e)
+}), e.exposeInMainWorld("generalSettingsAPI", {
+	get: () => t.invoke("generalSettings:get"),
+	save: (e) => t.invoke("generalSettings:save", e)
+}), e.exposeInMainWorld("historyAPI", { getByCustomer: (e) => t.invoke("history:getByCustomer", e) }), e.exposeInMainWorld("dashboardAPI", { getData: () => t.invoke("dashboard:getData") }), e.exposeInMainWorld("appointmentAPI", {
+	getAll: () => t.invoke("appointments:getAll"),
+	getByCustomer: (e) => t.invoke("appointments:getByCustomer", e),
+	getById: (e) => t.invoke("appointments:getById", e),
+	create: (e) => t.invoke("appointments:create", e),
+	update: (e) => t.invoke("appointments:update", e),
+	updateStatus: (e) => t.invoke("appointments:updateStatus", e),
+	delete: (e) => t.invoke("appointments:delete", e)
+}), e.exposeInMainWorld("laboratoryAPI", {
+	getAllLaboratories: () => t.invoke("laboratories:getAll"),
+	getActiveLaboratories: () => t.invoke("laboratories:getActive"),
+	createLaboratory: (e) => t.invoke("laboratories:create", e),
+	updateLaboratory: (e) => t.invoke("laboratories:update", e),
+	updateLaboratoryStatus: (e) => t.invoke("laboratories:updateStatus", e),
+	getAllJobs: () => t.invoke("laboratoryJobs:getAll"),
+	getJobsByOrder: (e) => t.invoke("laboratoryJobs:getByOrder", e),
+	getJobById: (e) => t.invoke("laboratoryJobs:getById", e),
+	createJob: (e) => t.invoke("laboratoryJobs:create", e),
+	updateJob: (e) => t.invoke("laboratoryJobs:update", e),
+	updateJobStatus: (e) => t.invoke("laboratoryJobs:updateStatus", e),
+	deleteJob: (e) => t.invoke("laboratoryJobs:delete", e)
+}), e.exposeInMainWorld("lensPurchaseAPI", {
+	getAllSuppliers: () => t.invoke("lensSuppliers:getAll"),
+	getActiveSuppliers: () => t.invoke("lensSuppliers:getActive"),
+	createSupplier: (e) => t.invoke("lensSuppliers:create", e),
+	updateSupplier: (e) => t.invoke("lensSuppliers:update", e),
+	updateSupplierStatus: (e) => t.invoke("lensSuppliers:updateStatus", e),
+	getAllPurchases: () => t.invoke("lensPurchases:getAll"),
+	getPurchasesByOrder: (e) => t.invoke("lensPurchases:getByOrder", e),
+	getPurchaseById: (e) => t.invoke("lensPurchases:getById", e),
+	createPurchase: (e) => t.invoke("lensPurchases:create", e),
+	updatePurchase: (e) => t.invoke("lensPurchases:update", e),
+	updatePurchaseStatus: (e) => t.invoke("lensPurchases:updateStatus", e),
+	getAllSupplierBills: () => t.invoke("lensSupplierBills:getAll"),
+	getSupplierBillsBySupplier: (e) => t.invoke("lensSupplierBills:getBySupplier", e),
+	getSupplierBillById: (e) => t.invoke("lensSupplierBills:getById", e),
+	createSupplierBill: (e) => t.invoke("lensSupplierBills:create", e),
+	updateSupplierBillStatus: (e) => t.invoke("lensSupplierBills:updateStatus", e),
+	getSupplierPaymentsByBill: (e) => t.invoke("lensSupplierPayments:getByBill", e),
+	createSupplierPayment: (e) => t.invoke("lensSupplierPayments:create", e),
+	deleteSupplierPayment: (e) => t.invoke("lensSupplierPayments:delete", e)
+}), e.exposeInMainWorld("reportsAPI", { exportPdf: (e) => t.invoke("reports:exportPdf", e) }), e.exposeInMainWorld("dataManagementAPI", {
+	createBackup: () => t.invoke("dataManagement:createBackup"),
+	restoreBackup: () => t.invoke("dataManagement:restoreBackup"),
+	checkIntegrity: () => t.invoke("dataManagement:checkIntegrity")
 });
 export {};
