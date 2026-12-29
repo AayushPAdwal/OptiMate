@@ -812,7 +812,7 @@ await Promise.all([
             <Field label="Frame Type">
               <select value={frameForm.frameType} onChange={(e) => setFrameForm({ ...frameForm, frameType: e.target.value as FrameType })}>
                 <option value="SD">SD</option>
-                <option value="TP">TP</option>
+                <option value="RIMLESS">Rimless</option>
                 <option value="SUPRA">Supra</option>
               </select>
             </Field>

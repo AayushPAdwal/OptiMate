@@ -198,9 +198,10 @@
 
 .order-prescription-row {
   display: grid;
-  grid-template-columns: 65px repeat(4, minmax(0, 1fr));
+  grid-template-columns: 65px repeat(5, minmax(0, 1fr));
   align-items: center;
   gap: 10px;
+  width: 100%;
 }
 
 .order-prescription-row > strong {
@@ -355,9 +356,15 @@
   }
 
   .order-prescription-row {
-    grid-template-columns: 42px repeat(4, minmax(0, 1fr));
-    gap: 5px;
-  }
+  grid-template-columns: 42px repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  min-width: 580px;
+}
+
+.order-prescription-table {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
 
   .order-prescription-row .order-field input {
     padding: 8px 4px;
@@ -400,4 +407,163 @@
 .order-form textarea:disabled {
   cursor: not-allowed;
   opacity: 0.7;
+}
+/* Frame inventory search popup */
+.frame-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.frame-picker-modal {
+  width: min(650px, 100%);
+  max-height: 80vh;
+  overflow-y: auto;
+  background: var(--card-bg, #fff);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+.frame-picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.frame-picker-header h3 {
+  margin: 0;
+}
+
+.frame-picker-header button {
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.frame-picker-modal > input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+
+.frame-picker-results {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.frame-picker-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 13px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.frame-picker-result:hover:not(:disabled) {
+  border-color: var(--primary-color, #2563eb);
+  background: #f5f8ff;
+}
+
+.frame-picker-result:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lens-coating-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 9px;
+}
+
+.lens-coating-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Frame inventory search popup */
+.frame-picker-overlay {
+  z-index: 2000;
+  backdrop-filter: blur(3px);
+}
+
+.frame-picker-modal {
+  box-sizing: border-box;
+  width: min(650px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--surface, #fff);
+  color: var(--text-primary, #1f2937);
+}
+
+.frame-picker-modal > input {
+  box-sizing: border-box;
+  width: 100%;
+  outline: none;
+  background: var(--input-background, #fff);
+  color: var(--text-primary, #1f2937);
+}
+
+.frame-picker-modal > input:focus {
+  border-color: var(--primary, #2563eb);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--primary, #2563eb) 12%, transparent);
+}
+
+.frame-picker-result {
+  width: 100%;
+  color: var(--text-primary, #1f2937);
+  background: var(--surface, #fff);
+}
+
+.frame-picker-result strong {
+  font-size: 13px;
+}
+
+.frame-picker-result span {
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+}
+
+.frame-picker-header button {
+  color: var(--text-secondary, #64748b);
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+
+.frame-picker-header button:hover {
+  background: var(--surface-muted, #f1f5f9);
+}
+.lens-coating-options {
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+}
+
+.lens-coating-options label {
+  color: var(--text-primary, #334155);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.lens-coating-options input {
+  accent-color: var(--primary, #2563eb);
+  cursor: pointer;
 }

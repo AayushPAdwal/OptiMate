@@ -34,8 +34,8 @@ function validateInteger(value: number, field: string): void {
 function validateFrameType(value: unknown): string {
   const frameType = String(value ?? "SD").trim().toUpperCase();
 
-  if (!["SD", "TP", "SUPRA"].includes(frameType)) {
-    throw new Error("Frame type must be SD, TP or Supra.");
+  if (!["SD", "RIMLESS", "SUPRA"].includes(frameType)) {
+    throw new Error("Frame type must be SD, Rimless or Supra.");
   }
 
   return frameType;

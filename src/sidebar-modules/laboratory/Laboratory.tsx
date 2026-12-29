@@ -138,13 +138,19 @@ setOrders(ordersData);
     [laboratories]
   );
 
-  const pendingOrders = useMemo(
-  () =>
-    orders.filter(
-      (order) => order.status === "Pending"
-    ),
-  [orders]
-);
+  const pendingOrders = useMemo(() => {
+  const ordersWithLabJobs = new Set(
+    jobs
+      .filter((job) => job.status !== "Cancelled")
+      .map((job) => job.orderId)
+  );
+
+  return orders.filter(
+    (order) =>
+      order.status === "Pending" &&
+      !ordersWithLabJobs.has(order.id)
+  );
+}, [orders, jobs]);
 
   const selectedOrder = useMemo(
     () => orders.find((order) => order.id === jobForm.orderId),

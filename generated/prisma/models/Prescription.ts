@@ -65,10 +65,12 @@ export type PrescriptionMinAggregateOutputType = {
   cylRight: number | null
   axisRight: number | null
   addRight: number | null
+  visionRight: string | null
   sphLeft: number | null
   cylLeft: number | null
   axisLeft: number | null
   addLeft: number | null
+  visionLeft: string | null
   pdDistance: number | null
   pdNear: number | null
   notes: string | null
@@ -89,10 +91,12 @@ export type PrescriptionMaxAggregateOutputType = {
   cylRight: number | null
   axisRight: number | null
   addRight: number | null
+  visionRight: string | null
   sphLeft: number | null
   cylLeft: number | null
   axisLeft: number | null
   addLeft: number | null
+  visionLeft: string | null
   pdDistance: number | null
   pdNear: number | null
   notes: string | null
@@ -113,10 +117,12 @@ export type PrescriptionCountAggregateOutputType = {
   cylRight: number
   axisRight: number
   addRight: number
+  visionRight: number
   sphLeft: number
   cylLeft: number
   axisLeft: number
   addLeft: number
+  visionLeft: number
   pdDistance: number
   pdNear: number
   notes: number
@@ -165,10 +171,12 @@ export type PrescriptionMinAggregateInputType = {
   cylRight?: true
   axisRight?: true
   addRight?: true
+  visionRight?: true
   sphLeft?: true
   cylLeft?: true
   axisLeft?: true
   addLeft?: true
+  visionLeft?: true
   pdDistance?: true
   pdNear?: true
   notes?: true
@@ -189,10 +197,12 @@ export type PrescriptionMaxAggregateInputType = {
   cylRight?: true
   axisRight?: true
   addRight?: true
+  visionRight?: true
   sphLeft?: true
   cylLeft?: true
   axisLeft?: true
   addLeft?: true
+  visionLeft?: true
   pdDistance?: true
   pdNear?: true
   notes?: true
@@ -213,10 +223,12 @@ export type PrescriptionCountAggregateInputType = {
   cylRight?: true
   axisRight?: true
   addRight?: true
+  visionRight?: true
   sphLeft?: true
   cylLeft?: true
   axisLeft?: true
   addLeft?: true
+  visionLeft?: true
   pdDistance?: true
   pdNear?: true
   notes?: true
@@ -324,10 +336,12 @@ export type PrescriptionGroupByOutputType = {
   cylRight: number | null
   axisRight: number | null
   addRight: number | null
+  visionRight: string | null
   sphLeft: number | null
   cylLeft: number | null
   axisLeft: number | null
   addLeft: number | null
+  visionLeft: string | null
   pdDistance: number | null
   pdNear: number | null
   notes: string | null
@@ -371,10 +385,12 @@ export type PrescriptionWhereInput = {
   cylRight?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   axisRight?: Prisma.IntNullableFilter<"Prescription"> | number | null
   addRight?: Prisma.FloatNullableFilter<"Prescription"> | number | null
+  visionRight?: Prisma.StringNullableFilter<"Prescription"> | string | null
   sphLeft?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   cylLeft?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   axisLeft?: Prisma.IntNullableFilter<"Prescription"> | number | null
   addLeft?: Prisma.FloatNullableFilter<"Prescription"> | number | null
+  visionLeft?: Prisma.StringNullableFilter<"Prescription"> | string | null
   pdDistance?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   pdNear?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   notes?: Prisma.StringNullableFilter<"Prescription"> | string | null
@@ -398,10 +414,12 @@ export type PrescriptionOrderByWithRelationInput = {
   cylRight?: Prisma.SortOrderInput | Prisma.SortOrder
   axisRight?: Prisma.SortOrderInput | Prisma.SortOrder
   addRight?: Prisma.SortOrderInput | Prisma.SortOrder
+  visionRight?: Prisma.SortOrderInput | Prisma.SortOrder
   sphLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   cylLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   axisLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   addLeft?: Prisma.SortOrderInput | Prisma.SortOrder
+  visionLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   pdDistance?: Prisma.SortOrderInput | Prisma.SortOrder
   pdNear?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -428,10 +446,12 @@ export type PrescriptionWhereUniqueInput = Prisma.AtLeast<{
   cylRight?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   axisRight?: Prisma.IntNullableFilter<"Prescription"> | number | null
   addRight?: Prisma.FloatNullableFilter<"Prescription"> | number | null
+  visionRight?: Prisma.StringNullableFilter<"Prescription"> | string | null
   sphLeft?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   cylLeft?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   axisLeft?: Prisma.IntNullableFilter<"Prescription"> | number | null
   addLeft?: Prisma.FloatNullableFilter<"Prescription"> | number | null
+  visionLeft?: Prisma.StringNullableFilter<"Prescription"> | string | null
   pdDistance?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   pdNear?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   notes?: Prisma.StringNullableFilter<"Prescription"> | string | null
@@ -455,10 +475,12 @@ export type PrescriptionOrderByWithAggregationInput = {
   cylRight?: Prisma.SortOrderInput | Prisma.SortOrder
   axisRight?: Prisma.SortOrderInput | Prisma.SortOrder
   addRight?: Prisma.SortOrderInput | Prisma.SortOrder
+  visionRight?: Prisma.SortOrderInput | Prisma.SortOrder
   sphLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   cylLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   axisLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   addLeft?: Prisma.SortOrderInput | Prisma.SortOrder
+  visionLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   pdDistance?: Prisma.SortOrderInput | Prisma.SortOrder
   pdNear?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -487,10 +509,12 @@ export type PrescriptionScalarWhereWithAggregatesInput = {
   cylRight?: Prisma.FloatNullableWithAggregatesFilter<"Prescription"> | number | null
   axisRight?: Prisma.IntNullableWithAggregatesFilter<"Prescription"> | number | null
   addRight?: Prisma.FloatNullableWithAggregatesFilter<"Prescription"> | number | null
+  visionRight?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
   sphLeft?: Prisma.FloatNullableWithAggregatesFilter<"Prescription"> | number | null
   cylLeft?: Prisma.FloatNullableWithAggregatesFilter<"Prescription"> | number | null
   axisLeft?: Prisma.IntNullableWithAggregatesFilter<"Prescription"> | number | null
   addLeft?: Prisma.FloatNullableWithAggregatesFilter<"Prescription"> | number | null
+  visionLeft?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
   pdDistance?: Prisma.FloatNullableWithAggregatesFilter<"Prescription"> | number | null
   pdNear?: Prisma.FloatNullableWithAggregatesFilter<"Prescription"> | number | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
@@ -509,10 +533,12 @@ export type PrescriptionCreateInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -536,10 +562,12 @@ export type PrescriptionUncheckedCreateInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -559,10 +587,12 @@ export type PrescriptionUpdateInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -586,10 +616,12 @@ export type PrescriptionUncheckedUpdateInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -611,10 +643,12 @@ export type PrescriptionCreateManyInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -633,10 +667,12 @@ export type PrescriptionUpdateManyMutationInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -657,10 +693,12 @@ export type PrescriptionUncheckedUpdateManyInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -691,10 +729,12 @@ export type PrescriptionCountOrderByAggregateInput = {
   cylRight?: Prisma.SortOrder
   axisRight?: Prisma.SortOrder
   addRight?: Prisma.SortOrder
+  visionRight?: Prisma.SortOrder
   sphLeft?: Prisma.SortOrder
   cylLeft?: Prisma.SortOrder
   axisLeft?: Prisma.SortOrder
   addLeft?: Prisma.SortOrder
+  visionLeft?: Prisma.SortOrder
   pdDistance?: Prisma.SortOrder
   pdNear?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -728,10 +768,12 @@ export type PrescriptionMaxOrderByAggregateInput = {
   cylRight?: Prisma.SortOrder
   axisRight?: Prisma.SortOrder
   addRight?: Prisma.SortOrder
+  visionRight?: Prisma.SortOrder
   sphLeft?: Prisma.SortOrder
   cylLeft?: Prisma.SortOrder
   axisLeft?: Prisma.SortOrder
   addLeft?: Prisma.SortOrder
+  visionLeft?: Prisma.SortOrder
   pdDistance?: Prisma.SortOrder
   pdNear?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -752,10 +794,12 @@ export type PrescriptionMinOrderByAggregateInput = {
   cylRight?: Prisma.SortOrder
   axisRight?: Prisma.SortOrder
   addRight?: Prisma.SortOrder
+  visionRight?: Prisma.SortOrder
   sphLeft?: Prisma.SortOrder
   cylLeft?: Prisma.SortOrder
   axisLeft?: Prisma.SortOrder
   addLeft?: Prisma.SortOrder
+  visionLeft?: Prisma.SortOrder
   pdDistance?: Prisma.SortOrder
   pdNear?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -892,10 +936,12 @@ export type PrescriptionCreateWithoutCustomerInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -917,10 +963,12 @@ export type PrescriptionUncheckedCreateWithoutCustomerInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -970,10 +1018,12 @@ export type PrescriptionScalarWhereInput = {
   cylRight?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   axisRight?: Prisma.IntNullableFilter<"Prescription"> | number | null
   addRight?: Prisma.FloatNullableFilter<"Prescription"> | number | null
+  visionRight?: Prisma.StringNullableFilter<"Prescription"> | string | null
   sphLeft?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   cylLeft?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   axisLeft?: Prisma.IntNullableFilter<"Prescription"> | number | null
   addLeft?: Prisma.FloatNullableFilter<"Prescription"> | number | null
+  visionLeft?: Prisma.StringNullableFilter<"Prescription"> | string | null
   pdDistance?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   pdNear?: Prisma.FloatNullableFilter<"Prescription"> | number | null
   notes?: Prisma.StringNullableFilter<"Prescription"> | string | null
@@ -992,10 +1042,12 @@ export type PrescriptionCreateWithoutExaminationInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1017,10 +1069,12 @@ export type PrescriptionUncheckedCreateWithoutExaminationInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1065,10 +1119,12 @@ export type PrescriptionCreateWithoutOrderItemsInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1091,10 +1147,12 @@ export type PrescriptionUncheckedCreateWithoutOrderItemsInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1129,10 +1187,12 @@ export type PrescriptionUpdateWithoutOrderItemsInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1155,10 +1215,12 @@ export type PrescriptionUncheckedUpdateWithoutOrderItemsInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1178,10 +1240,12 @@ export type PrescriptionCreateManyCustomerInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1200,10 +1264,12 @@ export type PrescriptionUpdateWithoutCustomerInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1225,10 +1291,12 @@ export type PrescriptionUncheckedUpdateWithoutCustomerInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1249,10 +1317,12 @@ export type PrescriptionUncheckedUpdateManyWithoutCustomerInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1272,10 +1342,12 @@ export type PrescriptionCreateManyExaminationInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1294,10 +1366,12 @@ export type PrescriptionUpdateWithoutExaminationInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1319,10 +1393,12 @@ export type PrescriptionUncheckedUpdateWithoutExaminationInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1343,10 +1419,12 @@ export type PrescriptionUncheckedUpdateManyWithoutExaminationInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1398,10 +1476,12 @@ export type PrescriptionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   cylRight?: boolean
   axisRight?: boolean
   addRight?: boolean
+  visionRight?: boolean
   sphLeft?: boolean
   cylLeft?: boolean
   axisLeft?: boolean
   addLeft?: boolean
+  visionLeft?: boolean
   pdDistance?: boolean
   pdNear?: boolean
   notes?: boolean
@@ -1426,10 +1506,12 @@ export type PrescriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   cylRight?: boolean
   axisRight?: boolean
   addRight?: boolean
+  visionRight?: boolean
   sphLeft?: boolean
   cylLeft?: boolean
   axisLeft?: boolean
   addLeft?: boolean
+  visionLeft?: boolean
   pdDistance?: boolean
   pdNear?: boolean
   notes?: boolean
@@ -1452,10 +1534,12 @@ export type PrescriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   cylRight?: boolean
   axisRight?: boolean
   addRight?: boolean
+  visionRight?: boolean
   sphLeft?: boolean
   cylLeft?: boolean
   axisLeft?: boolean
   addLeft?: boolean
+  visionLeft?: boolean
   pdDistance?: boolean
   pdNear?: boolean
   notes?: boolean
@@ -1478,10 +1562,12 @@ export type PrescriptionSelectScalar = {
   cylRight?: boolean
   axisRight?: boolean
   addRight?: boolean
+  visionRight?: boolean
   sphLeft?: boolean
   cylLeft?: boolean
   axisLeft?: boolean
   addLeft?: boolean
+  visionLeft?: boolean
   pdDistance?: boolean
   pdNear?: boolean
   notes?: boolean
@@ -1489,7 +1575,7 @@ export type PrescriptionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PrescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "source" | "examinationId" | "doctorName" | "clinicName" | "prescriptionDate" | "expiryDate" | "sphRight" | "cylRight" | "axisRight" | "addRight" | "sphLeft" | "cylLeft" | "axisLeft" | "addLeft" | "pdDistance" | "pdNear" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["prescription"]>
+export type PrescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "source" | "examinationId" | "doctorName" | "clinicName" | "prescriptionDate" | "expiryDate" | "sphRight" | "cylRight" | "axisRight" | "addRight" | "visionRight" | "sphLeft" | "cylLeft" | "axisLeft" | "addLeft" | "visionLeft" | "pdDistance" | "pdNear" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["prescription"]>
 export type PrescriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   examination?: boolean | Prisma.Prescription$examinationArgs<ExtArgs>
@@ -1525,10 +1611,12 @@ export type $PrescriptionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     cylRight: number | null
     axisRight: number | null
     addRight: number | null
+    visionRight: string | null
     sphLeft: number | null
     cylLeft: number | null
     axisLeft: number | null
     addLeft: number | null
+    visionLeft: string | null
     pdDistance: number | null
     pdNear: number | null
     notes: string | null
@@ -1972,10 +2060,12 @@ export interface PrescriptionFieldRefs {
   readonly cylRight: Prisma.FieldRef<"Prescription", 'Float'>
   readonly axisRight: Prisma.FieldRef<"Prescription", 'Int'>
   readonly addRight: Prisma.FieldRef<"Prescription", 'Float'>
+  readonly visionRight: Prisma.FieldRef<"Prescription", 'String'>
   readonly sphLeft: Prisma.FieldRef<"Prescription", 'Float'>
   readonly cylLeft: Prisma.FieldRef<"Prescription", 'Float'>
   readonly axisLeft: Prisma.FieldRef<"Prescription", 'Int'>
   readonly addLeft: Prisma.FieldRef<"Prescription", 'Float'>
+  readonly visionLeft: Prisma.FieldRef<"Prescription", 'String'>
   readonly pdDistance: Prisma.FieldRef<"Prescription", 'Float'>
   readonly pdNear: Prisma.FieldRef<"Prescription", 'Float'>
   readonly notes: Prisma.FieldRef<"Prescription", 'String'>

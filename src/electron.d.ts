@@ -109,10 +109,12 @@ type PrescriptionInput = {
   cylRight?: number | null;
   axisRight?: number | null;
   addRight?: number | null;
+  visionRight?: string | null;
   sphLeft?: number | null;
   cylLeft?: number | null;
   axisLeft?: number | null;
   addLeft?: number | null;
+  visionLeft?: string | null;
   pdDistance?: number | null;
   pdNear?: number | null;
   notes?: string | null;
@@ -135,10 +137,12 @@ export type Prescription = {
   cylRight: number | null;
   axisRight: number | null;
   addRight: number | null;
+  visionRight: string | null;
   sphLeft: number | null;
   cylLeft: number | null;
   axisLeft: number | null;
   addLeft: number | null;
+  visionLeft: string | null;
   pdDistance: number | null;
   pdNear: number | null;
   notes: string | null;
@@ -149,7 +153,7 @@ export type Prescription = {
 type OrderItemInput = {
   id: string;
   prescriptionId?: string | null;
-
+frameType?: string | null;
   frameBrand?: string | null;
   frameModel?: string | null;
   frameColor?: string | null;
@@ -176,11 +180,13 @@ type OrderItemInput = {
   cylRight?: number | null;
   axisRight?: number | null;
   addRight?: number | null;
+  visionRight?: string | null;
 
   sphLeft?: number | null;
   cylLeft?: number | null;
   axisLeft?: number | null;
   addLeft?: number | null;
+  visionLeft?: string | null;
 
   pdDistance?: number | null;
   pdNear?: number | null;
@@ -218,7 +224,9 @@ type UpdateOrderInput = {
 
 type OrderItem = OrderItemInput & {
   prescriptionId: string | null;
-
+frameType: string | null;
+visionRight: string | null;
+visionLeft: string | null;
   frameBrand: string | null;
   frameModel: string | null;
   frameColor: string | null;

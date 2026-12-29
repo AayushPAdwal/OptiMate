@@ -18,11 +18,13 @@ type PrescriptionPayload = {
   cylRight?: number | null;
   axisRight?: number | null;
   addRight?: number | null;
+   visionRight?: string | null;
 
   sphLeft?: number | null;
   cylLeft?: number | null;
   axisLeft?: number | null;
   addLeft?: number | null;
+  visionLeft?: string | null;
 
   pdDistance?: number | null;
   pdNear?: number | null;

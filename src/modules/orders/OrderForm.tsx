@@ -42,6 +42,9 @@ type ItemForm = {
   id: string;
   prescriptionId: string;
 
+  frameType: string;
+visionRight: string;
+visionLeft: string;
   frameVariantId: string;
   frameBrand: string;
   frameModel: string;
@@ -72,6 +75,9 @@ const createEmptyItem = (): ItemForm => ({
   id: crypto.randomUUID(),
   prescriptionId: "",
 
+  frameType: "",
+visionRight: "",
+visionLeft: "",
   frameVariantId: "",
   frameBrand: "",
   frameModel: "",
@@ -126,6 +132,8 @@ function OrderForm({
 >([]);
 
 const [loadingFrames, setLoadingFrames] = useState(true);
+const [framePickerItemId, setFramePickerItemId] = useState<string | null>(null);
+const [frameSearch, setFrameSearch] = useState("");
   const [items, setItems] = useState<ItemForm[]>([createEmptyItem()]);
   const getTodayLocalDate = (): string => {
   const today = new Date();
@@ -252,7 +260,9 @@ setItems([createEmptyItem()]);
         ? order.items.map((item) => ({
             id: crypto.randomUUID(),
 prescriptionId: item.prescriptionId ?? "",
-
+frameType: item.frameType ?? "",
+visionRight: item.visionRight ?? "",
+visionLeft: item.visionLeft ?? "",
 frameVariantId: item.frameVariantId ?? "",
 frameBrand: item.frameBrand ?? "",
 frameModel: item.frameModel ?? "",
@@ -299,42 +309,42 @@ frameSize: item.frameSize ?? "",
     );
   };
 
-  const selectFrameVariant = (
-  itemId: string,
-  variantId: string
-) => {
-  const selectedVariant = frames
-    .flatMap((frame) =>
-      (frame.variants ?? []).map((variant) => ({
-        ...variant,
-        brand: frame.brand,
-      }))
-    )
-    .find((variant) => variant.id === variantId);
+ const selectFrameVariant = (itemId: string, variantId: string) => {
+  const selectedFrame = frames.find((frame) =>
+    (frame.variants ?? []).some((variant) => variant.id === variantId)
+  );
+
+  const selectedVariant = selectedFrame?.variants?.find(
+    (variant) => variant.id === variantId
+  );
 
   setItems((current) =>
     current.map((item) => {
       if (item.id !== itemId) return item;
 
-      // Manual frame entry.
-      if (!selectedVariant) {
+      if (!selectedVariant || !selectedFrame) {
         return {
           ...item,
           frameVariantId: "",
+          frameType: "",
         };
       }
 
       return {
         ...item,
         frameVariantId: selectedVariant.id,
-        frameBrand: selectedVariant.brand,
+        frameBrand: selectedFrame.brand,
         frameModel: selectedVariant.model,
         frameColor: selectedVariant.color,
         frameSize: selectedVariant.size,
+        frameType: selectedFrame.frameType ?? "",
         frameUnitPrice: selectedVariant.sellingPrice,
       };
     })
   );
+
+  setFramePickerItemId(null);
+  setFrameSearch("");
 };
 
   const addItem = () => {
@@ -373,6 +383,8 @@ frameSize: item.frameSize ?? "",
             cylLeft: "",
             axisLeft: "",
             addLeft: "",
+            visionRight: "",
+            visionLeft: "",
             pdDistance: "",
             pdNear: "",
           };
@@ -389,6 +401,8 @@ frameSize: item.frameSize ?? "",
           cylLeft: prescription.cylLeft?.toString() ?? "",
           axisLeft: prescription.axisLeft?.toString() ?? "",
           addLeft: prescription.addLeft?.toString() ?? "",
+          visionRight: prescription.visionRight?.toString() ?? "",
+          visionLeft: prescription.visionLeft?.toString() ?? "",
           pdDistance: prescription.pdDistance?.toString() ?? "",
           pdNear: prescription.pdNear?.toString() ?? "",
         };
@@ -496,6 +510,9 @@ const balanceDue = Math.max(0, totalAmount - paidAmount);
     const payloadItems: OrderItemInput[] = items.map((item) => ({
       id: item.id,
       prescriptionId: item.prescriptionId || null,
+      frameType: item.frameType || null,
+visionRight: item.visionRight || null,
+visionLeft: item.visionLeft || null,
       frameVariantId: item.frameVariantId || null,
 frameSize: item.frameSize || null,  
       frameBrand: item.frameBrand || null,
@@ -608,7 +625,21 @@ frameSize: item.frameSize || null,
       />
     </label>
   );
-
+const renderVisionField = (
+  item: ItemForm,
+  field: "visionRight" | "visionLeft"
+) => (
+  <label className="order-field">
+    <input
+      type="text"
+      value={item[field]}
+      onChange={(event) =>
+        updateItem(item.id, field, event.target.value)
+      }
+      placeholder="e.g. 6/6"
+    />
+  </label>
+);
   return (
     <form className="order-form" onSubmit={handleSubmit}>
       <div className="order-form-header">
@@ -706,57 +737,152 @@ frameSize: item.frameSize || null,
 
           <h5>Frame Details</h5>
           <div className="order-form-grid">
-  <label className="order-field order-field-wide">
+  <div className="order-field order-field-wide">
     <span>Select Frame from Inventory</span>
 
-    <select
-      value={item.frameVariantId}
-      onChange={(event) =>
-        selectFrameVariant(item.id, event.target.value)
-      }
+    <button
+      type="button"
+      className="order-add-item-button"
+      onClick={() => {
+        setFramePickerItemId(item.id);
+        setFrameSearch("");
+      }}
       disabled={loadingFrames}
     >
-      <option value="">
-        {loadingFrames
-          ? "Loading frame inventory..."
-          : "Manual Frame Entry — No Inventory Selection"}
-      </option>
+      {loadingFrames ? "Loading Frames..." : "Select from Inventory"}
+    </button>
 
-      {frames.flatMap((frame) =>
-        (frame.variants ?? []).map((variant) => (
-          <option
-            key={variant.id}
-            value={variant.id}
-            disabled={
-              !variant.isActive ||
-              (variant.availableQuantity <= 0 &&
-                item.frameVariantId !== variant.id)
-            }
-          >
-            {frame.brand} — {variant.model} — {variant.color} —{" "}
-            {variant.size} | Available: {variant.availableQuantity} | ₹
-            {variant.sellingPrice.toFixed(2)}
-            {!variant.isActive ? " (Inactive)" : ""}
-          </option>
-        ))
-      )}
-    </select>
-  </label>
+    {item.frameVariantId && (
+      <p className="order-payment-lock-notice">
+        Selected: {item.frameBrand} — {item.frameModel} —{" "}
+        {item.frameColor} — {item.frameSize}
+        {" | "}Type: {item.frameType || "Not specified"}
+        {" | "}Available:{" "}
+        {frames
+          .flatMap((frame) => frame.variants ?? [])
+          .find((variant) => variant.id === item.frameVariantId)
+          ?.availableQuantity ?? 0}
+        <button
+          type="button"
+          onClick={() => selectFrameVariant(item.id, "")}
+        >
+          Clear selection
+        </button>
+      </p>
+    )}
+  </div>
 </div>
 
-{item.frameVariantId && (
-  <p className="order-payment-lock-notice">
-    Selected from frame inventory. Available stock:
-    {" "}
-    {frames
-      .flatMap((frame) => frame.variants ?? [])
-      .find((variant) => variant.id === item.frameVariantId)
-      ?.availableQuantity ?? 0}
-  </p>
+{framePickerItemId === item.id && (
+  <div className="frame-picker-overlay">
+    <div
+      className="frame-picker-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Select frame from inventory"
+    >
+      <div className="frame-picker-header">
+        <h3>Select Frame</h3>
+        <button
+          type="button"
+          onClick={() => setFramePickerItemId(null)}
+        >
+          ✕
+        </button>
+      </div>
+
+      <input
+        type="search"
+        value={frameSearch}
+        onChange={(event) => setFrameSearch(event.target.value)}
+        placeholder="Search brand, model, colour, size or type..."
+        autoFocus
+      />
+
+      <div className="frame-picker-results">
+        {frames.flatMap((frame) =>
+          (frame.variants ?? []).map((variant) => ({
+            ...variant,
+            brand: frame.brand,
+            frameType: frame.frameType ?? "",
+          }))
+        )
+          .filter((variant) => {
+            const search = frameSearch.toLowerCase().trim();
+            const searchable = [
+              variant.brand,
+              variant.model,
+              variant.color,
+              variant.size,
+              variant.frameType,
+            ].join(" ").toLowerCase();
+
+            return searchable.includes(search);
+          })
+          .map((variant) => (
+            <button
+              type="button"
+              key={variant.id}
+              className="frame-picker-result"
+              disabled={
+                !variant.isActive ||
+                (variant.availableQuantity <= 0 &&
+                  item.frameVariantId !== variant.id)
+              }
+              onClick={() =>
+                selectFrameVariant(item.id, variant.id)
+              }
+            >
+              <strong>
+                {variant.brand} — {variant.model}
+              </strong>
+              <span>
+                {variant.color} | {variant.size} |{" "}
+                {variant.frameType || "Type not specified"}
+              </span>
+              <span>
+                Available: {variant.availableQuantity} | ₹
+                {variant.sellingPrice.toFixed(2)}
+                {!variant.isActive ? " | Inactive" : ""}
+              </span>
+            </button>
+          ))}
+
+        {frames.every((frame) =>
+          (frame.variants ?? []).every((variant) => {
+            const search = frameSearch.toLowerCase().trim();
+            return ![
+              frame.brand,
+              variant.model,
+              variant.color,
+              variant.size,
+              frame.frameType,
+            ].join(" ").toLowerCase().includes(search);
+          })
+        ) && (
+          <p>No matching frames found.</p>
+        )}
+      </div>
+    </div>
+  </div>
 )}
 
+
+
           <div className="order-form-grid">
+
             <label className="order-field">
+  <span>Frame Type</span>
+  <input
+    value={item.frameType}
+    onChange={(event) =>
+      updateItem(item.id, "frameType", event.target.value)
+    }
+    placeholder="Frame type"
+  />
+</label>
+            <label className="order-field">
+
               <span>Frame Brand</span>
               <input
                 value={item.frameBrand}
@@ -788,6 +914,17 @@ frameSize: item.frameSize || null,
                 placeholder="Color"
               />
             </label>
+
+            <label className="order-field">
+  <span>Frame Size</span>
+  <input
+    value={item.frameSize}
+    onChange={(event) =>
+      updateItem(item.id, "frameSize", event.target.value)
+    }
+    placeholder="e.g. 52"
+  />
+</label>
           </div>
 
           <h5>Lens Details</h5>
@@ -805,22 +942,21 @@ frameSize: item.frameSize || null,
             </label>
 
             <label className="order-field">
-              <span>Lens Type</span>
-              <select
-                value={item.lensType}
-                onChange={(event) =>
-                  updateItem(item.id, "lensType", event.target.value)
-                }
-              >
-                <option value="">Select lens type</option>
-                <option value="Single Vision">Single Vision</option>
-                <option value="Bifocal">Bifocal</option>
-                <option value="Progressive">Progressive</option>
-                <option value="Reading">Reading</option>
-                <option value="Computer">Computer</option>
-                <option value="Other">Other</option>
-              </select>
-            </label>
+  <span>Lens Type</span>
+  <select
+    value={item.lensType}
+    onChange={(event) =>
+      updateItem(item.id, "lensType", event.target.value)
+    }
+  >
+    <option value="">Select lens type</option>
+    <option value="CR Single Vision">CR Single Vision</option>
+    <option value="CR Bifocal">CR Bifocal</option>
+    <option value="CR Progressive">CR Progressive</option>
+    <option value="CR Poly">CR Poly</option>
+    <option value="Glass">Glass</option>
+  </select>
+</label>
 
             <label className="order-field">
               <span>Lens Index</span>
@@ -840,17 +976,48 @@ frameSize: item.frameSize || null,
               </select>
             </label>
 
-            <label className="order-field">
-              <span>Lens Coating</span>
-              <input
-                value={item.lensCoating}
-                onChange={(event) =>
-                  updateItem(item.id, "lensCoating", event.target.value)
-                }
-                placeholder="e.g. Blue Cut, UV"
-              />
-            </label>
-          </div>
+          <div className="order-field">
+  <span>Lens Coating</span>
+
+  <div className="lens-coating-options">
+    {["HC", "ARC", "Blue Block", "PG HC", "PG ARC"].map(
+      (coating) => {
+        const selected = item.lensCoating
+          .split(",")
+          .map((value) => value.trim())
+          .filter(Boolean)
+          .includes(coating);
+
+        return (
+          <label key={coating}>
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={(event) => {
+                const current = item.lensCoating
+                  .split(",")
+                  .map((value) => value.trim())
+                  .filter(Boolean);
+
+                const updated = event.target.checked
+                  ? [...current, coating]
+                  : current.filter((value) => value !== coating);
+
+                updateItem(
+                  item.id,
+                  "lensCoating",
+                  updated.join(", ")
+                );
+              }}
+            />
+            {coating}
+          </label>
+        );
+      }
+    )}
+  </div>
+</div>
+</div>
 
           <h5>Prescription Power</h5>
 
@@ -861,6 +1028,7 @@ frameSize: item.frameSize || null,
               <span>CYL</span>
               <span>AXIS</span>
               <span>ADD</span>
+              <span>Vision</span>
             </div>
 
             <div className="order-prescription-row">
@@ -869,6 +1037,7 @@ frameSize: item.frameSize || null,
               {renderPowerField(item, "cylRight", "CYL")}
               {renderPowerField(item, "axisRight", "AXIS")}
               {renderPowerField(item, "addRight", "ADD")}
+              {renderVisionField(item, "visionRight")}
             </div>
 
             <div className="order-prescription-row">
@@ -877,6 +1046,7 @@ frameSize: item.frameSize || null,
               {renderPowerField(item, "cylLeft", "CYL")}
               {renderPowerField(item, "axisLeft", "AXIS")}
               {renderPowerField(item, "addLeft", "ADD")}
+              {renderVisionField(item, "visionLeft")}
             </div>
           </div>
 

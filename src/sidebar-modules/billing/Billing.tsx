@@ -108,6 +108,7 @@ function createInvoiceHtml(
       const items = billOrder.order.items
         .map((item) => {
           const frameDescription = [
+            item.frameType, 
             item.frameBrand,
             item.frameModel,
             item.frameColor,
@@ -117,7 +118,6 @@ function createInvoiceHtml(
           const lensDescription = [
             item.lensBrand,
             item.lensType,
-            item.lensIndex ? `Index ${item.lensIndex}` : null,
             item.lensCoating,
           ].filter(Boolean).join(" ");
 
@@ -165,10 +165,12 @@ function createInvoiceHtml(
           item.cylRight,
           item.axisRight,
           item.addRight,
+          item.visionRight,
           item.sphLeft,
           item.cylLeft,
           item.axisLeft,
           item.addLeft,
+          item.visionLeft,
           item.pdDistance,
           item.pdNear,
         ].some((value) => value !== null && value !== undefined)
@@ -192,6 +194,7 @@ function createInvoiceHtml(
                   <th>CYL</th>
                   <th>AXIS</th>
                   <th>ADD</th>
+                  <th>Vision</th>
                 </tr>
               </thead>
               <tbody>
@@ -201,6 +204,7 @@ function createInvoiceHtml(
                   <td>${item.cylRight ?? "—"}</td>
                   <td>${item.axisRight ?? "—"}</td>
                   <td>${item.addRight ?? "—"}</td>
+                  <td>${escapeHtml(item.visionRight || "—")}</td>
                 </tr>
                 <tr>
                   <td><strong>Left (OS)</strong></td>
@@ -208,6 +212,7 @@ function createInvoiceHtml(
                   <td>${item.cylLeft ?? "—"}</td>
                   <td>${item.axisLeft ?? "—"}</td>
                   <td>${item.addLeft ?? "—"}</td>
+                  <td>${escapeHtml(item.visionLeft || "—")}</td>
                 </tr>
               </tbody>
             </table>
@@ -450,6 +455,16 @@ const shopOtherContactHtml = `
   margin: 0;
 }
 
+.cash-memo-title {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #222;
+  text-align: center;
+  margin-top: 3px;
+  margin-bottom: 4px;
+}
+
 .shop-contact {
   min-width: 0;
   text-align: right;
@@ -653,11 +668,13 @@ const shopOtherContactHtml = `
           margin: 3px 0;
           font-size: 12px;
           font-weight: 600;
+          color: #c62828;
         }
 
         .footer-message {
           margin: 3px 0;
           font-size: 10px;
+          
           @page
         }
 
@@ -725,12 +742,12 @@ ${pageSize === "A5" ? `
         }
 
         .shop-logo {
-          width: 86px;
-          height: 70px;
+          width: 90px;
+          height: 80px;
         }
 
         .shop-name {
-          font-size: 20px;
+          font-size: 25px;
           letter-spacing: 0.3px;
           color: #c62828;
         }
@@ -741,6 +758,10 @@ ${pageSize === "A5" ? `
           line-height: 1.4;
         }
 
+        .cash-memo-title {
+  font-size: 14px;
+  letter-spacing: 1.5px;
+}
         /* INVOICE TITLE */
 
         .invoice-title-section {
@@ -911,6 +932,7 @@ ${pageSize === "A5" ? `
 
     <div class="shop-address">
       ${shopAddressHtml}
+
     </div>
   </div>
 
@@ -921,7 +943,9 @@ ${pageSize === "A5" ? `
 </header>
 
         <main>
-          <section class="invoice-title-section">
+
+        <div class="cash-memo-title">CASH MEMO</div>
+                  <section class="invoice-title-section">
             
 
             <div class="invoice-meta">
@@ -931,7 +955,7 @@ ${pageSize === "A5" ? `
               </div>
 
               <div>
-                <strong>Invoice Date</strong><br />
+                <strong>Date</strong><br />
                 ${formatDate(bill.billDate)}
               </div>
             </div>
@@ -1007,10 +1031,7 @@ ${paymentInstructionsHtml}
 
         <footer class="invoice-footer">
           <p class="footer-thanks">${footerMessage}</p>
-          <p class="footer-shop-name">${escapeHtml(shopName)}</p>
-          <p class="footer-message">
-            We appreciate your trust. We look forward to serving you again.
-          </p>
+          
         </footer>
 
       </div>
@@ -1027,10 +1048,12 @@ function hasPrescriptionData(bill: Bill) {
         item.cylRight,
         item.axisRight,
         item.addRight,
+        item.visionRight,
         item.sphLeft,
         item.cylLeft,
         item.axisLeft,
         item.addLeft,
+        item.visionLeft,
         item.pdDistance,
         item.pdNear,
       ].some((value) => value !== null && value !== undefined)
@@ -1050,10 +1073,12 @@ function createPrescriptionHtml(
           item.cylRight,
           item.axisRight,
           item.addRight,
+          item.visionRight,
           item.sphLeft,
           item.cylLeft,
           item.axisLeft,
           item.addLeft,
+          item.visionLeft,
           item.pdDistance,
           item.pdNear,
         ].some((value) => value !== null && value !== undefined)
@@ -1078,6 +1103,7 @@ function createPrescriptionHtml(
                     <th>CYL</th>
                     <th>AXIS</th>
                     <th>ADD</th>
+                    <th>Vision</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1087,6 +1113,7 @@ function createPrescriptionHtml(
                     <td>${escapeHtml(item.cylRight ?? "—")}</td>
                     <td>${escapeHtml(item.axisRight ?? "—")}</td>
                     <td>${escapeHtml(item.addRight ?? "—")}</td>
+                    <td>${escapeHtml(item.visionRight || "—")}</td>
                   </tr>
                   <tr>
                     <td><strong>Left (OS)</strong></td>
@@ -1094,6 +1121,7 @@ function createPrescriptionHtml(
                     <td>${escapeHtml(item.cylLeft ?? "—")}</td>
                     <td>${escapeHtml(item.axisLeft ?? "—")}</td>
                     <td>${escapeHtml(item.addLeft ?? "—")}</td>
+                    <td>${escapeHtml(item.visionLeft || "—")}</td>
                   </tr>
                 </tbody>
               </table>

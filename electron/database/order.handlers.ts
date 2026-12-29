@@ -16,7 +16,7 @@ type PaymentMethod =
 type OrderItemPayload = {
   id: string;
   prescriptionId?: string | null;
-
+  frameType?: string | null;
   frameBrand?: string | null;
   frameModel?: string | null;
   frameColor?: string | null;
@@ -37,11 +37,13 @@ type OrderItemPayload = {
   cylRight?: number | null;
   axisRight?: number | null;
   addRight?: number | null;
+  visionRight?: string | null;
 
   sphLeft?: number | null;
   cylLeft?: number | null;
   axisLeft?: number | null;
   addLeft?: number | null;
+  visionLeft?: string | null;
 
   pdDistance?: number | null;
   pdNear?: number | null;

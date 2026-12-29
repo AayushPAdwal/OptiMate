@@ -72,6 +72,7 @@ export type OrderItemMinAggregateOutputType = {
   id: string | null
   orderId: string | null
   prescriptionId: string | null
+  frameType: string | null
   frameBrand: string | null
   frameModel: string | null
   frameColor: string | null
@@ -93,10 +94,12 @@ export type OrderItemMinAggregateOutputType = {
   cylRight: number | null
   axisRight: number | null
   addRight: number | null
+  visionRight: string | null
   sphLeft: number | null
   cylLeft: number | null
   axisLeft: number | null
   addLeft: number | null
+  visionLeft: string | null
   pdDistance: number | null
   pdNear: number | null
   notes: string | null
@@ -108,6 +111,7 @@ export type OrderItemMaxAggregateOutputType = {
   id: string | null
   orderId: string | null
   prescriptionId: string | null
+  frameType: string | null
   frameBrand: string | null
   frameModel: string | null
   frameColor: string | null
@@ -129,10 +133,12 @@ export type OrderItemMaxAggregateOutputType = {
   cylRight: number | null
   axisRight: number | null
   addRight: number | null
+  visionRight: string | null
   sphLeft: number | null
   cylLeft: number | null
   axisLeft: number | null
   addLeft: number | null
+  visionLeft: string | null
   pdDistance: number | null
   pdNear: number | null
   notes: string | null
@@ -144,6 +150,7 @@ export type OrderItemCountAggregateOutputType = {
   id: number
   orderId: number
   prescriptionId: number
+  frameType: number
   frameBrand: number
   frameModel: number
   frameColor: number
@@ -165,10 +172,12 @@ export type OrderItemCountAggregateOutputType = {
   cylRight: number
   axisRight: number
   addRight: number
+  visionRight: number
   sphLeft: number
   cylLeft: number
   axisLeft: number
   addLeft: number
+  visionLeft: number
   pdDistance: number
   pdNear: number
   notes: number
@@ -224,6 +233,7 @@ export type OrderItemMinAggregateInputType = {
   id?: true
   orderId?: true
   prescriptionId?: true
+  frameType?: true
   frameBrand?: true
   frameModel?: true
   frameColor?: true
@@ -245,10 +255,12 @@ export type OrderItemMinAggregateInputType = {
   cylRight?: true
   axisRight?: true
   addRight?: true
+  visionRight?: true
   sphLeft?: true
   cylLeft?: true
   axisLeft?: true
   addLeft?: true
+  visionLeft?: true
   pdDistance?: true
   pdNear?: true
   notes?: true
@@ -260,6 +272,7 @@ export type OrderItemMaxAggregateInputType = {
   id?: true
   orderId?: true
   prescriptionId?: true
+  frameType?: true
   frameBrand?: true
   frameModel?: true
   frameColor?: true
@@ -281,10 +294,12 @@ export type OrderItemMaxAggregateInputType = {
   cylRight?: true
   axisRight?: true
   addRight?: true
+  visionRight?: true
   sphLeft?: true
   cylLeft?: true
   axisLeft?: true
   addLeft?: true
+  visionLeft?: true
   pdDistance?: true
   pdNear?: true
   notes?: true
@@ -296,6 +311,7 @@ export type OrderItemCountAggregateInputType = {
   id?: true
   orderId?: true
   prescriptionId?: true
+  frameType?: true
   frameBrand?: true
   frameModel?: true
   frameColor?: true
@@ -317,10 +333,12 @@ export type OrderItemCountAggregateInputType = {
   cylRight?: true
   axisRight?: true
   addRight?: true
+  visionRight?: true
   sphLeft?: true
   cylLeft?: true
   axisLeft?: true
   addLeft?: true
+  visionLeft?: true
   pdDistance?: true
   pdNear?: true
   notes?: true
@@ -419,6 +437,7 @@ export type OrderItemGroupByOutputType = {
   id: string
   orderId: string
   prescriptionId: string | null
+  frameType: string | null
   frameBrand: string | null
   frameModel: string | null
   frameColor: string | null
@@ -440,10 +459,12 @@ export type OrderItemGroupByOutputType = {
   cylRight: number | null
   axisRight: number | null
   addRight: number | null
+  visionRight: string | null
   sphLeft: number | null
   cylLeft: number | null
   axisLeft: number | null
   addLeft: number | null
+  visionLeft: string | null
   pdDistance: number | null
   pdNear: number | null
   notes: string | null
@@ -478,6 +499,7 @@ export type OrderItemWhereInput = {
   id?: Prisma.StringFilter<"OrderItem"> | string
   orderId?: Prisma.StringFilter<"OrderItem"> | string
   prescriptionId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  frameType?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   frameBrand?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   frameModel?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   frameColor?: Prisma.StringNullableFilter<"OrderItem"> | string | null
@@ -499,10 +521,12 @@ export type OrderItemWhereInput = {
   cylRight?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   axisRight?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   addRight?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
+  visionRight?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   sphLeft?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   cylLeft?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   axisLeft?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   addLeft?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
+  visionLeft?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   pdDistance?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   pdNear?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   notes?: Prisma.StringNullableFilter<"OrderItem"> | string | null
@@ -519,6 +543,7 @@ export type OrderItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   prescriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  frameType?: Prisma.SortOrderInput | Prisma.SortOrder
   frameBrand?: Prisma.SortOrderInput | Prisma.SortOrder
   frameModel?: Prisma.SortOrderInput | Prisma.SortOrder
   frameColor?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -540,10 +565,12 @@ export type OrderItemOrderByWithRelationInput = {
   cylRight?: Prisma.SortOrderInput | Prisma.SortOrder
   axisRight?: Prisma.SortOrderInput | Prisma.SortOrder
   addRight?: Prisma.SortOrderInput | Prisma.SortOrder
+  visionRight?: Prisma.SortOrderInput | Prisma.SortOrder
   sphLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   cylLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   axisLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   addLeft?: Prisma.SortOrderInput | Prisma.SortOrder
+  visionLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   pdDistance?: Prisma.SortOrderInput | Prisma.SortOrder
   pdNear?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -563,6 +590,7 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.OrderItemWhereInput | Prisma.OrderItemWhereInput[]
   orderId?: Prisma.StringFilter<"OrderItem"> | string
   prescriptionId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  frameType?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   frameBrand?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   frameModel?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   frameColor?: Prisma.StringNullableFilter<"OrderItem"> | string | null
@@ -584,10 +612,12 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   cylRight?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   axisRight?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   addRight?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
+  visionRight?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   sphLeft?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   cylLeft?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   axisLeft?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   addLeft?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
+  visionLeft?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   pdDistance?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   pdNear?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   notes?: Prisma.StringNullableFilter<"OrderItem"> | string | null
@@ -604,6 +634,7 @@ export type OrderItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   prescriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  frameType?: Prisma.SortOrderInput | Prisma.SortOrder
   frameBrand?: Prisma.SortOrderInput | Prisma.SortOrder
   frameModel?: Prisma.SortOrderInput | Prisma.SortOrder
   frameColor?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -625,10 +656,12 @@ export type OrderItemOrderByWithAggregationInput = {
   cylRight?: Prisma.SortOrderInput | Prisma.SortOrder
   axisRight?: Prisma.SortOrderInput | Prisma.SortOrder
   addRight?: Prisma.SortOrderInput | Prisma.SortOrder
+  visionRight?: Prisma.SortOrderInput | Prisma.SortOrder
   sphLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   cylLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   axisLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   addLeft?: Prisma.SortOrderInput | Prisma.SortOrder
+  visionLeft?: Prisma.SortOrderInput | Prisma.SortOrder
   pdDistance?: Prisma.SortOrderInput | Prisma.SortOrder
   pdNear?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -648,6 +681,7 @@ export type OrderItemScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
   orderId?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
   prescriptionId?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
+  frameType?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
   frameBrand?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
   frameModel?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
   frameColor?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
@@ -669,10 +703,12 @@ export type OrderItemScalarWhereWithAggregatesInput = {
   cylRight?: Prisma.FloatNullableWithAggregatesFilter<"OrderItem"> | number | null
   axisRight?: Prisma.IntNullableWithAggregatesFilter<"OrderItem"> | number | null
   addRight?: Prisma.FloatNullableWithAggregatesFilter<"OrderItem"> | number | null
+  visionRight?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
   sphLeft?: Prisma.FloatNullableWithAggregatesFilter<"OrderItem"> | number | null
   cylLeft?: Prisma.FloatNullableWithAggregatesFilter<"OrderItem"> | number | null
   axisLeft?: Prisma.IntNullableWithAggregatesFilter<"OrderItem"> | number | null
   addLeft?: Prisma.FloatNullableWithAggregatesFilter<"OrderItem"> | number | null
+  visionLeft?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
   pdDistance?: Prisma.FloatNullableWithAggregatesFilter<"OrderItem"> | number | null
   pdNear?: Prisma.FloatNullableWithAggregatesFilter<"OrderItem"> | number | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
@@ -682,6 +718,7 @@ export type OrderItemScalarWhereWithAggregatesInput = {
 
 export type OrderItemCreateInput = {
   id: string
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -702,10 +739,12 @@ export type OrderItemCreateInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -722,6 +761,7 @@ export type OrderItemUncheckedCreateInput = {
   id: string
   orderId: string
   prescriptionId?: string | null
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -743,10 +783,12 @@ export type OrderItemUncheckedCreateInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -758,6 +800,7 @@ export type OrderItemUncheckedCreateInput = {
 
 export type OrderItemUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -778,10 +821,12 @@ export type OrderItemUpdateInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -798,6 +843,7 @@ export type OrderItemUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   prescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -819,10 +865,12 @@ export type OrderItemUncheckedUpdateInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -836,6 +884,7 @@ export type OrderItemCreateManyInput = {
   id: string
   orderId: string
   prescriptionId?: string | null
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -857,10 +906,12 @@ export type OrderItemCreateManyInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -870,6 +921,7 @@ export type OrderItemCreateManyInput = {
 
 export type OrderItemUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -890,10 +942,12 @@ export type OrderItemUpdateManyMutationInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -905,6 +959,7 @@ export type OrderItemUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   prescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -926,10 +981,12 @@ export type OrderItemUncheckedUpdateManyInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -951,6 +1008,7 @@ export type OrderItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   prescriptionId?: Prisma.SortOrder
+  frameType?: Prisma.SortOrder
   frameBrand?: Prisma.SortOrder
   frameModel?: Prisma.SortOrder
   frameColor?: Prisma.SortOrder
@@ -972,10 +1030,12 @@ export type OrderItemCountOrderByAggregateInput = {
   cylRight?: Prisma.SortOrder
   axisRight?: Prisma.SortOrder
   addRight?: Prisma.SortOrder
+  visionRight?: Prisma.SortOrder
   sphLeft?: Prisma.SortOrder
   cylLeft?: Prisma.SortOrder
   axisLeft?: Prisma.SortOrder
   addLeft?: Prisma.SortOrder
+  visionLeft?: Prisma.SortOrder
   pdDistance?: Prisma.SortOrder
   pdNear?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -1008,6 +1068,7 @@ export type OrderItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   prescriptionId?: Prisma.SortOrder
+  frameType?: Prisma.SortOrder
   frameBrand?: Prisma.SortOrder
   frameModel?: Prisma.SortOrder
   frameColor?: Prisma.SortOrder
@@ -1029,10 +1090,12 @@ export type OrderItemMaxOrderByAggregateInput = {
   cylRight?: Prisma.SortOrder
   axisRight?: Prisma.SortOrder
   addRight?: Prisma.SortOrder
+  visionRight?: Prisma.SortOrder
   sphLeft?: Prisma.SortOrder
   cylLeft?: Prisma.SortOrder
   axisLeft?: Prisma.SortOrder
   addLeft?: Prisma.SortOrder
+  visionLeft?: Prisma.SortOrder
   pdDistance?: Prisma.SortOrder
   pdNear?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -1044,6 +1107,7 @@ export type OrderItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   prescriptionId?: Prisma.SortOrder
+  frameType?: Prisma.SortOrder
   frameBrand?: Prisma.SortOrder
   frameModel?: Prisma.SortOrder
   frameColor?: Prisma.SortOrder
@@ -1065,10 +1129,12 @@ export type OrderItemMinOrderByAggregateInput = {
   cylRight?: Prisma.SortOrder
   axisRight?: Prisma.SortOrder
   addRight?: Prisma.SortOrder
+  visionRight?: Prisma.SortOrder
   sphLeft?: Prisma.SortOrder
   cylLeft?: Prisma.SortOrder
   axisLeft?: Prisma.SortOrder
   addLeft?: Prisma.SortOrder
+  visionLeft?: Prisma.SortOrder
   pdDistance?: Prisma.SortOrder
   pdNear?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -1265,6 +1331,7 @@ export type OrderItemUpdateOneRequiredWithoutLensPurchasesNestedInput = {
 
 export type OrderItemCreateWithoutPrescriptionInput = {
   id: string
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -1285,10 +1352,12 @@ export type OrderItemCreateWithoutPrescriptionInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1303,6 +1372,7 @@ export type OrderItemCreateWithoutPrescriptionInput = {
 export type OrderItemUncheckedCreateWithoutPrescriptionInput = {
   id: string
   orderId: string
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -1324,10 +1394,12 @@ export type OrderItemUncheckedCreateWithoutPrescriptionInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1369,6 +1441,7 @@ export type OrderItemScalarWhereInput = {
   id?: Prisma.StringFilter<"OrderItem"> | string
   orderId?: Prisma.StringFilter<"OrderItem"> | string
   prescriptionId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  frameType?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   frameBrand?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   frameModel?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   frameColor?: Prisma.StringNullableFilter<"OrderItem"> | string | null
@@ -1390,10 +1463,12 @@ export type OrderItemScalarWhereInput = {
   cylRight?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   axisRight?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   addRight?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
+  visionRight?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   sphLeft?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   cylLeft?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   axisLeft?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   addLeft?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
+  visionLeft?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   pdDistance?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   pdNear?: Prisma.FloatNullableFilter<"OrderItem"> | number | null
   notes?: Prisma.StringNullableFilter<"OrderItem"> | string | null
@@ -1403,6 +1478,7 @@ export type OrderItemScalarWhereInput = {
 
 export type OrderItemCreateWithoutOrderInput = {
   id: string
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -1423,10 +1499,12 @@ export type OrderItemCreateWithoutOrderInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1441,6 +1519,7 @@ export type OrderItemCreateWithoutOrderInput = {
 export type OrderItemUncheckedCreateWithoutOrderInput = {
   id: string
   prescriptionId?: string | null
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -1462,10 +1541,12 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1502,6 +1583,7 @@ export type OrderItemUpdateManyWithWhereWithoutOrderInput = {
 
 export type OrderItemCreateWithoutFrameVariantInput = {
   id: string
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -1522,10 +1604,12 @@ export type OrderItemCreateWithoutFrameVariantInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1541,6 +1625,7 @@ export type OrderItemUncheckedCreateWithoutFrameVariantInput = {
   id: string
   orderId: string
   prescriptionId?: string | null
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -1561,10 +1646,12 @@ export type OrderItemUncheckedCreateWithoutFrameVariantInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1601,6 +1688,7 @@ export type OrderItemUpdateManyWithWhereWithoutFrameVariantInput = {
 
 export type OrderItemCreateWithoutLaboratoryJobsInput = {
   id: string
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -1621,10 +1709,12 @@ export type OrderItemCreateWithoutLaboratoryJobsInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1640,6 +1730,7 @@ export type OrderItemUncheckedCreateWithoutLaboratoryJobsInput = {
   id: string
   orderId: string
   prescriptionId?: string | null
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -1661,10 +1752,12 @@ export type OrderItemUncheckedCreateWithoutLaboratoryJobsInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1691,6 +1784,7 @@ export type OrderItemUpdateToOneWithWhereWithoutLaboratoryJobsInput = {
 
 export type OrderItemUpdateWithoutLaboratoryJobsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1711,10 +1805,12 @@ export type OrderItemUpdateWithoutLaboratoryJobsInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1730,6 +1826,7 @@ export type OrderItemUncheckedUpdateWithoutLaboratoryJobsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   prescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1751,10 +1848,12 @@ export type OrderItemUncheckedUpdateWithoutLaboratoryJobsInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1765,6 +1864,7 @@ export type OrderItemUncheckedUpdateWithoutLaboratoryJobsInput = {
 
 export type OrderItemCreateWithoutLensPurchasesInput = {
   id: string
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -1785,10 +1885,12 @@ export type OrderItemCreateWithoutLensPurchasesInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1804,6 +1906,7 @@ export type OrderItemUncheckedCreateWithoutLensPurchasesInput = {
   id: string
   orderId: string
   prescriptionId?: string | null
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -1825,10 +1928,12 @@ export type OrderItemUncheckedCreateWithoutLensPurchasesInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1855,6 +1960,7 @@ export type OrderItemUpdateToOneWithWhereWithoutLensPurchasesInput = {
 
 export type OrderItemUpdateWithoutLensPurchasesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1875,10 +1981,12 @@ export type OrderItemUpdateWithoutLensPurchasesInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1894,6 +2002,7 @@ export type OrderItemUncheckedUpdateWithoutLensPurchasesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   prescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1915,10 +2024,12 @@ export type OrderItemUncheckedUpdateWithoutLensPurchasesInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1930,6 +2041,7 @@ export type OrderItemUncheckedUpdateWithoutLensPurchasesInput = {
 export type OrderItemCreateManyPrescriptionInput = {
   id: string
   orderId: string
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -1951,10 +2063,12 @@ export type OrderItemCreateManyPrescriptionInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -1964,6 +2078,7 @@ export type OrderItemCreateManyPrescriptionInput = {
 
 export type OrderItemUpdateWithoutPrescriptionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1984,10 +2099,12 @@ export type OrderItemUpdateWithoutPrescriptionInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2002,6 +2119,7 @@ export type OrderItemUpdateWithoutPrescriptionInput = {
 export type OrderItemUncheckedUpdateWithoutPrescriptionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2023,10 +2141,12 @@ export type OrderItemUncheckedUpdateWithoutPrescriptionInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2039,6 +2159,7 @@ export type OrderItemUncheckedUpdateWithoutPrescriptionInput = {
 export type OrderItemUncheckedUpdateManyWithoutPrescriptionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2060,10 +2181,12 @@ export type OrderItemUncheckedUpdateManyWithoutPrescriptionInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2074,6 +2197,7 @@ export type OrderItemUncheckedUpdateManyWithoutPrescriptionInput = {
 export type OrderItemCreateManyOrderInput = {
   id: string
   prescriptionId?: string | null
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -2095,10 +2219,12 @@ export type OrderItemCreateManyOrderInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -2108,6 +2234,7 @@ export type OrderItemCreateManyOrderInput = {
 
 export type OrderItemUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2128,10 +2255,12 @@ export type OrderItemUpdateWithoutOrderInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2146,6 +2275,7 @@ export type OrderItemUpdateWithoutOrderInput = {
 export type OrderItemUncheckedUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   prescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2167,10 +2297,12 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2183,6 +2315,7 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
 export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   prescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2204,10 +2337,12 @@ export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2219,6 +2354,7 @@ export type OrderItemCreateManyFrameVariantInput = {
   id: string
   orderId: string
   prescriptionId?: string | null
+  frameType?: string | null
   frameBrand?: string | null
   frameModel?: string | null
   frameColor?: string | null
@@ -2239,10 +2375,12 @@ export type OrderItemCreateManyFrameVariantInput = {
   cylRight?: number | null
   axisRight?: number | null
   addRight?: number | null
+  visionRight?: string | null
   sphLeft?: number | null
   cylLeft?: number | null
   axisLeft?: number | null
   addLeft?: number | null
+  visionLeft?: string | null
   pdDistance?: number | null
   pdNear?: number | null
   notes?: string | null
@@ -2252,6 +2390,7 @@ export type OrderItemCreateManyFrameVariantInput = {
 
 export type OrderItemUpdateWithoutFrameVariantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2272,10 +2411,12 @@ export type OrderItemUpdateWithoutFrameVariantInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2291,6 +2432,7 @@ export type OrderItemUncheckedUpdateWithoutFrameVariantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   prescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2311,10 +2453,12 @@ export type OrderItemUncheckedUpdateWithoutFrameVariantInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2328,6 +2472,7 @@ export type OrderItemUncheckedUpdateManyWithoutFrameVariantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   prescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frameType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameBrand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameModel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   frameColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2348,10 +2493,12 @@ export type OrderItemUncheckedUpdateManyWithoutFrameVariantInput = {
   cylRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisRight?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addRight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionRight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sphLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   cylLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   axisLeft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   addLeft?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  visionLeft?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdDistance?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   pdNear?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2403,6 +2550,7 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   id?: boolean
   orderId?: boolean
   prescriptionId?: boolean
+  frameType?: boolean
   frameBrand?: boolean
   frameModel?: boolean
   frameColor?: boolean
@@ -2424,10 +2572,12 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   cylRight?: boolean
   axisRight?: boolean
   addRight?: boolean
+  visionRight?: boolean
   sphLeft?: boolean
   cylLeft?: boolean
   axisLeft?: boolean
   addLeft?: boolean
+  visionLeft?: boolean
   pdDistance?: boolean
   pdNear?: boolean
   notes?: boolean
@@ -2445,6 +2595,7 @@ export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   orderId?: boolean
   prescriptionId?: boolean
+  frameType?: boolean
   frameBrand?: boolean
   frameModel?: boolean
   frameColor?: boolean
@@ -2466,10 +2617,12 @@ export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   cylRight?: boolean
   axisRight?: boolean
   addRight?: boolean
+  visionRight?: boolean
   sphLeft?: boolean
   cylLeft?: boolean
   axisLeft?: boolean
   addLeft?: boolean
+  visionLeft?: boolean
   pdDistance?: boolean
   pdNear?: boolean
   notes?: boolean
@@ -2484,6 +2637,7 @@ export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   orderId?: boolean
   prescriptionId?: boolean
+  frameType?: boolean
   frameBrand?: boolean
   frameModel?: boolean
   frameColor?: boolean
@@ -2505,10 +2659,12 @@ export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   cylRight?: boolean
   axisRight?: boolean
   addRight?: boolean
+  visionRight?: boolean
   sphLeft?: boolean
   cylLeft?: boolean
   axisLeft?: boolean
   addLeft?: boolean
+  visionLeft?: boolean
   pdDistance?: boolean
   pdNear?: boolean
   notes?: boolean
@@ -2523,6 +2679,7 @@ export type OrderItemSelectScalar = {
   id?: boolean
   orderId?: boolean
   prescriptionId?: boolean
+  frameType?: boolean
   frameBrand?: boolean
   frameModel?: boolean
   frameColor?: boolean
@@ -2544,10 +2701,12 @@ export type OrderItemSelectScalar = {
   cylRight?: boolean
   axisRight?: boolean
   addRight?: boolean
+  visionRight?: boolean
   sphLeft?: boolean
   cylLeft?: boolean
   axisLeft?: boolean
   addLeft?: boolean
+  visionLeft?: boolean
   pdDistance?: boolean
   pdNear?: boolean
   notes?: boolean
@@ -2555,7 +2714,7 @@ export type OrderItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "prescriptionId" | "frameBrand" | "frameModel" | "frameColor" | "frameSize" | "frameVariantId" | "lensBrand" | "lensType" | "lensIndex" | "lensCoating" | "quantity" | "frameUnitPrice" | "lensUnitPrice" | "frameTotal" | "lensTotal" | "discount" | "totalPrice" | "unitPrice" | "sphRight" | "cylRight" | "axisRight" | "addRight" | "sphLeft" | "cylLeft" | "axisLeft" | "addLeft" | "pdDistance" | "pdNear" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["orderItem"]>
+export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "prescriptionId" | "frameType" | "frameBrand" | "frameModel" | "frameColor" | "frameSize" | "frameVariantId" | "lensBrand" | "lensType" | "lensIndex" | "lensCoating" | "quantity" | "frameUnitPrice" | "lensUnitPrice" | "frameTotal" | "lensTotal" | "discount" | "totalPrice" | "unitPrice" | "sphRight" | "cylRight" | "axisRight" | "addRight" | "visionRight" | "sphLeft" | "cylLeft" | "axisLeft" | "addLeft" | "visionLeft" | "pdDistance" | "pdNear" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["orderItem"]>
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   laboratoryJobs?: boolean | Prisma.OrderItem$laboratoryJobsArgs<ExtArgs>
   lensPurchases?: boolean | Prisma.OrderItem$lensPurchasesArgs<ExtArgs>
@@ -2588,6 +2747,7 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     id: string
     orderId: string
     prescriptionId: string | null
+    frameType: string | null
     frameBrand: string | null
     frameModel: string | null
     frameColor: string | null
@@ -2609,10 +2769,12 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     cylRight: number | null
     axisRight: number | null
     addRight: number | null
+    visionRight: string | null
     sphLeft: number | null
     cylLeft: number | null
     axisLeft: number | null
     addLeft: number | null
+    visionLeft: string | null
     pdDistance: number | null
     pdNear: number | null
     notes: string | null
@@ -3049,6 +3211,7 @@ export interface OrderItemFieldRefs {
   readonly id: Prisma.FieldRef<"OrderItem", 'String'>
   readonly orderId: Prisma.FieldRef<"OrderItem", 'String'>
   readonly prescriptionId: Prisma.FieldRef<"OrderItem", 'String'>
+  readonly frameType: Prisma.FieldRef<"OrderItem", 'String'>
   readonly frameBrand: Prisma.FieldRef<"OrderItem", 'String'>
   readonly frameModel: Prisma.FieldRef<"OrderItem", 'String'>
   readonly frameColor: Prisma.FieldRef<"OrderItem", 'String'>
@@ -3070,10 +3233,12 @@ export interface OrderItemFieldRefs {
   readonly cylRight: Prisma.FieldRef<"OrderItem", 'Float'>
   readonly axisRight: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly addRight: Prisma.FieldRef<"OrderItem", 'Float'>
+  readonly visionRight: Prisma.FieldRef<"OrderItem", 'String'>
   readonly sphLeft: Prisma.FieldRef<"OrderItem", 'Float'>
   readonly cylLeft: Prisma.FieldRef<"OrderItem", 'Float'>
   readonly axisLeft: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly addLeft: Prisma.FieldRef<"OrderItem", 'Float'>
+  readonly visionLeft: Prisma.FieldRef<"OrderItem", 'String'>
   readonly pdDistance: Prisma.FieldRef<"OrderItem", 'Float'>
   readonly pdNear: Prisma.FieldRef<"OrderItem", 'Float'>
   readonly notes: Prisma.FieldRef<"OrderItem", 'String'>
