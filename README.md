@@ -1,149 +1,208 @@
-
 # 👓 OptiMate – Optical Shop Management System
 
-OptiMate is a comprehensive Windows desktop application designed to simplify and automate the daily operations of an optical shop. It provides an integrated platform for managing customers, eye examinations, prescriptions, inventory, billing, spectacle orders, laboratory operations, expenses, and business reports.
+**A modern, offline-first Windows desktop application designed to simplify and manage the daily operations of an optical shop.**
 
-Built using Electron, React, TypeScript, Node.js, SQLite, and Prisma ORM, OptiMate offers a centralized and offline-first solution for efficient optical shop management.
+OptiMate brings customer management, eye examinations, prescriptions, spectacle orders, inventory, billing, laboratory operations, and business reporting together in one centralized application.
 
-## ✨ Key Features
+Built with Electron, React, TypeScript, SQLite, and Prisma ORM, OptiMate provides a reliable desktop management solution with local data storage and automatic application updates.
 
-### 📊 1. Dashboard
-- Centralized overview of optical shop operations.
-- Quick access to application modules.
+---
+
+## ✨ Features
+
+### 1. Dashboard
+- Centralized overview of shop operations.
+- Quick access to all application modules.
 - Business activity summaries.
-- Easy navigation across the application.
+- Easy navigation and workflow management.
 
-### 👥 2. Customer Management
-- Add, update, search, and manage customer records.
+### 2. Customer Management
+- Add, edit, search, and manage customer records.
+- Automatically generated customer IDs.
 - Maintain customer contact information.
-- Organize customer information in a centralized database.
-- Access individual customer profiles.
+- Dedicated customer profiles.
+- Prevent deletion of customers linked to existing records.
 
-### 👤 3. Customer Profiles
-- Dedicated profile for every customer.
-- Centralized customer information.
-- Access examination and prescription history.
-- View associated spectacle orders and billing records.
-- Quick actions for customer-related operations.
-
-### 👁️ 4. Eye Examination
-- Record in-house eye examination details.
-- Maintain right-eye and left-eye examination information.
-- Store visual and refractive measurements.
-- Associate examination records with customer profiles.
-- Maintain examination history.
-
-### 📄 5. Prescription Management
+### 3. Eye Examinations & Prescriptions
+- Record and maintain eye examination details.
+- Separate right-eye and left-eye measurements.
 - Create and manage optical prescriptions.
-- Maintain right-eye and left-eye prescription details.
-- Manage prescription records.
-- Access previous prescription information.
-- Associate prescriptions with customer profiles.
+- Maintain previous examination and prescription history.
+- Access records directly through customer profiles.
 
-### 📅 6. Appointment Management
+### 4. Spectacle Order Management
+- Create and manage spectacle orders.
+- Link orders with customer profiles.
+- Track order progress and delivery status.
+- Maintain complete order history.
+- Automatic financial-year-based order numbering.
+
+### 5. Frame Inventory
+- Maintain spectacle frame records.
+- Manage frame stock information.
+- Track frame availability.
+- Organize inventory records.
+
+### 6. Lens Purchase Management
+- Record and manage lens purchases.
+- Maintain purchase-related information.
+- Organize lens procurement records.
+
+### 7. Laboratory Management
+- Manage laboratory orders.
+- Track lens processing and order progress.
+- Maintain laboratory-related information.
+- Monitor order completion.
+
+### 8. Billing & Invoicing
+- Generate customer invoices.
+- Manage billing records and payment history.
+- Support multiple payment methods:
+  - Cash
+  - UPI
+  - Card
+  - Bank Transfer
+  - Other
+- Track billing and delivery statuses.
+- Configure GST settings.
+- Generate professional A4 and short-format invoices.
+- PDF invoice export.
+
+### 9. Appointments
 - Schedule customer appointments.
-- Manage appointment details.
+- Maintain appointment information.
 - Track upcoming and completed appointments.
 
-### 👓 7. Frame Inventory
-- Manage spectacle frame records.
-- Maintain frame stock information.
-- Track frame availability.
-- Organize frame inventory.
+### 10. Reports
+- Generate business reports.
+- Review sales and billing information.
+- Monitor shop operations.
+- Export reports as PDF.
 
-### 🔍 8. Lens Inventory
-- Manage optical lens records.
-- Maintain lens specifications.
-- Track lens stock and availability.
+### 11. Data Export & Historical Migration
+- Export application data.
+- Import historical optical shop records.
+- Support Excel-based historical register migration.
+- Organize historical records using Indian financial-year conventions.
 
-### 💰 9. GST Billing
-- Generate customer bills.
-- Manage billing records.
-- Calculate applicable GST.
-- Maintain transaction information.
+### 12. Settings & Security
+- Secure administrator authentication.
+- Initial administrator account setup.
+- Password change functionality.
+- Account recovery using recovery codes.
+- Shop profile configuration.
+- Application settings and data management.
 
-### 🛍️ 10. Spectacle Order Management
-- Create and manage spectacle orders.
-- Associate orders with customer profiles.
-- Track order details and status.
-- Maintain order history.
+### 13. Automatic Updates
+- Integrated application update system.
+- Check for available updates.
+- Download updates through the application.
+- Install updates without requiring manual reinstallation.
+- Preserve existing application data during updates.
 
-### 🧪 11. Laboratory Management
-- Manage laboratory orders.
-- Maintain lens and spectacle processing information.
-- Track laboratory order progress.
-
-### 💸 12. Expenses Management
-- Record shop expenses.
-- Organize expense information.
-- Monitor business expenditure.
-
-### 📈 13. Reports and Analytics
-- View business-related reports.
-- Monitor sales and operational information.
-- Analyze shop performance.
-
-### ⚙️ 14. Settings and Data Management
-- Manage application settings.
-- Configure application preferences.
-- Support local database management.
-- Manage application data and backups.
+---
 
 ## 🛠️ Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Electron | Windows desktop application |
-| React | Frontend development |
-| TypeScript | Type-safe application development |
-| Node.js | Runtime and backend integration |
+| React | User interface |
+| TypeScript | Application development |
+| Node.js | Desktop backend runtime |
 | SQLite | Local database |
-| Prisma ORM | Database operations |
-| Vite | Frontend development and build tooling |
-| Lucide React | Icons and UI elements |
+| Prisma ORM | Database management |
+| better-sqlite3 | SQLite database adapter |
+| Vite | Development and build tooling |
+| Electron Builder | Windows application packaging |
+| Electron Updater | Automatic application updates |
+| Lucide React | Icons and interface elements |
+| XLSX | Excel import and export |
+
+---
 
 ## 🏗️ Application Architecture
 
-OptiMate follows a modular desktop application architecture.
+OptiMate follows a modular Electron desktop architecture.
 
 - **Frontend:** React and TypeScript.
 - **Desktop Framework:** Electron.
-- **Runtime:** Node.js.
-- **Database:** SQLite.
+- **Backend:** Node.js with Electron IPC.
+- **Database:** Local SQLite database.
 - **ORM:** Prisma.
-- **Communication:** Electron IPC for secure communication between application processes.
+- **Build System:** Vite and Electron Builder.
+- **Updates:** Electron Updater with GitHub Releases.
 
-## 📸 Application Screenshots
+The application uses a local database, allowing day-to-day shop operations without depending on a continuously available internet connection.
 
-### Dashboard
-![Dashboard](screenshots/dashboard.png)
+Internet access is required for checking and downloading application updates.
 
-### Customer Management
-![Customer Management](screenshots/customers.png)
+---
 
-### Customer Profile
-![Customer Profile](screenshots/customer-profile.png)
+## 🔐 Security & Data Storage
 
-### Eye Examination
-![Eye Examination](screenshots/eye-examination.png)
+- Administrator-based authentication.
+- Passwords secured using Node.js cryptographic password hashing.
+- Protected IPC operations.
+- Electron context isolation enabled.
+- Local SQLite database storage.
+- Database migrations for application updates.
+- Existing customer, order, and billing data retained across supported application updates.
 
-### Prescription Management
-![Prescription Management](screenshots/prescriptions.png)
+**Database location (Windows):**
 
-### Spectacle Orders
-![Spectacle Orders](screenshots/spectacle-orders.png)
+```text
+%APPDATA%\optimate\production.db
+```
 
-## 💻 Installation and Setup
+Application data is stored locally on the computer and is not automatically synchronized between computers.
+
+Regular database backups are recommended.
+
+---
+
+## 💻 Installation
+
+### Windows Installer
+
+Download the latest Windows installer from the GitHub Releases page.
+
+**[Download Latest Release](https://github.com/AayushPAdwal/OptiMate/releases/latest)**
+
+1. Download the latest `OptiMate Setup.exe` installer.
+2. Run the installer.
+3. Select the installation location.
+4. Complete the installation.
+5. Launch OptiMate.
+6. Create your administrator account on first-time setup.
+7. Log in and configure your shop profile.
+
+### System Requirements
+
+| Requirement | Details |
+|---|---|
+| Operating System | Windows 10 / Windows 11 |
+| Architecture | 64-bit |
+| Processor | Intel or AMD |
+| RAM | 8 GB recommended |
+| Storage | SSD recommended |
+| Internet | Not required for regular offline operations |
+
+---
+
+## 👨‍💻 Development Setup
 
 ### Prerequisites
+
 - Node.js
 - npm
 - Git
 
-### Clone the Repository
+### Clone Repository
 
 ```bash
 git clone https://github.com/AayushPAdwal/OptiMate.git
+
 cd OptiMate
 ```
 
@@ -153,40 +212,60 @@ cd OptiMate
 npm install
 ```
 
-### Run the Application
+### Run in Development Mode
 
-Use the development command configured in `package.json`.
+```bash
+npm run dev
+```
+
+Use the scripts configured in `package.json` for additional development and production build tasks.
+
+---
+
+## 📦 Distribution & Updates
+
+OptiMate is distributed as a Windows installer using Electron Builder.
+
+The application uses GitHub Releases as its update distribution source.
+
+The integrated updater supports:
+
+- Update availability checks.
+- Manual update downloads initiated from the application.
+- Installation of downloaded updates.
+- Database migration during application startup.
+- Retention of existing production data during supported upgrades.
+
+---
 
 ## 🎯 Project Objectives
 
-- Digitize optical shop operations.
-- Reduce manual record-keeping.
+- Digitize everyday optical shop operations.
+- Reduce manual paperwork and record keeping.
 - Centralize customer and prescription information.
-- Simplify eye examination management.
+- Simplify billing and invoicing.
 - Improve spectacle order tracking.
-- Organize inventory and billing operations.
-- Provide a user-friendly desktop management experience.
-- Support offline-first operation using local data storage.
+- Organize frame inventory and lens purchases.
+- Maintain historical customer and business records.
+- Provide reliable offline-first desktop software.
 
-## 🔮 Future Enhancements
-
-- Advanced business intelligence and analytics.
-- Enhanced sales forecasting.
-- Automated database synchronization.
-- Advanced customer engagement features.
-- Additional integrations with optical laboratory systems.
+---
 
 ## 👨‍💻 Developer
 
 **Aayush Ganesh Padwal**
 
 - GitHub: [AayushPAdwal](https://github.com/AayushPAdwal)
-- LinkedIn: [Aayush Padwal](https://www.linkedin.com/in/aayush-padwal/)
-
-## 📌 Project Status
-
-Completed – All application modules implemented.
+- Project Repository: [OptiMate](https://github.com/AayushPAdwal/OptiMate)
 
 ---
 
-**OptiMate – Simplifying Optical Shop Management.**
+## 📌 Project Status
+
+**Completed – Core application modules implemented and Windows installer distribution established.**
+
+---
+
+<p align="center">
+  <strong>OptiMate – Simplifying Optical Shop Management.</strong>
+</p>
